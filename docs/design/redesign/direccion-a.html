@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awanta · Dirección A · Jala el freno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --concreto:#EDEAE3; --concreto-2:#E2DED4; --papel:#FBFAF7;
+  --asfalto:#171C1B; --tinta-2:#3E4644; --tinta-3:#5A615F;
+  --linea:#C9C3B6;
+  --senal:#E2A32F;      /* ámbar señal: solo decorativo / sobre asfalto */
+  --senal-txt:#7F520C;  /* texto ámbar sobre concreto: AA */
+  --freno:#A3443A; --freno-700:#86352D;
+  --calma:#1F5C55; --calma-50:#E3EFEA;
+  --practica:#2F4C7A; --practica-bg:#E6ECF5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--concreto);color:var(--asfalto);font-family:'Archivo',system-ui,sans-serif;font-stretch:100%;font-size:18px;line-height:1.5;overflow-x:hidden}
+a{color:inherit}
+.practica{background:var(--practica-bg);color:var(--practica);font-size:14px;text-align:center;padding:8px 16px;font-weight:500}
+.practica b{font-weight:700}
+.wrap{max-width:1360px;margin:0 auto;padding:0 40px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px;letter-spacing:-.02em;font-stretch:90%}
+.logo svg{width:30px;height:30px}
+nav .links{display:flex;gap:28px;font-size:16px;font-weight:500}
+nav .links a{text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:6px;font:inherit;font-weight:700;font-size:17px;text-decoration:none;border:2px solid var(--asfalto);cursor:pointer}
+.btn.primary{background:var(--asfalto);color:var(--papel)}
+.btn.ghost{background:transparent;color:var(--asfalto)}
+.btn:focus-visible,.lever-btn:focus-visible,.gear button:focus-visible{outline:3px solid var(--practica);outline-offset:3px}
+
+/* ---------- HERO = el gesto ---------- */
+.hero{display:grid;grid-template-columns:1fr 400px;column-gap:48px;padding:18px 0 56px;align-items:start}
+h1{grid-column:1;font-stretch:66%;font-weight:850;font-size:clamp(60px,8.6vw,132px);line-height:.86;letter-spacing:-.025em}
+h1 .b{display:block}
+h1 .em{text-decoration:underline;text-decoration-color:var(--senal);text-decoration-thickness:.09em;text-underline-offset:.08em}
+.track{grid-column:1;position:relative;height:150px;margin-top:22px}
+.road{position:absolute;left:0;right:0;top:50%;height:4px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,var(--senal) 0 28px,transparent 28px 46px)}
+.end{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;color:var(--tinta-2);text-align:center;line-height:1.2}
+.end.l{left:0}.end.r{right:0}
+.end .box{width:76px;height:76px;border-radius:10px;background:var(--papel);border:2px solid var(--asfalto);display:grid;place-items:center}
+.end.r .box{border-style:dashed}
+.end b{color:var(--asfalto);font-weight:700}
+.ticket{position:absolute;top:50%;left:96px;transform:translate(0,-50%);background:var(--asfalto);color:var(--papel);border-radius:6px;padding:10px 16px;min-width:196px;transition:left .9s cubic-bezier(.3,.7,.2,1)}
+.ticket .amt{font-weight:850;font-stretch:75%;font-size:32px;line-height:1}
+.ticket .to{font-size:14px;color:#C9CFCC}
+.ticket .t{margin-top:6px;font-size:15px;font-weight:700;color:var(--senal);font-variant-numeric:tabular-nums}
+.hero.braked .ticket{background:var(--calma)}
+.hero.braked .ticket .t{color:#fff}
+.hero.braked .road{background:repeating-linear-gradient(90deg,#9FB9B2 0 28px,transparent 28px 46px)}
+.status{grid-column:1;font-size:clamp(20px,1.8vw,26px);font-weight:750;font-stretch:85%;line-height:1.2;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;min-height:2.6em}
+.status .chip{align-self:center}
+.status .sub{font-size:16px;font-weight:500;color:var(--tinta-2);font-stretch:100%}
+.chip{background:var(--practica-bg);color:var(--practica);font-weight:700;border-radius:4px;padding:4px 10px;font-size:13px;font-stretch:100%;white-space:nowrap}
+.under{grid-column:1;display:flex;gap:40px;align-items:flex-end;justify-content:space-between;margin-top:14px;flex-wrap:wrap;border-top:2px solid var(--asfalto);padding-top:22px}
+.lede{font-size:20px;line-height:1.4;max-width:34ch;color:var(--tinta-2)}
+.lede strong{color:var(--asfalto)}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.never{font-weight:800;font-size:18px;max-width:17ch;line-height:1.25}
+.never span{display:block;font-weight:500;color:var(--tinta-3);font-size:15px;margin-top:4px}
+
+.lever-col{grid-column:2;grid-row:1/5;display:flex;flex-direction:column;align-items:center;background:var(--papel);border:2px solid var(--asfalto);border-radius:14px;padding:20px 16px 18px;position:relative;align-self:stretch;justify-content:center}
+.lever-col .cap{font-size:14px;color:var(--tinta-2);text-align:center}
+.lever-btn{background:none;border:0;cursor:grab;touch-action:none;width:340px;height:330px;position:relative;border-radius:12px;color:inherit}
+.lever-btn:active{cursor:grabbing}
+.lever-btn svg{width:100%;height:100%;overflow:visible}
+#arm{transform-origin:110px 262px;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.dragging #arm{transition:none}
+.tooth{fill:var(--linea);transition:fill .15s}
+.tooth.on{fill:var(--senal)}
+.lever-label{margin-top:4px;font-weight:850;font-stretch:80%;font-size:28px;line-height:1.05;color:var(--asfalto);text-align:center}
+.lever-label small{display:block;font-weight:500;font-size:15px;color:var(--tinta-2);font-stretch:100%;margin-top:6px}
+.reset{margin-top:8px;background:none;border:0;color:var(--tinta-2);text-decoration:underline;font:inherit;font-size:15px;cursor:pointer;min-height:44px;display:none}
+.hero.braked .reset{display:block}
+.hero.braked .lever-label .pull{display:none}
+.lever-label .done{display:none;color:var(--calma)}
+.hero.braked .lever-label .done{display:inline}
+.clic{position:absolute;font-weight:800;font-size:14px;color:var(--senal-txt);opacity:0;pointer-events:none}
+
+/* ---------- SECCIÓN 2: LO PEOR ---------- */
+.worst{background:var(--papel);border-top:6px solid var(--asfalto);padding:72px 0 88px}
+.worst-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:start}
+.kicker{font-weight:700;font-size:16px;color:var(--tinta-2)}
+.worst h2{font-stretch:75%;font-weight:800;font-size:clamp(34px,3.6vw,52px);line-height:1;letter-spacing:-.015em;margin-top:10px;max-width:22ch}
+.big{display:flex;align-items:baseline;gap:14px;margin-top:20px}
+.big .n{font-stretch:62%;font-weight:900;font-size:clamp(150px,19vw,290px);line-height:.8;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--asfalto)}
+.big .u{font-weight:800;font-size:32px;font-stretch:80%}
+.meter{margin-top:34px}
+.bar{display:flex;height:56px;border-radius:6px;overflow:hidden;border:2px solid var(--asfalto)}
+.bar .inst{background:var(--freno);transition:flex-basis .5s}
+.bar .wait{flex:1;background:repeating-linear-gradient(-45deg,var(--concreto) 0 10px,var(--concreto-2) 10px 20px)}
+.legend{display:flex;justify-content:space-between;gap:16px;margin-top:10px;font-size:16px}
+.legend b{font-weight:800}
+.dot{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.gear{border:2px solid var(--asfalto);border-radius:10px;padding:8px;display:grid;gap:8px;margin-top:24px;background:var(--concreto)}
+.gear button{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:14px;text-align:left;font:inherit;background:transparent;border:0;border-radius:6px;padding:12px 14px;cursor:pointer;color:var(--asfalto);min-height:64px}
+.gear button .k{width:44px;height:44px;border-radius:50%;border:2px solid var(--asfalto);display:grid;place-items:center;font-weight:900;font-size:20px}
+.gear button .nm{font-weight:800;font-size:20px;font-stretch:85%}
+.gear button .ds{display:block;font-size:15px;color:var(--tinta-2);font-weight:500;font-stretch:100%}
+.gear button .w{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.gear button[aria-checked=true]{background:var(--asfalto);color:var(--papel)}
+.gear button[aria-checked=true] .k{background:var(--senal);border-color:var(--senal);color:var(--asfalto)}
+.gear button[aria-checked=true] .ds{color:#C9CFCC}
+.fine{margin-top:16px;font-size:15px;color:var(--tinta-2);max-width:46ch}
+
+@media (max-width:900px){
+  .wrap{padding:0 16px}
+  nav .links{display:none}
+  nav .btn{min-height:44px;padding:0 14px;font-size:15px}
+  .hero{grid-template-columns:1fr;padding:8px 0 40px}
+  h1{font-size:clamp(52px,16vw,92px)}
+  .hero > *{grid-column:1!important;grid-row:auto!important}
+  .track{height:120px;margin-top:14px}
+  .end .box{width:52px;height:52px}
+  .end .box svg{width:30px;height:30px}
+  .end{font-size:12px}
+  .ticket{left:60px;min-width:0;padding:7px 10px}
+  .ticket .amt{font-size:22px}
+  .ticket .to{display:none}
+  .ticket .t{font-size:13px;margin-top:2px}
+  .status{min-height:0;font-size:18px}
+  .lever-col{order:5;margin-top:14px;padding:12px 12px 14px}
+  .lever-btn{width:250px;height:200px;margin-top:-10px}
+  .lever-label{font-size:24px}
+  .under{order:6;margin-top:24px}
+  .lede{font-size:18px}
+  .ctas .btn{flex:1 1 100%}
+  .worst{padding:48px 0 56px}
+  .worst-grid{grid-template-columns:1fr;gap:12px}
+  .big .n{font-size:150px}
+  .gear button{grid-template-columns:44px 1fr auto;gap:10px;padding:10px}
+  .gear button .k{width:40px;height:40px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="practica"><b>Modo práctica</b> · Hoy Awanta funciona solo con dinero de prueba.</div>
+<div class="wrap">
+  <nav>
+    <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 13c0-5 5-8 11-8s11 3 11 8v1H5z" fill="#171C1B"/><rect x="5" y="16" width="22" height="12" rx="2" fill="#171C1B"/><rect x="12.5" y="13" width="7" height="8" rx="1.5" fill="#EDEAE3"/><path d="M14.5 15h3l-1.5 2 1.5 2h-3l1.5-2z" fill="#E2A32F"/></svg>awanta</div>
+    <div class="links"><a href="#">Cómo funciona</a><a href="#">Qué NO hace</a><a href="#">Preguntas</a></div>
+    <a class="btn primary" href="#">Probar sin dinero</a>
+  </nav>
+
+  <section class="hero" id="hero" aria-labelledby="h1">
+    <h1 id="h1"><span class="b">Tu plata,</span><span class="b">con <span class="em">freno de mano.</span></span></h1>
+    <div class="track" aria-hidden="true">
+      <div class="road"></div>
+      <div class="end l"><div class="box"><svg width="46" height="46" viewBox="0 0 32 32"><path d="M5 13c0-5 5-8 11-8s11 3 11 8v1H5z" fill="#171C1B"/><rect x="5" y="16" width="22" height="12" rx="2" fill="#171C1B"/><rect x="12.5" y="13" width="7" height="8" rx="1.5" fill="#E2A32F"/></svg></div><b>Tu baúl</b></div>
+      <div class="end r"><div class="box"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#171C1B" stroke-width="2"><path d="M4 21V4h11v17M15 7l5 2v12M9 12h2"/></svg></div><b>Cuenta nueva</b>(…X4tR)</div>
+      <div class="ticket" id="ticket"><div class="amt">1,500 USDC</div><div class="to">a Cuenta nueva (…X4tR)</div><div class="t" id="tt">Sale en 0:20</div></div>
+    </div>
+    <p class="status" id="status" aria-live="polite"><span class="chip">Modo práctica · ejemplo</span><span id="st">Sábado 11:41 p. m. Alguien pidió sacar 1,500 USDC del baúl de Camila.</span></p>
+    <div class="under">
+      <div>
+        <p class="lede">Tu app de pagos es para gastar. Awanta es para guardar: <strong>lo grande espera, y si no fuiste tú, lo frenas.</strong></p>
+        <div class="ctas"><a class="btn primary" href="#">Probar sin dinero</a><a class="btn ghost" href="#">Crear mi baúl</a></div>
+      </div>
+      <p class="never">Awanta nunca puede mover tu plata.<span>Código abierto · reglas públicas</span></p>
+    </div>
+    <div class="lever-col">
+      
+      <button class="lever-btn" id="lever" aria-label="Jalar el freno de mano: No fui yo, frenar este retiro de ejemplo">
+        <svg viewBox="0 0 340 330" aria-hidden="true">
+          <g id="teeth"></g>
+          <path d="M30 300 L60 250 H280 L310 300 Z" fill="#171C1B"/>
+          <ellipse cx="110" cy="262" rx="46" ry="16" fill="#3A4341"/>
+          <g id="arm">
+            <path d="M100 250 L300 250 Q314 250 314 264 L314 266 Q314 274 300 274 L100 274 Z" fill="#171C1B" transform="translate(0 -4)"/>
+            <rect x="196" y="240" width="128" height="40" rx="20" fill="#A3443A"/>
+            <g stroke="#86352D" stroke-width="4" stroke-linecap="round"><line x1="216" y1="248" x2="216" y2="272"/><line x1="232" y1="248" x2="232" y2="272"/><line x1="248" y1="248" x2="248" y2="272"/><line x1="264" y1="248" x2="264" y2="272"/><line x1="280" y1="248" x2="280" y2="272"/></g>
+            <rect x="312" y="248" width="20" height="24" rx="6" fill="#FBFAF7" stroke="#171C1B" stroke-width="3"/>
+          </g>
+          <circle cx="110" cy="262" r="12" fill="#FBFAF7" stroke="#171C1B" stroke-width="4"/>
+        </svg>
+        <span class="clic" id="clic">clic</span>
+      </button>
+      <p class="lever-label"><span class="pull">¿No fuiste tú? Jala.</span><span class="done">Frenado.</span><small id="lsmall">Arrástralo hacia arriba o tócalo: «No fui yo, frenar»</small></p>
+      <button class="reset" id="reset">Volver a ver el ejemplo</button>
+    </div>
+  </section>
+</div>
+
+<section class="worst" aria-labelledby="w-h">
+  <div class="wrap worst-grid">
+    <div>
+      <p class="kicker">Lo peor que puede pasar, siempre a la vista</p>
+      <h2 id="w-h">Si alguien entra hoy a tu cuenta, lo máximo que se lleva es:</h2>
+      <div class="big"><span class="n" id="wn">30</span><span class="u">USDC</span></div>
+      <div class="meter">
+        <div class="bar" role="img" id="bar" aria-label="De 2,480 USDC, 30 pueden salir al instante hoy y el resto espera 24 horas"><div class="inst" id="inst" style="flex-basis:1.2%"></div><div class="wait"></div></div>
+        <div class="legend"><span><i class="dot" style="background:var(--freno)"></i><b id="li">30</b> sale al instante</span><span><i class="dot" style="background:var(--concreto-2);border:1px solid var(--linea)"></i><b id="lw">2,450</b> espera <b id="lh">24 h</b></span></div>
+      </div>
+    </div>
+    <div>
+      <p class="kicker">Elige el freno, sin hacer cálculos</p>
+      <div class="gear" role="radiogroup" aria-label="Preset del baúl">
+        <button role="radio" aria-checked="false" data-i="100" data-h="12 h"><span class="k">T</span><span><span class="nm">Tranquilo</span><span class="ds">Montos medianos al día</span></span><span class="w">12 h</span></button>
+        <button role="radio" aria-checked="true" data-i="30" data-h="24 h"><span class="k">E</span><span><span class="nm">Equilibrado</span><span class="ds">Recomendado para empezar</span></span><span class="w">24 h</span></button>
+        <button role="radio" aria-checked="false" data-i="10" data-h="72 h"><span class="k">S</span><span><span class="nm">Estricto</span><span class="ds">Casi todo espera</span></span><span class="w">72 h</span></button>
+      </div>
+      <p class="fine">Hacer tu baúl más estricto es inmediato. Hacerlo más flojo también espera: así nadie te sube el límite a escondidas.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const stage=document.getElementById('hero'),ticket=document.getElementById('ticket'),tt=document.getElementById('tt'),status=document.getElementById('status');
+  const lever=document.getElementById('lever'),arm=document.getElementById('arm'),teeth=document.getElementById('teeth'),clic=document.getElementById('clic');
+  const MAX=-50; // grados de jalado
+  // dientes del trinquete
+  const tEls=[];for(let i=0;i<9;i++){const a=(-18-i*5.6)*Math.PI/180,r=176;const x=110+Math.cos(a)*r,y=262+Math.sin(a)*r;const e=document.createElementNS('http://www.w3.org/2000/svg','rect');e.setAttribute('x',x-5);e.setAttribute('y',y-5);e.setAttribute('width',10);e.setAttribute('height',10);e.setAttribute('rx',2);e.setAttribute('class','tooth');e.setAttribute('transform',`rotate(${a*180/Math.PI+90} ${x} ${y})`);teeth.appendChild(e);tEls.push(e)}
+  const st=document.getElementById('st'),lsmall=document.getElementById('lsmall'),ST0=st.textContent,LS0=lsmall.textContent;
+  let angle=0,braked=false,t=20,timer,lastOn=0;
+  function setAngle(a){angle=a;arm.style.transform=`rotate(${a-12}deg)`;const on=Math.round(Math.min(1,a/MAX)*9);tEls.forEach((e,i)=>e.classList.toggle('on',i<on));if(on>lastOn&&on%2==0){const aa=(-18-on*5.6)*Math.PI/180;clic.style.left=(110+Math.cos(aa)*200)*(lever.clientWidth/340)+'px';clic.style.top=(262+Math.sin(aa)*200)*(lever.clientHeight/330)+'px';clic.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-14px)'}],{duration:500})}lastOn=on}
+  function pos(){const tr=ticket.parentElement.getBoundingClientRect().width;const m=window.innerWidth<900?60:96;const start=m;const end=tr-m-ticket.offsetWidth;return start+(end-start)*(1-t/20)}
+  function render(){if(!braked){ticket.style.left=pos()+'px';tt.textContent='Sale en 0:'+String(Math.max(0,t)).padStart(2,'0')}}
+  function tick(){if(braked)return;t--;if(t<0)t=20;render();if(t===15)st.innerHTML='Lo grande no sale de golpe: espera. <span class="sub">Aquí la espera dura 20 s. En tu baúl, 24 h.</span>'}
+  function brake(){if(braked)return;braked=true;setAngle(MAX);stage.classList.add('braked');ticket.style.left=(window.innerWidth<900?60:96)+'px';tt.textContent='Frenado · 11:43 p. m.';st.innerHTML='<b>Frenado. Tu plata no se movió.</b> <span class="sub">Los 1,500 USDC siguen en tu baúl, y te queda un recibo.</span>';lsmall.textContent='Lo frenaste tú (Camila), 11:43 p. m.'}
+  function reset(){braked=false;stage.classList.remove('braked');setAngle(0);t=20;render();st.textContent=ST0;lsmall.textContent=LS0}
+  // arrastre
+  let startY=null,moved=false;
+  lever.addEventListener('pointerdown',e=>{if(braked)return;startY=e.clientY;moved=false;lever.classList.add('dragging');lever.setPointerCapture(e.pointerId)});
+  lever.addEventListener('pointermove',e=>{if(startY===null)return;const dy=startY-e.clientY;if(Math.abs(dy)>4)moved=true;setAngle(Math.max(MAX,Math.min(0,-dy*0.45)))});
+  lever.addEventListener('pointerup',()=>{if(startY===null)return;lever.classList.remove('dragging');startY=null;if(!moved||angle<MAX*0.6)brake();else setAngle(0)});
+  lever.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();brake()}});
+  document.getElementById('reset').addEventListener('click',reset);
+  window.addEventListener('resize',render);
+  setAngle(0);render();timer=setInterval(tick,1000);
+  if(location.hash==='#frenado'){t=9;render();setTimeout(brake,50)} else if(location.hash==='#jalando'){t=9;render();setAngle(-30)}
+  // presets
+  const total=2480;const fmt=n=>n.toLocaleString('en-US');
+  document.querySelectorAll('.gear button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.gear button').forEach(x=>x.setAttribute('aria-checked',x===b));const i=+b.dataset.i,h=b.dataset.h;document.getElementById('wn').textContent=i;document.getElementById('li').textContent=i;document.getElementById('lw').textContent=fmt(total-i);document.getElementById('lh').textContent=h;document.getElementById('inst').style.flexBasis=Math.max(1,i/total*100)+'%';document.getElementById('bar').setAttribute('aria-label',`De ${fmt(total)} USDC, ${i} pueden salir al instante hoy y el resto espera ${h}`)}));
+})();
+</script>
+</body>
+</html>

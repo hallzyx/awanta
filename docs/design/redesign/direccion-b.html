@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awanta · Dirección B · El comprobante</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mostrador:#D3E3DD;  /* azulejo de bodega, verde agua */
+  --fragua:#F2F6F4;     /* fragua entre azulejos */
+  --papel:#FFFDF7;
+  --tinta:#1A1C1B; --gris:#4F5452; --gris-2:#6A6F6D;
+  --lapicero:#1C3E9C;   /* lapicero azul: solo anotaciones */
+  --sello-frenar:#A3443A;
+  --espera:#8A5A10; --espera-bg:#F7EBD3;
+  --practica:#2F4C7A;
+  --calma:#1F5C55;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background-color:var(--mostrador);background-image:linear-gradient(var(--fragua) 2px,transparent 2px),linear-gradient(90deg,var(--fragua) 2px,transparent 2px);background-size:56px 56px;color:var(--tinta);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:18px;line-height:1.5;overflow-x:hidden}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--lapicero);outline-offset:3px}
+
+/* barra superior: la ranura de la impresora */
+.top{position:relative;z-index:3;background:var(--tinta);color:#F4F1EA;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 32px}
+.top .logo{display:flex;gap:10px;align-items:center;font-family:'IBM Plex Mono';font-weight:700;font-size:20px;letter-spacing:.02em}
+.top nav{display:flex;gap:24px;font-size:15px}
+.top nav a{text-decoration:none}
+.top .practica{font-family:'IBM Plex Mono';font-size:13px;background:#E6ECF5;color:var(--practica);padding:5px 10px;border-radius:3px;font-weight:600}
+.slot{position:relative;z-index:2;height:14px;background:#0E0F0F;width:min(700px,100%);margin:0 auto;border-radius:0 0 8px 8px}
+
+.stagehero{position:relative;display:grid;grid-template-columns:1fr 620px 1fr;gap:28px;padding:0 24px 80px}
+.receipt{grid-column:2;position:relative;margin-top:-10px;background:var(--papel);padding:34px 40px 40px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 18px 40px -18px rgba(20,40,35,.35);
+  -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 14px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/22px 14px repeat-x;
+          mask:linear-gradient(#000,#000) top/100% calc(100% - 14px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/22px 14px repeat-x;
+  animation:print 1.6s steps(14) both}
+@keyframes print{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.r-head{text-align:center;font-family:'IBM Plex Mono';font-size:14px;letter-spacing:.08em;color:var(--gris)}
+.r-head .brand{display:flex;justify-content:center;align-items:center;gap:10px;font-size:26px;letter-spacing:.04em;color:var(--tinta);font-weight:700;margin-bottom:4px}
+.rule{border:0;border-top:2px dashed #B9B6AE;margin:18px 0}
+.rule.solid{border-top:3px double var(--tinta)}
+.meta{display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:14px;color:var(--gris)}
+h1{font-family:'IBM Plex Mono';font-weight:700;font-size:clamp(34px,4.1vw,50px);line-height:1.04;letter-spacing:-.035em;margin:6px 0 4px}
+h1 .g{display:inline-block;background:var(--tinta);color:var(--papel);padding:0 .16em;margin-top:.08em}
+.items{list-style:none;font-family:'IBM Plex Mono';font-size:17px}
+.items li{display:flex;align-items:baseline;gap:8px;padding:5px 0}
+.items li .l{white-space:nowrap}
+.items li .d{flex:1;border-bottom:2px dotted #9E9A90;transform:translateY(-5px);min-width:16px}
+.items li .v{font-weight:700;text-align:right}
+.items li .v.wait{background:var(--espera-bg);color:var(--espera);padding:0 6px}
+.items li .v.never{background:var(--tinta);color:var(--papel);padding:0 8px}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-family:'IBM Plex Mono';gap:12px}
+.total .l{font-weight:700;font-size:16px;letter-spacing:.04em;max-width:22ch;line-height:1.3}
+.total .v{font-weight:700;font-size:46px;letter-spacing:-.03em;line-height:1}
+.total .v small{font-size:18px;margin-left:6px}
+.ctas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:56px;border:2px solid var(--tinta);font-family:'IBM Plex Mono';font-weight:700;font-size:16px;text-decoration:none;letter-spacing:.02em;background:transparent;color:var(--tinta);cursor:pointer}
+.btn.primary{background:var(--tinta);color:var(--papel)}
+.foot{text-align:center;font-family:'IBM Plex Mono';font-size:14px;color:var(--gris);margin-top:18px;line-height:1.6}
+.barcode{height:44px;margin:14px auto 0;width:70%;background:repeating-linear-gradient(90deg,var(--tinta) 0 2px,transparent 2px 4px,var(--tinta) 4px 7px,transparent 7px 9px,var(--tinta) 9px 10px,transparent 10px 14px)}
+.stamp-practica{position:absolute;top:58px;right:18px;transform:rotate(6deg);border:3px solid var(--practica);color:var(--practica);font-family:'IBM Plex Mono';font-weight:700;font-size:13px;letter-spacing:.06em;padding:6px 10px;text-align:center;line-height:1.3;background:rgba(255,253,247,.92);border-radius:4px}
+.note{font-family:'Kalam',cursive;color:var(--lapicero);font-size:24px;line-height:1.15;position:relative}
+.note svg{display:block}
+.notes-l{grid-column:1;justify-self:end;display:flex;flex-direction:column;gap:120px;padding-top:170px;max-width:250px;text-align:right}
+.notes-r{grid-column:3;display:flex;flex-direction:column;gap:140px;padding-top:330px;max-width:250px}
+.notes-l .note:nth-child(1){transform:rotate(-3deg)}
+.notes-r .note:nth-child(1){transform:rotate(2deg)}
+.notes-r .note:nth-child(2){transform:rotate(-2deg)}
+
+/* ---------- SECCIÓN 2: EL AVISO + EL SELLO ---------- */
+.s2{padding:40px 24px 100px}
+.s2-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 470px 260px;gap:48px;align-items:center}
+.s2 .intro{font-size:20px;line-height:1.45}
+.s2 .kick{font-family:'IBM Plex Mono';font-weight:700;font-size:15px;letter-spacing:.06em}
+.s2 h2{font-family:'IBM Plex Mono';font-weight:700;font-size:clamp(30px,3vw,42px);line-height:1.08;letter-spacing:-.03em;margin:10px 0 16px}
+.s2 .intro p+p{margin-top:12px}
+.aviso{position:relative;overflow:hidden;background:var(--papel);padding:26px 30px 32px;transform:rotate(-1.2deg);box-shadow:0 18px 40px -18px rgba(20,40,35,.35);font-family:'IBM Plex Mono'}
+.aviso:before{content:"";position:absolute;top:-14px;left:50%;width:90px;height:28px;margin-left:-45px;background:rgba(242,236,214,.85);transform:rotate(2deg)}
+.aviso .t1{font-size:14px;letter-spacing:.08em;color:var(--gris);display:flex;justify-content:space-between}
+.aviso .amt{font-size:48px;font-weight:700;letter-spacing:-.04em;line-height:1;margin:14px 0 4px}
+.aviso .to{font-size:17px}
+.aviso .to b{font-weight:700}
+.aviso .cd{margin-top:16px;background:var(--espera-bg);color:var(--espera);padding:10px 12px;font-weight:700;font-size:18px;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.aviso .safe{margin-top:12px;font-size:15px;color:var(--calma);font-weight:600}
+.aviso .log{margin-top:6px;font-size:15px;color:var(--gris);min-height:1.5em}
+.inked{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-11deg) scale(1.6);opacity:0;border:5px solid var(--sello-frenar);color:var(--sello-frenar);font-family:'IBM Plex Mono';font-weight:700;text-align:center;padding:8px 18px;border-radius:8px;line-height:1.1;pointer-events:none;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.7'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.7'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+.inked .big{font-size:44px;letter-spacing:.04em}
+.inked .sm{font-size:15px;letter-spacing:.06em;white-space:nowrap}
+.stamped .inked{animation:ink .35s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes ink{to{opacity:.92;transform:translate(-50%,-50%) rotate(-11deg) scale(1)}}
+
+.stamp-tool{display:flex;flex-direction:column;align-items:center;gap:12px}
+.stamp-btn{background:none;border:0;cursor:pointer;width:200px;height:230px;position:relative}
+.stamp-btn svg{width:100%;height:100%;overflow:visible;transition:transform .18s}
+.stamp-btn:hover svg{transform:translateY(-6px) rotate(-3deg)}
+.stamp-btn:active svg{transform:translateY(18px)}
+.stamp-cap{font-family:'IBM Plex Mono';font-weight:700;font-size:20px;text-align:center;line-height:1.2}
+.stamp-cap small{display:block;font-family:'IBM Plex Sans';font-weight:500;font-size:15px;color:var(--gris);margin-top:4px}
+.again{font:inherit;font-size:15px;background:none;border:0;text-decoration:underline;color:var(--gris);cursor:pointer;min-height:44px;visibility:hidden}
+.stamped ~ .stamp-tool .again,.done .again{visibility:visible}
+
+@media (max-width:1100px){
+  .stagehero{grid-template-columns:1fr;padding:0 16px 56px}
+  .receipt{grid-column:1;padding:26px 20px 34px}
+  .notes-l,.notes-r{display:none}
+  .stamp-practica{position:static;transform:rotate(-2deg);display:inline-block;margin:12px 0 0}
+  .s2{padding:24px 16px 64px}
+  .s2-in{grid-template-columns:1fr;gap:28px}
+  .inline-note{display:block!important}
+}
+@media (max-width:640px){
+  .top{padding:0 16px;height:56px}
+  .top nav{display:none}
+  .top .logo{font-size:17px}
+  .top .practica .x{display:none}
+  .inked .big{font-size:34px}
+  .items{font-size:15px}
+  .items li{flex-wrap:wrap}
+  .items li .d{display:none}
+  .items li .l{flex:1 1 auto;white-space:normal}
+  .total .v{font-size:38px}
+  .ctas{grid-template-columns:1fr}
+  .aviso{padding:22px 18px 26px}
+  .aviso .amt{font-size:40px}
+  .stamp-btn{width:160px;height:180px}
+}
+.inline-note{display:none;font-family:'Kalam',cursive;color:var(--lapicero);font-size:21px;line-height:1.2;margin:10px 0 0;transform:rotate(-1.5deg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.stamped .inked{opacity:.92;transform:translate(-50%,-50%) rotate(-11deg)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 13c0-5 5-8 11-8s11 3 11 8v1H5z" fill="#F4F1EA"/><rect x="5" y="16" width="22" height="12" rx="2" fill="#F4F1EA"/><rect x="12.5" y="13" width="7" height="8" rx="1.5" fill="#1A1C1B"/><path d="M14.5 15h3l-1.5 2 1.5 2h-3l1.5-2z" fill="#E2A32F"/></svg>awanta</div>
+  <nav><a href="#">Cómo funciona</a><a href="#">Qué NO hace</a><a href="#">Preguntas</a></nav>
+  <span class="practica">Modo práctica<span class="x"> · dinero de prueba</span></span>
+</header>
+<div class="slot" aria-hidden="true"></div>
+
+<section class="stagehero" aria-labelledby="h1">
+  <div class="notes-l" aria-hidden="true">
+    <p class="note">Así te habla Awanta:<br>como el voucher que ya conoces.
+      <svg width="190" height="60" viewBox="0 0 190 60" style="margin-left:auto"><path d="M10 10 C 70 50, 130 50, 178 34" fill="none" stroke="#1C3E9C" stroke-width="2.5" stroke-linecap="round"/><path d="M164 26 L180 34 L166 44" fill="none" stroke="#1C3E9C" stroke-width="2.5" stroke-linecap="round"/></svg></p>
+    <p class="note" style="transform:rotate(-2deg)">Este número manda.<br>Si te roban el cel,<br>es lo más que se va.
+      <svg width="190" height="50" viewBox="0 0 190 50" style="margin-left:auto"><path d="M10 8 C 80 6, 140 18, 178 40" fill="none" stroke="#1C3E9C" stroke-width="2.5" stroke-linecap="round"/><path d="M164 40 L180 42 L176 26" fill="none" stroke="#1C3E9C" stroke-width="2.5" stroke-linecap="round"/></svg></p>
+  </div>
+
+  <article class="receipt">
+    <div class="r-head">
+      <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 13c0-5 5-8 11-8s11 3 11 8v1H5z" fill="#1A1C1B"/><rect x="5" y="16" width="22" height="12" rx="2" fill="#1A1C1B"/><rect x="12.5" y="13" width="7" height="8" rx="1.5" fill="#FFFDF7"/><path d="M14.5 15h3l-1.5 2 1.5 2h-3l1.5-2z" fill="#D9A03F"/></svg>AWANTA</div>
+      BAÚL DE DÓLARES DIGITALES (USDC)
+    </div>
+    <hr class="rule">
+    <div class="meta"><span>COMPROBANTE 000001</span><span>28 NOV 2026</span></div>
+    <hr class="rule">
+    <h1 id="h1">Tu app de pagos es para <span>gastar.</span> Awanta es para <span class="g">guardar.</span></h1>
+    <span class="stamp-practica">MODO PRÁCTICA<br>DINERO DE PRUEBA</span>
+    <hr class="rule">
+    <ul class="items">
+      <li><span class="l">Lo pequeño</span><span class="d"></span><span class="v">sale al instante</span></li>
+      <li><span class="l">Lo grande</span><span class="d"></span><span class="v wait">espera 24 h</span></li>
+      <li><span class="l">Si no fuiste tú</span><span class="d"></span><span class="v">lo frenas</span></li>
+      <li><span class="l">Awanta mueve tu plata</span><span class="d"></span><span class="v never">NUNCA</span></li>
+    </ul>
+    <p class="inline-note">«Nunca» de verdad: ni nosotros. Está en el código.</p>
+    <hr class="rule solid">
+    <div class="total"><span class="l">LO PEOR QUE PUEDE PASAR HOY</span><span class="v">30.00<small>USDC</small></span></div>
+    <p class="inline-note">Si te roban el cel, es lo más que se va.</p>
+    <hr class="rule solid">
+    <div class="ctas"><a class="btn primary" href="#">Probar sin dinero</a><a class="btn" href="#">Crear mi baúl</a></div>
+    <p class="foot">*** CÓDIGO ABIERTO · REGLAS PÚBLICAS ***<br>Gracias por guardar. Vuelva pronto.</p>
+    <div class="barcode" aria-hidden="true"></div>
+  </article>
+
+  <div class="notes-r" aria-hidden="true">
+    <p class="note"><svg width="150" height="50" viewBox="0 0 150 50"><path d="M140 10 C 90 6, 40 18, 12 40" fill="none" stroke="#1C3E9C" stroke-width="2.5" stroke-linecap="round"/><path d="M26 42 L10 42 L16 26" fill="none" stroke="#1C3E9C" stroke-width="2.5" stroke-linecap="round"/></svg>«Nunca» de verdad:<br>ni nosotros.<br>Está en el código.</p>
+    <p class="note"><svg width="150" height="40" viewBox="0 0 150 40"><path d="M140 30 C 90 34, 40 26, 12 10" fill="none" stroke="#1C3E9C" stroke-width="2.5" stroke-linecap="round"/><path d="M28 6 L10 9 L18 24" fill="none" stroke="#1C3E9C" stroke-width="2.5" stroke-linecap="round"/></svg>Pruébalo con plata<br>de juguete primero.</p>
+  </div>
+</section>
+
+<section class="s2" aria-labelledby="h2">
+  <div class="s2-in" id="s2">
+    <div class="intro">
+      <p class="kick mono">SÁBADO · 11:41 P. M.</p>
+      <h2 id="h2">Le llega un aviso que no pidió.</h2>
+      <p>A Camila le robaron la laptop. Alguien pidió sacar 1,500 de su baúl. Como es grande, <strong>espera</strong>.</p>
+      <p>Y mientras espera, el comprobante todavía se puede sellar.</p>
+    </div>
+    <article class="aviso" id="aviso" aria-live="polite">
+      <div class="t1"><span>AVISO DE RETIRO</span><span>MODO PRÁCTICA</span></div>
+      <div class="amt">1,500.00</div>
+      <div class="to">USDC a <b>Cuenta nueva</b> (…X4tR)</div>
+      <div class="cd"><span id="cdl">SALE EN</span><span id="cd">23 h 41 min</span></div>
+      <p class="safe" id="safe">Mientras espera, tu plata sigue en tu baúl.</p>
+      <p class="log" id="log"></p>
+      <div class="inked" aria-hidden="true"><div class="big">FRENADO</div><div class="sm">11:43 P. M. · POR CAMILA</div></div>
+    </article>
+    <div class="stamp-tool">
+      <button class="stamp-btn" id="stamp" aria-label="No fui yo, frenar: sellar este retiro de ejemplo como frenado">
+        <svg viewBox="0 0 200 230" aria-hidden="true">
+          <ellipse cx="100" cy="30" rx="38" ry="26" fill="#1A1C1B"/>
+          <rect x="88" y="44" width="24" height="86" rx="6" fill="#1A1C1B"/>
+          <rect x="34" y="128" width="132" height="40" rx="6" fill="#1A1C1B"/>
+          <rect x="26" y="166" width="148" height="22" rx="3" fill="#A3443A"/>
+          <rect x="26" y="186" width="148" height="6" fill="#86352D"/>
+          <text x="100" y="153" text-anchor="middle" fill="#FFFDF7" font-family="IBM Plex Mono" font-weight="700" font-size="15">FRENAR</text>
+        </svg>
+      </button>
+      <p class="stamp-cap">No fui yo, frenar<small>Toca el sello: el retiro no sale</small></p>
+      <button class="again" id="again">Volver a ver el ejemplo</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const aviso=document.getElementById('aviso'),cd=document.getElementById('cd'),cdl=document.getElementById('cdl'),log=document.getElementById('log'),safe=document.getElementById('safe'),s2=document.getElementById('s2');
+  let secs=23*3600+41*60,done=false;
+  function fmt(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return `${h} h ${String(m).padStart(2,'0')} min ${String(x).padStart(2,'0')} s`}
+  const iv=setInterval(()=>{if(done)return;secs--;cd.textContent=fmt(secs)},1000);cd.textContent=fmt(secs);
+  function stamp(){if(done)return;done=true;aviso.classList.add('stamped');s2.classList.add('done');cdl.textContent='ESTADO';cd.textContent='NO SALIÓ';safe.textContent='Tu plata no se movió. Sigue en tu baúl.';log.textContent='+ Recibo AWT-7KQ2 · se puede compartir'}
+  function again(){done=false;aviso.classList.remove('stamped');s2.classList.remove('done');cdl.textContent='SALE EN';safe.textContent='Mientras espera, tu plata sigue en tu baúl.';log.textContent='';secs=23*3600+41*60;cd.textContent=fmt(secs)}
+  document.getElementById('stamp').addEventListener('click',stamp);
+  document.getElementById('again').addEventListener('click',again);
+  if(location.hash==='#frenado'){stamp();document.getElementById('h2').scrollIntoView()}
+})();
+</script>
+</body>
+</html>
