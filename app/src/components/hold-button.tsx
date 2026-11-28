@@ -6,7 +6,8 @@ import { t } from "@/copy/es-PE";
 const HOLD_MS = 3000;
 
 /**
- * Mantener presionado 3 s (03-components §1.5).
+ * El gesto «Aguanta» (identidad «La Tapa»): mantener presionado 3 s mientras la tapa se llena
+ * de lúcuma desde abajo, con la háptica a-guan-ta.
  * - Puntero: pointerdown inicia; pointerup/leave/cancel cancela.
  * - Teclado: mantener Espacio o Enter (sin repetición).
  * - Con prefers-reduced-motion la barra no anima y la etiqueta cuenta 3, 2, 1.
@@ -43,7 +44,8 @@ export function HoldButton({
     setHolding(true);
     setCount(3);
     started.current = Date.now();
-    navigator.vibrate?.(10);
+    // Háptica firma «a-guan-ta»: corto, corto, largo
+    navigator.vibrate?.([18, 70, 18, 70, 60]);
     ticker.current = window.setInterval(() => {
       const left = 3 - Math.floor((Date.now() - started.current) / 1000);
       setCount((prev) => {
@@ -73,7 +75,7 @@ export function HoldButton({
     <div className="grid gap-2">
       <button
         type="button"
-        className="btn btn-stop hold min-h-hold hover:bg-frenar-600 flex-col gap-0 leading-tight"
+        className="btn hold hold-tapa flex-col gap-0 text-lg leading-tight"
         data-holding={holding}
         disabled={disabled}
         aria-describedby={helpId}
@@ -98,7 +100,7 @@ export function HoldButton({
       >
         <span className="hold-fill" aria-hidden="true" />
         <span className="relative">{holding ? t.p5.holdCuenta(count) : t.p5.hold}</span>
-        {!holding && <span className="relative text-xs font-medium opacity-95">{t.p5.holdSub}</span>}
+        {!holding && <span className="relative text-[15px] font-bold">{t.p5.holdSub}</span>}
       </button>
       <p id={helpId} className="text-center text-xs text-tinta-500">
         <span className="sr-only">{t.p5.holdAria}</span>

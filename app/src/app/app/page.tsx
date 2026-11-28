@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Estiron } from "@/components/estiron";
+import { ArcoVentana } from "@/components/arco";
 import { Mas } from "@/components/mas";
 import { Screen, Spinner, TopBar } from "@/components/ui";
 import { Acento, Numero } from "@/components/wincha";
@@ -23,14 +23,6 @@ function Welcome() {
     router.replace("/app/inicio");
   };
 
-  // P1 va sobre el cielo «panza de burro» (como la landing); P2–P6 van sobre papel.
-  useEffect(() => {
-    document.documentElement.dataset.cielo = "true";
-    return () => {
-      delete document.documentElement.dataset.cielo;
-    };
-  }, []);
-
   useEffect(() => {
     if (params.get("probar") === "1" && !auto.current) {
       auto.current = true;
@@ -42,18 +34,12 @@ function Welcome() {
 
   return (
     <>
-      {/* P1 va sobre el cielo «panza de burro», como la landing; P2–P6 van sobre papel */}
       <TopBar brand />
       <Screen className="gap-8">
-        <div className="mt-2">
-          <Estiron
-            horas={24}
-            estirarAlEntrar
-            label={t.p1.palabraLabel}
-            style={{ ["--estiron-size" as string]: "clamp(84px, 26vw, 128px)" }}
-          />
-          <p className="mt-2 text-[15px] font-semibold text-tinta-700">{t.p1.palabraNota}</p>
-        </div>
+        {/* La ventana-baúl: lo primero que se ve es la tapa, no un formulario */}
+        <ArcoVentana className="tapa-cierra mt-2 grid min-h-[220px] place-items-center px-8 pb-16 pt-12 text-center" correa="72%">
+          <p className="saldo text-[2.25rem] leading-[1.02]">{t.p1.palabraNota}</p>
+        </ArcoVentana>
         <div className="grid gap-4">
           {/* Dos tonos: la palabra de acento lleva la wincha (mismo sistema que la landing) */}
           <h1 className="titular titular-app">

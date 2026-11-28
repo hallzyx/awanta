@@ -1,7 +1,7 @@
 // Copy de la landing (/). Mismo vocabulario oficial que la app (PRD §2.4).
 // Nunca "seguro", "garantizado" ni "100 %".
-// v3 «La wincha de horas» (docs/design/redesign/04-visual-didactico.md): cada idea = etiqueta +
-// titular corto con una palabra de acento (titulo · acento · fin) + máx. 2 líneas + ilustración.
+// Identidad «La Tapa» (docs/design/identity/): cada idea = etiqueta + titular corto con una
+// palabra de acento en cursiva (titulo · acento · fin) + máx. 2 líneas + ilustración.
 
 export const REPO_URL = "https://github.com/hallzyx/awanta";
 
@@ -17,16 +17,19 @@ export const landing = {
   ctaProbar: "Probar sin dinero",
   ctaCrear: "Crear mi baúl",
   /** El tagline pasa a metadatos, OG y pie (lugar secundario). */
-  tagline: "Tu plata, con freno de mano.",
+  tagline: "Tu plata, con tapa.",
   hero: {
     etiqueta: "Tu baúl de dólares digitales",
-    titulo: "Aguanta.",
-    tituloB: "Espérate un",
-    acento: "toque.",
-    lead: "Lo grande espera. Si no fuiste tú, lo frenas.",
+    titulo: "Tu plata, con",
+    acento: "tapa.",
+    tituloB: "Lo grande, aguanta.",
+    lead: "Tu app de pagos es para gastar. Awanta es para guardar: lo grande espera y, si no fuiste tú, lo frenas.",
+    peorA: "Si alguien entra a tu cuenta, hoy arriesga como máx.",
+    peorB: "30 USDC",
+    peorC: "Con el baúl Equilibrado. Lo demás, aguanta 24 h.",
   },
   pruebalo: {
-    titulo: "Cada «a» es una hora de espera",
+    titulo: "Pruébalo: ¿sale o aguanta?",
     chip: "Ejemplo",
     monto: "¿Cuánto sacas?",
     preset: "Tu baúl",

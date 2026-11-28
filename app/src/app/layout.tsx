@@ -1,26 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Figtree, IBM_Plex_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible, Fraunces } from "next/font/google";
 import "./globals.css";
 
-const ui = Figtree({
+// Identidad «La Tapa» (docs/design/identity/01-activos-distintivos.md §2.3)
+// Interfaz: Atkinson Hyperlegible (Braille Institute): legible para Don Julio; 0 con barra en montos y códigos.
+const ui = Atkinson_Hyperlegible({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-figtree",
+  weight: ["400", "700"],
+  variable: "--font-atkinson",
   display: "swap",
 });
-// Voz (dirección C): Bricolage Grotesque variable con ejes de ancho y tamaño óptico.
-// La palabra estirada usa wdth 75 + opsz 96; los titulares, wdth 80–90.
-const display = Bricolage_Grotesque({
+// Titulares y montos: Fraunces variable con SOFT 100 (letrero pintado, cálido) y WONK en la landing.
+const display = Fraunces({
   subsets: ["latin"],
-  axes: ["opsz", "wdth"],
-  variable: "--font-bricolage",
-  display: "swap",
-});
-// Prueba (dirección B): solo recibos, códigos y montos de recibo.
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-plex-mono",
+  axes: ["SOFT", "WONK", "opsz"],
+  variable: "--font-fraunces",
   display: "swap",
 });
 
@@ -31,7 +25,7 @@ const description =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Awanta: tu plata, con freno de mano",
+    default: "Awanta: tu plata, con tapa",
     template: "%s · Awanta",
   },
   description,
@@ -44,19 +38,19 @@ export const metadata: Metadata = {
     locale: "es_PE",
     url: "/",
     siteName: "Awanta",
-    title: "Awanta: tu plata, con freno de mano",
+    title: "Awanta: tu plata, con tapa",
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Awanta: tu plata, con freno de mano",
+    title: "Awanta: tu plata, con tapa",
     description,
   },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#DCDDD9",
+  themeColor: "#FBF4EA",
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
@@ -64,7 +58,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-PE" className={`${ui.variable} ${display.variable} ${mono.variable}`}>
+    <html lang="es-PE" className={`${ui.variable} ${display.variable}`}>
       <body className="bg-bg font-ui text-tinta-900 antialiased">
         <a
           href="#contenido"

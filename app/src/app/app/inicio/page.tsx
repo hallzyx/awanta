@@ -53,15 +53,16 @@ export default function InicioPage() {
     <>
       <TopBar brand title={t.global.miBaul} h1 />
       <Screen className="gap-5">
-        <section aria-labelledby="saldo" className="pt-1">
-          <h2 id="saldo" className="font-medium text-tinta-700">
+        {/* La tapa: el saldo vive bajo el arco lúcuma (activo firma de «La Tapa») */}
+        <section aria-labelledby="saldo" className="tapa tapa-cierra px-5 pb-6 pt-11 text-center">
+          <h2 id="saldo" className="font-bold">
             {t.p3.saldoLabel}
           </h2>
-          <p className="num saldo text-[3.25rem] leading-[1]">
+          <p className="num saldo text-[3.5rem] leading-[1.02]">
             {formatUSDC(vault.saldo, { decimals: true })}{" "}
-            <span className="font-ui text-lg font-semibold tracking-normal text-tinta-700">USDC</span>
+            <span className="font-ui text-lg font-bold tracking-normal">USDC</span>
           </p>
-          <p className="text-xs text-tinta-600">{t.p3.saldoSub(preset.nombre)}</p>
+          <p className="text-[15px] font-bold">{t.p3.saldoSub(preset.nombre)}</p>
         </section>
 
         {vault.saldo === 0 && esperando.length === 0 ? (
@@ -74,20 +75,19 @@ export default function InicioPage() {
         ) : (
           <>
             {/* «Puedes sacar hoy» y «Lo peor que puede pasar hoy» eran el mismo número: una sola línea de comprobante */}
-            <section aria-labelledby="hoy" className="rounded-card-sm bg-recibo-bg px-5 py-1 shadow-soft">
-              <hr className="recibo-regla-doble mt-3" />
-              <div className="flex items-baseline justify-between gap-3 py-2 font-recibo">
-                <h2 id="hoy" className="text-[13px] font-bold leading-snug tracking-[0.05em]">
+            {/* La cinta punteada (la costura del baúl): siempre bajo la tapa, con el peor caso */}
+            <section aria-labelledby="hoy" className="cinta-peor -mt-1 px-4 py-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 id="hoy" className="font-bold leading-snug">
                   {t.inicio.hoyLinea}
                 </h2>
-                <p className="num whitespace-nowrap text-[30px] font-bold leading-none tracking-[-0.03em] text-calma-700">
+                <p className="num saldo whitespace-nowrap text-[28px] leading-none">
                   {formatUSDC(hoy, { decimals: true })}
-                  <small className="ml-1 text-[13px] tracking-normal">USDC</small>
+                  <small className="ml-1 font-ui text-[13px] font-bold tracking-normal">USDC</small>
                 </p>
               </div>
-              <hr className="recibo-regla-doble" />
-              <p className="flex items-start gap-2 py-3 text-[15px] text-tinta-700">
-                <IconLock size={18} className="mt-0.5 shrink-0 text-calma-700" />
+              <p className="mt-1.5 flex items-start gap-2 text-[15px] text-tinta-700">
+                <IconLock size={18} className="mt-0.5 shrink-0 text-tinta-900" />
                 {t.p3.peorCaso(formatUSDC(hoy))}
               </p>
             </section>
@@ -118,13 +118,13 @@ function EnEspera({ wd, otros, now }: { wd: PendingWithdrawal; otros: number; no
       aria-labelledby="estado"
       role={intruso ? "alert" : undefined}
       className={`estado grid gap-4 rounded-card-sm border p-5 ${
-        lista ? "border-calma-100 bg-calma-50" : "border-espera-400/40 bg-espera-100"
+        lista ? "border-calma-100 bg-calma-50" : "border-tinta-900/15 bg-white"
       }`}
     >
       <Link href={`/app/retiro?id=${wd.id}`} className="-m-1 flex items-start gap-3 rounded-md p-1">
         <span
           aria-hidden="true"
-          className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${lista ? "bg-calma-100 text-calma-700" : "bg-espera-300 text-tinta-900"}`}
+          className={`grid h-11 w-11 shrink-0 place-items-center rounded-t-full rounded-b-md ${lista ? "bg-calma-100 text-calma-700" : "bg-espera-300 text-tinta-900"}`}
         >
           {lista ? <IconCheck size={22} strokeWidth={2.6} /> : <IconHourglass size={22} />}
         </span>
@@ -186,7 +186,7 @@ function Tranquilo({ vault }: { vault: VaultState }) {
           </p>
         </div>
       </div>
-      <Link href="/app/salvar" className="btn-link border-t border-calma-100 text-[15px] text-frenar-700">
+      <Link href="/app/salvar" className="btn-link border-t border-calma-100 text-[15px] text-tinta-900">
         {t.inicio.salvarLink}
       </Link>
     </section>
@@ -197,9 +197,9 @@ function Accion({ href, icon, label }: { href: string; icon: React.ReactNode; la
   return (
     <Link
       href={href}
-      className="tarjeta-toque flex min-h-[76px] items-center justify-center gap-3 rounded-card-sm border border-arena-200/70 bg-white px-3 text-[17px] font-bold shadow-soft"
+      className="tarjeta-toque flex min-h-[64px] items-center justify-center gap-3 rounded-card-sm border-2 border-tinta-900 bg-white px-3 text-[17px] font-bold"
     >
-      <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-full bg-calma-50 text-calma-700">
+      <span aria-hidden="true" className="grid h-9 w-9 place-items-center text-tinta-900">
         {icon}
       </span>
       {label}

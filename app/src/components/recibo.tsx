@@ -1,7 +1,7 @@
-// Comprobante de Awanta (dirección B «El comprobante», docs/design/redesign/01-recommendation.md).
+// Comprobante de Awanta · identidad «La Tapa» (docs/design/identity/01-activos-distintivos.md).
 // Lo comparten P6 (recibo real del baúl) y la sección «Lo que queda escrito» de la landing.
-// Papel térmico, Plex Mono solo en montos, códigos y partidas, reglas discontinuas, borde
-// dentado y el sello de jebe FRENADO en ladrillo (el único rojo además del botón de frenar).
+// Cabecera en arco lúcuma (la tapa del baúl), papel blanco con borde dentado, reglas
+// discontinuas y el sello FRENADO en café: frenar es algo que tú haces, no un estado rojo.
 
 import { AwantaSymbol } from "./brand";
 
@@ -24,17 +24,21 @@ export function Recibo({
 }) {
   return (
     <div className={`recibo-wrap ${className}`}>
-      <Tag className="recibo px-5 pb-9 pt-6 sm:px-8" aria-labelledby={labelledBy}>
-        <header className="text-center font-recibo text-[13px] tracking-[0.08em] text-recibo-gris">
-          <p className="flex items-center justify-center gap-2.5 text-[22px] font-bold tracking-[0.06em] text-tinta-900">
-            <AwantaSymbol size={28} ventana="#FFFDF7" />
-            AWANTA
+      <Tag
+        className="recibo px-5 pb-9 sm:px-8"
+        style={{ borderRadius: "50% 50% 0 0 / 72px 72px 0 0" }}
+        aria-labelledby={labelledBy}
+      >
+        <header className="tapa -mx-5 px-5 pb-5 pt-9 text-center text-[14px] font-bold sm:-mx-8">
+          <p className="flex items-center justify-center gap-2 text-tinta-900">
+            <AwantaSymbol size={30} />
+            <span className="wordmark text-[26px] leading-none">awanta</span>
           </p>
-          <p className="mt-0.5">{encabezado}</p>
+          <p className="mt-1">{encabezado}</p>
         </header>
         {meta && (
           <>
-            <hr className="recibo-regla my-4" />
+            <div className="h-4" />
             <div className="flex justify-between gap-3 font-recibo text-[13px] tracking-[0.04em] text-recibo-gris">
               <span>{meta[0]}</span>
               <span className="text-right">{meta[1]}</span>

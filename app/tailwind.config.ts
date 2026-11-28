@@ -1,23 +1,32 @@
 import type { Config } from "tailwindcss";
 
-// Tokens: docs/design/02-tokens.md §8 + rediseño v2 (fuente de verdad: src/styles/tokens.css)
+// Tokens: identidad «La Tapa» (docs/design/identity/03-recomendacion.md). Fuente de verdad: src/styles/tokens.css
 export default {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        arena: { 50: "#FAF6EF", 100: "#F3ECDF", 200: "#E2D9C8", 400: "#8E8676" },
-        tinta: { 500: "#5E6966", 600: "#4C5250", 700: "#3D4A47", 900: "#111413" },
-        // Rediseño v2 (docs/design/redesign/01-recommendation.md)
-        cielo: { DEFAULT: "#DCDDD9", 2: "#CDCFCA" },
-        papel: "#F6F5F1",
-        recibo: { bg: "#FFFDF7", raya: "#B9B6AE", gris: "#4F5452" },
-        calma: { 50: "#EEF6F3", 100: "#DDEDE8", 700: "#1F5C55", 800: "#174640" },
-        noche: { DEFAULT: "#111413", 2: "#1D2120", borde: "#343A38", txt2: "#C9CDC8" },
-        arena25: "#FBF8F2",
-        espera: { 100: "#F7EBD3", 300: "#F2C46B", 400: "#D9A03F", 700: "#8A5A10", txt: "#704708" },
-        frenar: { 50: "#F8E9E6", 100: "#F0D3CE", 600: "#A3443A", 700: "#86352D" },
-        practica: { 100: "#E6ECF5", 700: "#2F4C7A" },
+        // Identidad «La Tapa» (docs/design/identity/03-recomendacion.md)
+        crema: { DEFAULT: "#FBF4EA", 2: "#F5E9D8" },
+        linea: "#E8DCCB",
+        lucuma: { DEFAULT: "#F2A65A", suave: "#F7D9B4", tostada: "#9A4F12" },
+        cafe: { DEFAULT: "#2A1C14", 2: "#6B5547" },
+        grana: { DEFAULT: "#B3261E", hover: "#8F1D17" },
+        hoja: { DEFAULT: "#2F6B3B", suave: "#DCEBDD" },
+        piedra: { DEFAULT: "#5E5A57", suave: "#ECE9E6" },
+        tiza: { DEFAULT: "#1E5A8A", suave: "#E3EEF6" },
+        // Alias heredados: mismos nombres, paleta nueva (src/styles/tokens.css)
+        arena: { 50: "#FBF4EA", 100: "#F5E9D8", 200: "#E8DCCB", 400: "#6B5547" },
+        tinta: { 500: "#6B5547", 600: "#5A463A", 700: "#4A372B", 900: "#2A1C14" },
+        cielo: { DEFAULT: "#FBF4EA", 2: "#E8DCCB" },
+        papel: "#FBF4EA",
+        recibo: { bg: "#FFFFFF", raya: "#D9C7B0", gris: "#5A463A" },
+        calma: { 50: "#EDF4EC", 100: "#DCEBDD", 700: "#2F6B3B", 800: "#24532E" },
+        noche: { DEFAULT: "#2A1C14", 2: "#3A2A20", borde: "#4E3B2E", txt2: "#E9DCCB" },
+        arena25: "#F5E9D8",
+        espera: { 100: "#F7D9B4", 300: "#F2A65A", 400: "#F2A65A", 700: "#7A4310", txt: "#9A4F12" },
+        frenar: { 50: "#FBE9E7", 100: "#F3CFCB", 600: "#B3261E", 700: "#8F1D17" },
+        practica: { 100: "#E3EEF6", 700: "#1E5A8A" },
         bg: "var(--bg)",
         surface: "var(--surface)",
         primary: { DEFAULT: "var(--primary)", hover: "var(--primary-hover)" },
@@ -42,7 +51,17 @@ export default {
         "display-xl": ["var(--display-xl)", { lineHeight: "0.98" }],
         "display-xxl": ["var(--display-xxl)", { lineHeight: "0.86" }],
       },
-      borderRadius: { sm: "8px", md: "12px", lg: "16px", xl: "24px", pill: "999px", card: "24px", "card-sm": "20px" },
+      borderRadius: {
+        sm: "8px",
+        md: "14px",
+        lg: "18px",
+        xl: "24px",
+        pill: "999px",
+        card: "22px",
+        "card-sm": "18px",
+        arco: "50% 50% 22px 22px / 72px 72px 22px 22px",
+        "arco-alto": "50% 50% 22px 22px / 140px 140px 22px 22px",
+      },
       boxShadow: {
         soft: "var(--shadow-soft)",
         lift: "var(--shadow-lift)",
@@ -55,7 +74,7 @@ export default {
       minWidth: { touch: "var(--touch-min)" },
       maxWidth: { content: "var(--content-max)" },
       transitionDuration: { fast: "120ms", base: "200ms", slow: "320ms", calm: "600ms" },
-      transitionTimingFunction: { out: "cubic-bezier(.2,.8,.2,1)", "in-out": "cubic-bezier(.45,0,.25,1)" },
+      transitionTimingFunction: { out: "cubic-bezier(.2,.8,.2,1)", "in-out": "cubic-bezier(.45,0,.25,1)", tapa: "cubic-bezier(.34,1.56,.64,1)" },
       keyframes: {
         breathe: { "0%,100%": { transform: "scale(.82)" }, "50%": { transform: "scale(1)" } },
         pop: { from: { transform: "scale(.6)", opacity: "0" }, to: { transform: "scale(1)", opacity: "1" } },

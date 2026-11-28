@@ -19,10 +19,11 @@ function base({ size = 24, ...rest }: P) {
   };
 }
 
+// El baúl (arco + correa + pestillo): reemplaza al candado
 export const IconLock = (p: P) => (
   <svg {...base(p)}>
-    <rect x="4" y="11" width="16" height="10" rx="2.5" />
-    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    <path d="M4 20.5V11a8 8 0 0 1 16 0v9.5z" />
+    <path d="M4 12.5h16M10.5 11h3v3.5a1.5 1.5 0 0 1-3 0z" />
   </svg>
 );
 export const IconCheck = (p: P) => (
@@ -30,9 +31,12 @@ export const IconCheck = (p: P) => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </svg>
 );
+// La espera: el arco que se va llenando (identidad «La Tapa»; nunca reloj de arena)
 export const IconHourglass = (p: P) => (
   <svg {...base(p)}>
-    <path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9" />
+    <path d="M4 20v-8a8 8 0 0 1 16 0v8" />
+    <path d="M4 20v-8a8 8 0 0 1 4.2-7" strokeWidth={4.2} />
+    <circle cx="8.6" cy="5.2" r="1.2" fill="currentColor" stroke="none" />
   </svg>
 );
 export const IconUser = (p: P) => (
@@ -41,9 +45,11 @@ export const IconUser = (p: P) => (
     <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
   </svg>
 );
+// Seguridad: arco con la palma «¡espera!» dentro
 export const IconShield = (p: P) => (
   <svg {...base(p)}>
-    <path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" />
+    <path d="M4 21V11a8 8 0 0 1 16 0v10z" />
+    <path d="M10 16.5v-4.5m2 4.5V10.5m2 6V12" />
   </svg>
 );
 export const IconIn = (p: P) => (
@@ -130,9 +136,11 @@ export const IconX = (p: P) => (
   </svg>
 );
 // --- Barra inferior de la app (iconos de pestaña, 24 px) ---
+// Inicio = tu baúl: el arco-tapa
 export const IconHome = (p: P) => (
   <svg {...base(p)}>
-    <path d="M4 11l8-6.5 8 6.5M6 9.5V19a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1V9.5" />
+    <path d="M4.5 20V11.5a7.5 7.5 0 0 1 15 0V20z" />
+    <path d="M4.5 13h15" />
   </svg>
 );
 export const IconList = (p: P) => (

@@ -1,74 +1,91 @@
 /* ==========================================================================
-   Awanta · Design tokens v2 (solo modo claro)
-   v1 «Vecino sereno» (01-brand.md, 02-tokens.md) + rediseño «Awantaaa» (C, la voz)
-   con el comprobante (B, la prueba): docs/design/redesign/01-recommendation.md
-   Fuentes con next/font/google (app/src/app/layout.tsx):
-   Figtree 400–700 (interfaz) · Bricolage Grotesque opsz 12–96, wdth 75–100 (titulares y la palabra)
-   · IBM Plex Mono 400/600/700 (solo recibos, códigos y montos de recibo). Fraunces ya no se usa.
+   Awanta · Design tokens · Identidad «La Tapa» (solo modo claro)
+   Fuente de verdad: docs/design/identity/03-recomendacion.md
+   Lúcuma (la tapa, la espera = protección) + café (la tinta, lo que tú tocas) sobre crema.
+   Grana SOLO para Frenar. Tiza rayada SOLO para Modo práctica / Vista previa.
+   Fuentes (next/font/google en app/src/app/layout.tsx):
+   Fraunces (SOFT 100) para titulares y montos · Atkinson Hyperlegible para la interfaz.
+   Los nombres antiguos (arena, tinta, calma, espera, frenar, practica, cielo, papel…) se
+   conservan como alias para no romper componentes, pero apuntan a la paleta nueva.
    ========================================================================== */
 
 :root {
-  /* ---------- Paleta base ---------- */
-  /* Arena: fondos cálidos (papel, no pantalla de banco) */
-  --arena-50:  #FAF6EF;  /* fondo de app */
-  --arena-100: #F3ECDF;  /* superficie hundida, filas */
-  --arena-200: #E2D9C8;  /* borde decorativo (no transmite estado) */
-  --arena-400: #8E8676;  /* borde de campos: 3.61:1 sobre blanco (UI ≥ 3:1) */
+  /* ---------- Identidad «La Tapa» ---------- */
+  --aw-crema:          #FBF4EA;  /* fondo de app y landing */
+  --aw-crema-2:        #F5E9D8;  /* superficies hundidas */
+  --aw-linea:          #E8DCCB;  /* bordes decorativos */
+  --aw-lucuma:         #F2A65A;  /* DOMINANTE: arcos, tapa del saldo, espera. Nunca texto. Café encima 8.14:1 */
+  --aw-lucuma-suave:   #F7D9B4;  /* chip «en espera», pista del arco. Café encima 12.19:1 */
+  --aw-lucuma-tostada: #9A4F12;  /* acento de texto: 5.49:1 sobre crema */
+  --aw-cafe:           #2A1C14;  /* tinta: 15.09:1 sobre crema */
+  --aw-cafe-2:         #6B5547;  /* texto secundario: 6.38:1 sobre crema, 6.96:1 sobre blanco */
+  --aw-grana:          #B3261E;  /* SOLO Frenar. Blanco encima 6.54:1 */
+  --aw-grana-hover:    #8F1D17;
+  --aw-hoja:           #2F6B3B;  /* salió / disponible / a salvo: 5.85:1 sobre crema */
+  --aw-hoja-suave:     #DCEBDD;
+  --aw-piedra:         #5E5A57;  /* frenado (neutro, nunca rojo) */
+  --aw-piedra-suave:   #ECE9E6;
+  --aw-tiza:           #1E5A8A;  /* SOLO cinta rayada de Modo práctica / Vista previa: 6.18:1 sobre tiza-suave */
+  --aw-tiza-suave:     #E3EEF6;
+  --aw-arco:      50% 50% 22px 22px / 72px 72px 22px 22px;
+  --aw-arco-alto: 50% 50% 22px 22px / 140px 140px 22px 22px;
+  --aw-ease-tapa: cubic-bezier(.34, 1.56, .64, 1);
+  --aw-rayas: repeating-linear-gradient(-45deg, #D6E6F2 0 8px, #FFFFFF 8px 16px); /* tiza encima: 5.71:1 en la raya más oscura */
 
-  /* Tinta: textos */
-  --tinta-900: #111413;  /* texto principal (v2, antes #1C2826): 17.0:1 sobre papel, 13.6:1 sobre cielo */
-  --tinta-700: #3D4A47;  /* texto secundario: 8.59:1 sobre arena-50 */
-  --tinta-500: #5E6966;  /* texto de apoyo: 5.29:1 sobre arena-50 */
+  /* ---------- Alias heredados (apuntan a la paleta nueva) ---------- */
+  --arena-50:  #FBF4EA;
+  --arena-100: #F5E9D8;
+  --arena-200: #E8DCCB;
+  --arena-400: #6B5547;  /* borde de campos: 6.96:1 sobre blanco */
 
-  /* Calma: marca, acción principal, estados seguros */
-  --calma-50:  #EEF6F3;
-  --calma-100: #DDEDE8;
-  --calma-700: #1F5C55;  /* blanco encima: 7.72:1 */
-  --calma-800: #174640;  /* hover/pressed: 10.57:1 */
+  --tinta-900: #2A1C14;
+  --tinta-700: #4A372B;  /* 10.27:1 sobre crema */
+  --tinta-500: #6B5547;  /* 6.38:1 sobre crema */
 
-  /* Espera: reloj de arena, cuenta regresiva (nunca alarma) */
-  --espera-100: #F7EBD3;
-  --espera-300: #F2C46B; /* solo sobre tinta-900 (9.33:1) o decorativo */
-  --espera-400: #D9A03F; /* SOLO decorativo (2.32:1 sobre blanco, no usar para texto) */
-  --espera-700: #8A5A10; /* texto sobre espera-100: 5.01:1 */
+  /* «Calma» = estados a salvo (hoja). La acción principal es café (ver .btn-primary). */
+  --calma-50:  #EDF4EC;
+  --calma-100: #DCEBDD;
+  --calma-700: #2F6B3B;
+  --calma-800: #24532E;
 
-  /* Frenar: rojo apagado, ladrillo (no rojo semáforo) */
-  --frenar-50:  #F8E9E6;
-  --frenar-100: #F0D3CE;
-  --frenar-600: #A3443A; /* blanco encima: 6.10:1 */
-  --frenar-700: #86352D; /* pressed: 8.20:1; texto sobre frenar-50: 6.95:1 */
+  /* Espera = lúcuma */
+  --espera-100: #F7D9B4;
+  --espera-300: #F2A65A;
+  --espera-400: #F2A65A;  /* decorativo */
+  --espera-700: #7A4310;  /* texto sobre espera-100: 5.89:1 */
 
-  /* Práctica: rótulos de honestidad (devnet, simulado) */
-  --practica-100: #E6ECF5;
-  --practica-700: #2F4C7A; /* 7.26:1 sobre practica-100 */
+  /* Frenar = grana */
+  --frenar-50:  #FBE9E7;
+  --frenar-100: #F3CFCB;
+  --frenar-600: #B3261E;
+  --frenar-700: #8F1D17;  /* texto sobre frenar-50: 7.60:1 */
+
+  /* Práctica = tiza (siempre con rayas) */
+  --practica-100: #E3EEF6;
+  --practica-700: #1E5A8A;
 
   --blanco: #FFFFFF;
 
-  /* ---------- Rediseño v2 · Voz (C «Awantaaa») ---------- */
-  --cielo:        #DCDDD9;  /* fondo landing y P1: «panza de burro». Tinta encima 13.6:1 */
-  --cielo-2:      #CDCFCA;  /* bordes de controles sobre papel; «a» apagadas (decorativo) */
-  --papel:        #F6F5F1;  /* fondo de app P2–P6 (más claro y neutro que arena-50) */
-  --tinta-600:    #4C5250;  /* texto secundario sobre cielo: 5.85:1 (tinta-500 da 4.17:1: NO usarlo sobre cielo) */
-  --espera-a-ini: #8A5A10;  /* primera «a» del estirón (4.33:1 sobre cielo, ≥ 3:1 texto grande) */
-  --espera-a-fin: #D9A03F;  /* última «a» (1.7:1: SOLO decorativa, aria-hidden; el dato va en texto) */
-  --espera-txt:   #704708;  /* texto ámbar: 7.4:1 sobre papel, 5.9:1 sobre cielo */
+  --cielo:        #FBF4EA;  /* antes gris «panza de burro»: ahora crema */
+  --cielo-2:      #E8DCCB;
+  --papel:        #FBF4EA;
+  --tinta-600:    #5A463A;  /* 8.11:1 sobre crema */
+  --espera-a-ini: #9A4F12;
+  --espera-a-fin: #F2A65A;
+  --espera-txt:   #9A4F12;  /* 5.49:1 sobre crema */
 
-  /* ---------- Rediseño v2 · Prueba (B «El comprobante») ---------- */
-  --recibo-bg:    #FFFDF7;
-  --recibo-raya:  #B9B6AE;  /* reglas discontinuas (decorativas) */
-  --recibo-gris:  #4F5452;  /* texto secundario del recibo: 7.58:1 */
-  --sello:        var(--frenar-600); /* sello FRENADO: 5.99:1 sobre recibo-bg */
+  --recibo-bg:    #FFFFFF;
+  --recibo-raya:  #D9C7B0;
+  --recibo-gris:  #5A463A;
+  --sello:        var(--aw-cafe); /* el sello es café: frenado no es rojo */
 
-  /* ---------- v3 · Visual didáctico «La wincha de horas» (docs/design/redesign/04-visual-didactico.md) ---------- */
-  /* Acentos con propósito (uno por significado, nunca decorativos):
-     calma = tranquilo / a salvo / tope · ámbar = espera · ladrillo = SOLO frenar · pizarra = SOLO Modo práctica */
-  --arena-25:     #FBF8F2;  /* fondo cálido de «Por qué confiar»: tinta-700 encima 8.7:1 */
-  --noche:        #111413;  /* bloque oscuro de contraste (= tinta-900) */
-  --noche-2:      #1D2120;  /* tarjetas sobre el bloque oscuro */
-  --noche-borde:  #343A38;  /* borde de tarjetas oscuras (decorativo) */
-  --noche-txt-2:  #C9CDC8;  /* texto secundario: 11.5:1 sobre noche, 10.1:1 sobre noche-2 */
-  --wincha-tick:  #D9A03F;  /* marcas de hora (decorativo; = espera-400) */
-  --wincha-vacia: #CDCFCA;  /* horas que no aplican (decorativo; = cielo-2) */
+  --arena-25:     #F5E9D8;
+  --noche:        #2A1C14;  /* bloque oscuro = café */
+  --noche-2:      #3A2A20;
+  --noche-borde:  #4E3B2E;
+  --noche-txt-2:  #E9DCCB;  /* 12.21:1 sobre café */
+  --wincha-tick:  #2A1C14;  /* la «costura» punteada del baúl */
+  --wincha-vacia: #E8DCCB;
 
   /* Espaciado de ritmo (múltiplos de 8) */
   --sec-y:        72px;     /* padding vertical de sección en móvil (64–88) */
@@ -77,10 +94,10 @@
   --gap-tarjeta:  24px;     /* entre tarjetas */
 
   /* Tarjetas amables */
-  --radius-card:  24px;
+  --radius-card:  22px;
   --radius-card-sm: 20px;
-  --shadow-soft:  0 1px 2px rgba(17, 20, 19, .04), 0 10px 30px -12px rgba(17, 20, 19, .14);
-  --shadow-lift:  0 2px 4px rgba(17, 20, 19, .05), 0 24px 48px -20px rgba(17, 20, 19, .22);
+  --shadow-soft:  0 1px 2px rgba(42, 28, 20, .04), 0 10px 30px -12px rgba(42, 28, 20, .14);
+  --shadow-lift:  0 2px 4px rgba(42, 28, 20, .05), 0 24px 48px -20px rgba(42, 28, 20, .22);
 
   /* ---------- v3 · Lenguaje de movimiento (04-visual-didactico.md §Movimiento) ----------
      El movimiento explica un estado; no entretiene. Tres velocidades con nombre propio:
@@ -107,8 +124,8 @@
   --text-3:         var(--tinta-500);
   --border:         var(--arena-200);
   --border-strong:  var(--arena-400);
-  --primary:        var(--calma-700);
-  --primary-hover:  var(--calma-800);
+  --primary:        var(--aw-cafe);
+  --primary-hover:  #000000;
   --on-primary:     var(--blanco);
   --safe-bg:        var(--calma-100);
   --safe-text:      var(--calma-700);
@@ -121,12 +138,12 @@
   --stop-text:      var(--frenar-700);
   --practice-bg:    var(--practica-100);
   --practice-text:  var(--practica-700);
-  --focus:          var(--calma-700);
+  --focus:          var(--aw-cafe);
 
   /* ---------- Tipografía ---------- */
-  --font-display: var(--font-bricolage, "Bricolage Grotesque"), var(--font-figtree, "Figtree"), system-ui, sans-serif; /* titulares y la palabra (opsz 96, wdth 75, wght 700–800) */
-  --font-recibo: var(--font-plex-mono, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", Menlo, monospace; /* solo recibos, códigos y montos de recibo */
-  --font-ui: var(--font-figtree, "Figtree"), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* todo lo demás, números incluidos */
+  --font-display: var(--font-fraunces, "Fraunces"), Georgia, serif; /* titulares y montos (SOFT 100) */
+  --font-ui: var(--font-atkinson, "Atkinson Hyperlegible"), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* interfaz */
+  --font-recibo: var(--font-ui); /* recibos: Atkinson (0 con barra, I/l distintas) */
 
   --text-xs:   0.875rem;  /* 14 px · solo rótulos/metadatos, nunca instrucciones */
   --text-sm:   1rem;      /* 16 px · texto base mínimo */

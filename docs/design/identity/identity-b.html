@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Territorio B · El Cuaderno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;700;800&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--papel:#FFFDF6;--linea:#CFE0F0;--margen:#F2B8B8;--tinta:#1B3A8C;--lapiz:#3A3A3A;--rojo:#C0262D;--verde:#2E7D4F;--gris:#5B5B5B;--resalt:#FFF2A8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#EFEBE1;color:var(--lapiz);font-family:Nunito,system-ui,sans-serif;font-size:17px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+.label{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin:56px 0 16px;color:var(--gris)}
+.hand{font-family:Caveat,cursive}
+.paper{background:var(--papel);background-image:linear-gradient(90deg,transparent 54px,var(--margen) 54px,var(--margen) 56px,transparent 56px),repeating-linear-gradient(transparent 0 31px,var(--linea) 31px 32px)}
+.wm{font-family:Caveat;font-weight:700;font-size:40px;color:var(--tinta);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.wm u{text-decoration:none;border-bottom:3px solid var(--tinta)}
+.land{padding:20px 20px 48px 76px;border-radius:6px;box-shadow:0 2px 0 #d9d2c0}
+.nav{display:flex;justify-content:space-between;align-items:center}
+h1{font-family:Caveat;font-weight:700;font-size:clamp(52px,7vw,110px);line-height:.95;color:var(--tinta);margin:24px 0}
+h1 s{color:var(--gris);text-decoration-color:var(--rojo);text-decoration-thickness:5px}
+.lead{font-size:21px;max-width:34ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 26px;border-radius:10px;font:800 18px Nunito;text-decoration:none;border:2px solid var(--tinta);color:var(--tinta);background:var(--papel)}
+.btn.prim{background:var(--tinta);color:#fff}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.note{background:var(--resalt);padding:22px;transform:rotate(2deg);font-family:Caveat;font-size:34px;line-height:1.1;color:var(--lapiz);box-shadow:0 6px 0 rgba(0,0,0,.06);max-width:420px}
+.phones{display:flex;gap:28px;flex-wrap:wrap}
+.phone{width:360px;height:760px;border-radius:40px;border:10px solid #222;overflow:hidden;display:flex;flex-direction:column;background:var(--papel);flex-shrink:0}
+.prac{background:var(--resalt);color:#3A3A00;font-weight:800;font-size:14px;text-align:center;padding:8px;border-bottom:2px dashed #3A3A3A}
+.scr{flex:1;padding:16px 16px 16px 64px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.amt{font-family:Caveat;font-weight:700;font-size:72px;color:var(--tinta);line-height:1}
+.peor{border:2px solid var(--tinta);border-radius:8px;padding:10px;font-size:15px;background:#fff}
+.line{display:flex;justify-content:space-between;font-family:"Courier Prime";font-size:15px;border-bottom:1px dotted #999;padding:4px 0}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.act{min-height:56px;border:2px solid var(--tinta);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--tinta);background:#fff}
+.tab{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid #222;background:#fff;padding:10px 0 18px}
+.tab div{text-align:center;font-size:13px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.tab .on{font-weight:800;color:var(--tinta);text-decoration:underline}
+.frenar{min-height:60px;border-radius:10px;background:var(--rojo);color:#fff;font:800 20px Nunito;border:0;width:100%}
+.sec{min-height:52px;border-radius:10px;border:2px solid var(--lapiz);background:#fff;font:800 17px Nunito;width:100%}
+.clock{font-family:Caveat;font-size:56px;color:var(--tinta);line-height:1}
+.ticks{display:flex;gap:4px;flex-wrap:wrap}
+.ticks i{width:10px;height:22px;border-left:3px solid var(--tinta)}
+.ticks i.off{border-color:#C9C9C9}
+.recibo{width:360px;background:#fff;padding:24px;font-family:"Courier Prime";font-size:15px;position:relative;border-top:10px dotted #EFEBE1;flex-shrink:0}
+.sello{position:absolute;right:16px;top:60px;border:3px solid var(--verde);color:var(--verde);font:700 22px "Courier Prime";padding:4px 10px;transform:rotate(-10deg);border-radius:4px}
+.icon{width:180px;height:180px;border-radius:40px;display:flex;align-items:center;justify-content:center;font-family:Caveat;font-weight:700;font-size:120px;color:var(--tinta)}
+.sticker{width:260px;height:260px;background:var(--resalt);transform:rotate(-4deg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Caveat;font-size:46px;line-height:1;text-align:center;color:var(--tinta);padding:20px;box-shadow:0 8px 0 rgba(0,0,0,.08)}
+.avatar{width:120px;height:120px;border-radius:50%;background:var(--tinta);color:#fff;display:flex;align-items:center;justify-content:center;font-family:Caveat;font-size:80px;font-weight:700}
+body.oculto .nm,body.oculto .wm,body.oculto .logo{background:#333;color:transparent!important;border-radius:6px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}.land{padding-left:68px}.phone,.recibo{width:100%;max-width:358px}}
+</style>
+</head>
+<body>
+<script>if(location.search.includes('oculto'))document.body.classList.add('oculto')</script>
+<div class="wrap">
+  <p class="label">Territorio B · «El Cuaderno» — 1. Landing</p>
+  <section class="land paper">
+    <div class="nav"><a class="wm" href="#"><u>awanta</u> ✓</a><a class="btn" href="#">Probar sin dinero</a></div>
+    <div class="grid">
+      <div>
+        <h1>Como el cuaderno<br>de la bodega: <s>de golpe</s><br>todo apuntado.</h1>
+        <p class="lead">Tu app de pagos es para gastar. <span class="nm">Awanta</span> es para guardar: lo grande espera, todo queda apuntado en un registro público y tú decides si sale.</p>
+        <div class="btns"><a class="btn prim" href="#">Crear mi baúl</a><a class="btn" href="#">Probar sin dinero</a></div>
+      </div>
+      <div class="note">Hoy, si alguien entra a tu cuenta, arriesga como máx. <b>30 USDC</b>. Lo demás, aguanta.</div>
+    </div>
+  </section>
+
+  <p class="label">2–4. Inicio · Retiro en espera · Poner todo a salvo</p>
+  <div class="phones">
+    <div class="phone"><div class="prac">MODO PRÁCTICA · dinero de prueba</div>
+      <div class="scr paper">
+        <div class="hand logo" style="font-size:30px;color:var(--tinta)">awanta ✓</div>
+        <div>En tu baúl</div><div class="amt">2,480 <span style="font-size:32px">USDC</span></div>
+        <div class="peor"><b>Puedes sacar hoy: 30 USDC.</b> Si alguien entra, arriesga como máx. 30 USDC hoy.</div>
+        <div class="acts"><div class="act">Recibir</div><div class="act">Sacar</div><div class="act">A soles</div></div>
+        <div class="line"><span>27/11 Mi Binance</span><span>-1,500 espera</span></div>
+        <div class="line"><span>27/11 Mi Phantom</span><span>-20 salió</span></div>
+        <div class="line"><span>26/11 Cliente EE. UU.</span><span>+2,000</span></div>
+      </div>
+      <div class="tab"><div class="on">Inicio</div><div>Movimientos</div><div>Seguridad</div><div>Más</div></div>
+    </div>
+    <div class="phone"><div class="prac">MODO PRÁCTICA · la espera dura 60 s</div>
+      <div class="scr paper">
+        <div class="hand" style="font-size:38px;color:var(--tinta);line-height:1">Apuntado: retiro grande, aguantando…</div>
+        <div class="clock">23 h 41 min</div>
+        <div class="ticks"><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></div>
+        <div class="peor">1,500 USDC a «Mi Binance» (…7Kq2) · sale mañana 6:00 p. m.</div>
+        <p>¿No fuiste tú? Frénalo aquí.</p>
+        <button class="frenar">No fui yo, frenar</button><button class="sec">Fui yo, todo bien</button>
+      </div>
+    </div>
+    <div class="phone"><div class="prac">MODO PRÁCTICA · dinero de prueba</div>
+      <div class="scr paper">
+        <div class="hand" style="font-size:42px;color:var(--tinta);line-height:1">Respira. Tu plata sigue siendo tuya.</div>
+        <p>Todo irá a «Mi Binance» (…7Kq2), cuenta de rescate apuntada el 27 nov.</p>
+        <div style="flex:1"></div>
+        <div style="min-height:120px;border:3px solid var(--tinta);border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;color:var(--tinta);background:#fff">Mantén presionado 3 s<br>para poner todo a salvo</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="label">5–7. Recibo · Ícono · Avatar y sticker</p>
+  <div class="phones" style="align-items:flex-end">
+    <div class="recibo"><div class="logo" style="font-family:Caveat;font-size:30px;color:var(--tinta)">awanta ✓</div><div class="sello">FRENADO</div><br>RETIRO FRENADO<br><b style="font-size:28px">1,500.00 USDC</b><br>IBA A: Mi Binance …7Kq2<br>LO FRENÓ: Camila<br>27 NOV 2026 · 6:22 P. M.<br>CÓDIGO: AWT-4F9K<br>------------------------------<br>Queda apuntado en un registro público que nadie puede borrar.</div>
+    <div class="icon paper logo">a✓</div>
+    <div class="avatar logo">a✓</div>
+    <div class="sticker">¡Aguanta un toque, causa!<br><span style="font-size:26px">todo queda apuntado</span></div>
+  </div>
+  <div style="height:64px"></div>
+</div>
+</body>
+</html>

@@ -6,7 +6,7 @@ import { landing as L } from "@/copy/landing";
 import { formatUSDC } from "@/lib/format";
 import { PRESET_ORDER, PRESETS } from "@/lib/mock";
 import type { PresetId } from "@/lib/types";
-import { Estiron, estironLabel } from "./estiron";
+import { ArcoVentana } from "./arco";
 import { IconCheck, IconHourglass } from "./icons";
 import { Acento, Etiqueta, Wincha } from "./wincha";
 
@@ -20,29 +20,34 @@ const SALIDA: Record<number, string> = {
 };
 
 /**
- * Hero: la palabra es el reloj y, debajo, la wincha la desenrolla en horas.
- * «Pruébalo» (monto × baúl) cambia de estado a la vista: sale al instante (barra calma) ↔
- * espera (la wincha se desenrolla de nuevo, 12/24/72 marcas). La palabra se estira igual.
+ * Hero «La Tapa»: titular en Fraunces y la ventana-baúl lúcuma con el peor caso dentro.
+ * «Pruébalo» (monto × baúl) cambia de estado a la vista: sale al instante (barra hoja) ↔
+ * espera (la costura de horas se dibuja de nuevo: 12/24/72 puntadas).
  */
 export function LandingHero() {
   const [monto, setMonto] = useState<number>(1500);
   const [presetId, setPresetId] = useState<PresetId>("equilibrado");
   const p = PRESETS[presetId];
   const espera = monto > p.limiteDiario;
-  const horas = espera ? p.esperaHoras : 0;
-  const P = L.pruebalo;
+    const P = L.pruebalo;
 
   return (
-    <section aria-labelledby="hero-title" className="pb-[var(--sec-y)] pt-4 sm:pt-6">
+    <section aria-labelledby="hero-title" className="pb-[var(--sec-y)] pt-4 sm:pt-8">
       <div className="contenedor">
-        <Estiron horas={horas} estirarAlEntrar label={estironLabel(horas)} className="estiron-landing -ml-[0.02em]" />
-
-        <div className="mt-10 grid gap-12 lg:mt-14 lg:grid-cols-[1fr_minmax(0,520px)] lg:items-center lg:gap-16">
-          <div>
+        <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-14">
+          {/* La ventana-baúl: el peor caso vive dentro de la tapa (primero en móvil) */}
+          <ArcoVentana className="tapa-cierra order-first grid min-h-[360px] content-start justify-items-center px-8 pt-[22%] text-center sm:min-h-[440px] sm:pt-[18%] lg:order-last lg:min-h-[540px]" correa="80%">
+            <p className="relative max-w-[26ch] font-bold">{L.hero.peorA}</p>
+            <p className="saldo relative mt-1 text-[3.25rem] leading-none sm:text-[4.5rem]">{L.hero.peorB}</p>
+            <p className="relative mt-2 max-w-[30ch] text-[15px] font-bold">{L.hero.peorC}</p>
+          </ArcoVentana>
+          <div className="lg:pb-4">
             <Etiqueta>{L.hero.etiqueta}</Etiqueta>
-            <h1 id="hero-title" className="titular mt-6">
+            <h1 id="hero-title" className="t-oral mt-6 text-[clamp(3rem,7.4vw,6.5rem)]">
               <span className="sr-only">Awanta. </span>
-              {L.hero.titulo} <span className="text-tinta-600">{L.hero.tituloB}</span> <Acento>{L.hero.acento}</Acento>
+              {L.hero.titulo} <Acento>{L.hero.acento}</Acento>
+              <br />
+              {L.hero.tituloB}
             </h1>
             <p className="bajada mt-6">{L.hero.lead}</p>
             <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:gap-8">
@@ -54,7 +59,9 @@ export function LandingHero() {
               </Link>
             </div>
           </div>
+        </div>
 
+        <div className="mt-14 grid lg:mt-20 lg:grid-cols-[minmax(0,620px)] lg:justify-center">
           <div
             id="pruebalo"
             role="group"
@@ -142,7 +149,7 @@ function Segmented({
               aria-pressed={on}
               onClick={() => onChange(o.value)}
               className={`num min-h-[48px] rounded-pill border-2 px-4 text-[17px] font-bold transition-[background-color,border-color,color,transform] duration-[var(--mov-instante)] active:scale-[0.97] ${
-                on ? "border-tinta-900 bg-tinta-900 text-papel" : "border-cielo-2 bg-white text-tinta-900 hover:border-tinta-900"
+                on ? "border-tinta-900 bg-tinta-900 text-papel" : "border-tinta-900/25 bg-white text-tinta-900 hover:border-tinta-900"
               }`}
             >
               {o.label}

@@ -8,6 +8,7 @@ import { HoldButton } from "@/components/hold-button";
 import { IconCheck, IconLock } from "@/components/icons";
 import { DestAvatar, InfoNote, Screen, Sheet, Skeleton, Spinner, TopBar } from "@/components/ui";
 import { Numero } from "@/components/wincha";
+import { AwantaSymbol } from "@/components/brand";
 import { t } from "@/copy/es-PE";
 import { formatFechaCorta, formatUSDC, ult4 } from "@/lib/format";
 import { useVault } from "@/lib/store";
@@ -53,7 +54,7 @@ export default function SalvarPage() {
         <TopBar back={{ href: "/app/inicio", label: t.nav.inicio, historial: true }} />
         <Screen className="text-center">
           <div role="status" className="mt-8 grid justify-items-center gap-3">
-            <span className="grid h-[88px] w-[88px] animate-pop place-items-center rounded-full bg-calma-700 text-white">
+            <span className="grid h-[88px] w-[88px] animate-pop place-items-center rounded-t-full rounded-b-xl bg-calma-700 text-white">
               <IconCheck size={44} strokeWidth={2.6} />
             </span>
             <h1 className="titular titular-app">
@@ -110,8 +111,8 @@ export default function SalvarPage() {
     <>
       <TopBar back={{ href: "/app/inicio", label: t.nav.inicio, historial: true }} />
       <Screen className="gap-5">
-        <div className="grid h-[96px] place-items-center" aria-hidden="true">
-          <span className="block h-[72px] w-[72px] animate-breathe rounded-full bg-calma-100 shadow-[0_0_0_14px_rgba(31,92,85,0.07)]" />
+        <div className="grid h-[84px] place-items-center pt-2" aria-hidden="true">
+          <AwantaSymbol size={64} />
         </div>
         <h1 className="titular titular-app text-center">
           {t.p5.titulo}
@@ -154,7 +155,7 @@ export default function SalvarPage() {
                 </p>
               </div>
               <p>{t.p5.destinoTexto(vault.rescate.nombre, u4, fecha)}</p>
-              <p className="flex items-center gap-2 text-xs font-semibold text-calma-700">
+              <p className="flex items-center gap-2 text-xs font-semibold text-tinta-900">
                 <IconLock size={16} />
                 <span className="num">{t.p5.monto(formatUSDC(vault.saldo))}</span>
               </p>
@@ -164,7 +165,7 @@ export default function SalvarPage() {
 
             <div className="mt-1">
               {phase === "enviando" ? (
-                <div className="btn btn-stop min-h-hold" role="status" aria-busy="true">
+                <div className="btn hold-tapa text-lg" role="status" aria-busy="true">
                   <Spinner /> {t.p5.enviando}
                 </div>
               ) : (
@@ -189,7 +190,7 @@ export default function SalvarPage() {
           <p className="text-md">{t.p5.destinoTexto(vault.rescate.nombre, u4, fecha)}</p>
           <p className="mt-2 font-semibold text-calma-700">{t.p5.monto(formatUSDC(vault.saldo))}</p>
           <div className="mt-5 grid gap-3">
-            <button type="button" className="btn btn-stop" onClick={secure}>
+            <button type="button" className="btn btn-primary" onClick={secure}>
               {t.p5.altSi}
             </button>
             <button type="button" className="btn btn-secondary" onClick={() => setAlt(false)}>

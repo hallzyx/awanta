@@ -132,7 +132,7 @@ function ReceiptView() {
       >
         <div className="flex items-center gap-3">
           {r.tipo !== "frenado" && (
-            <span className="grid h-11 w-11 shrink-0 animate-pop place-items-center rounded-full bg-calma-700 text-white" aria-hidden="true">
+            <span className="grid h-11 w-11 shrink-0 animate-pop place-items-center rounded-t-full rounded-b-md bg-calma-700 text-white" aria-hidden="true">
               <IconCheck size={24} strokeWidth={2.8} />
             </span>
           )}
@@ -140,9 +140,9 @@ function ReceiptView() {
             {t.p6.tipo[r.tipo]}
           </h1>
         </div>
-        <p className="num mt-2 font-recibo text-[2.25rem] font-bold leading-none tracking-[-0.03em]">
+        <p className="num saldo mt-2 text-[2.75rem] leading-none">
           {formatUSDC(r.monto, { decimals: true })}
-          <small className="ml-1.5 text-[15px] tracking-normal">USDC</small>
+          <small className="ml-1.5 font-ui text-[15px] font-bold tracking-normal">USDC</small>
         </p>
 
         {sello ? <Sello {...sello} /> : <ReciboRegla />}
@@ -157,7 +157,7 @@ function ReceiptView() {
               {!publico && (
                 <button
                   type="button"
-                  className="inline-flex min-h-touch items-center gap-1 rounded-md px-2 font-ui font-semibold text-calma-700 hover:bg-calma-50"
+                  className="inline-flex min-h-touch items-center gap-1 rounded-md px-2 font-ui font-semibold text-tinta-900 underline underline-offset-[3px] hover:bg-arena-100"
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(r.id);

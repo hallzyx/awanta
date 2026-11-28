@@ -5,7 +5,7 @@ import { t } from "@/copy/es-PE";
 import { formatUSDC } from "@/lib/format";
 import { PRESET_ORDER, PRESETS } from "@/lib/mock";
 import type { PresetId } from "@/lib/types";
-import { Estiron } from "./estiron";
+import { ArcoEspera } from "./arco";
 import { IconCheck } from "./icons";
 
 /** Grupo de presets como radiogroup (flechas para moverse). Equilibrado viene preseleccionado. */
@@ -55,7 +55,7 @@ export function PresetPicker({ value, onChange }: { value: PresetId; onChange: (
             <span
               aria-hidden="true"
               className={`mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${
-                selected ? "border-calma-700 bg-calma-700 text-white" : "border-arena-400 bg-white"
+                selected ? "border-tinta-900 bg-tinta-900 text-white" : "border-arena-400 bg-white"
               }`}
             >
               {selected && <IconCheck size={14} strokeWidth={3} />}
@@ -69,8 +69,8 @@ export function PresetPicker({ value, onChange }: { value: PresetId; onChange: (
                 <span className="num">{t.o3.porDia(formatUSDC(p.limiteDiario))}</span> ·{" "}
                 <span className="num font-semibold text-espera-txt">{t.o3.espera(p.esperaHoras)}</span>
               </span>
-              {/* Cada «a» es una hora de espera (decorativo: el texto de arriba ya lo dice) */}
-              <Estiron horas={p.esperaHoras} size="inline" decorativa className="mt-2" />
+              {/* El arco: cuanto más larga la espera, más alta la tapa (decorativo: el texto ya lo dice) */}
+              <ArcoEspera progreso={p.esperaHoras / 72} size="sm" className="!mx-0 mt-2" />
             </span>
           </button>
         );

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Territorio A · La Tapa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..900,0..100,0..1&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --crema:#FBF4EA; --crema-2:#F5E9D8; --lucuma:#F2A65A; --lucuma-suave:#F7D9B4; --lucuma-tostada:#9A4F12;
+  --cafe:#2A1C14; --cafe-2:#6B5547; --grana:#B3261E; --grana-hover:#8F1D17;
+  --hoja:#2F6B3B; --hoja-suave:#DCEBDD; --piedra:#5E5A57; --tiza:#1E5A8A; --tiza-suave:#E3EEF6;
+  --arco: 50% 50% 22px 22px / 72px 72px 22px 22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--crema);color:var(--cafe);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:17px;line-height:1.45}
+.serif{font-family:"Fraunces",Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 0;font-optical-sizing:auto}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+.label{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--cafe-2);font-weight:700;margin:56px 0 16px}
+/* wordmark */
+.wm{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--cafe)}
+.wm svg{width:34px;height:34px}
+.wm b{font-family:"Fraunces",serif;font-variation-settings:"SOFT" 100;font-weight:800;font-size:28px;letter-spacing:-.02em}
+/* landing */
+.nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.nav a.btn{min-height:44px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:end;padding:24px 0 0}
+.hero h1{font-family:"Fraunces",serif;font-variation-settings:"SOFT" 100,"WONK" 1;font-weight:700;font-size:clamp(46px,7vw,104px);line-height:.95;letter-spacing:-.03em}
+.hero h1 em{font-style:italic;color:var(--lucuma-tostada)}
+.hero p.lead{font-size:21px;max-width:30ch;margin:24px 0 28px;color:var(--cafe-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 26px;border-radius:999px;font:700 18px "Atkinson Hyperlegible";text-decoration:none;border:2px solid var(--cafe);color:var(--cafe);background:transparent;cursor:pointer}
+.btn.prim{background:var(--cafe);color:var(--crema)}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.foot-note{margin-top:20px;font-size:15px;color:var(--cafe-2)}
+.arch-window{background:var(--lucuma);border-radius:50% 50% 0 0 / 38% 38% 0 0;min-height:520px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:0 24px;overflow:hidden}
+.arch-window .peor{position:absolute;top:34%;left:50%;transform:translateX(-50%);text-align:center;width:80%}
+.arch-window .peor small{display:block;font-size:15px;font-weight:700}
+.arch-window .peor strong{font-family:"Fraunces",serif;font-variation-settings:"SOFT" 100;font-size:64px;font-weight:800;line-height:1}
+.strap{position:absolute;left:0;right:0;top:62%;height:18px;background:var(--cafe)}
+.latch{position:absolute;top:calc(62% - 14px);left:50%;transform:translateX(-50%);width:54px;height:46px;background:var(--cafe);border-radius:10px 10px 27px 27px}
+.latch::after{content:"";position:absolute;left:50%;top:14px;width:10px;height:16px;transform:translateX(-50%);background:var(--lucuma);border-radius:5px 5px 2px 2px}
+.ribbon{display:flex;gap:10px;align-items:center;border-top:2px dashed var(--cafe);border-bottom:2px dashed var(--cafe);padding:14px 0;margin-top:40px;font-size:18px;font-weight:700;overflow:hidden;white-space:nowrap}
+.ribbon span{padding-right:28px}
+/* phones */
+.phones{display:flex;gap:28px;flex-wrap:wrap}
+.phone{width:360px;height:760px;border-radius:44px;background:#fff;border:10px solid var(--cafe);overflow:hidden;position:relative;display:flex;flex-direction:column;flex-shrink:0}
+.practica{background:repeating-linear-gradient(-45deg,var(--tiza-suave) 0 10px,#fff 10px 20px);color:var(--tiza);font-weight:700;font-size:14px;text-align:center;padding:8px 10px;border-bottom:2px solid var(--tiza)}
+.scr{flex:1;padding:16px 18px;display:flex;flex-direction:column;gap:14px;background:var(--crema);overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top svg{width:28px;height:28px}
+.hi{font-size:16px;color:var(--cafe-2)}
+.lid{background:var(--lucuma);border-radius:var(--arco);padding:44px 20px 20px;text-align:center}
+.lid small{font-weight:700;font-size:15px}
+.amt{font-family:"Fraunces",serif;font-variation-settings:"SOFT" 100;font-weight:800;font-size:54px;letter-spacing:-.03em;line-height:1.05}
+.amt sub{font-size:18px;font-family:"Atkinson Hyperlegible";font-weight:700;vertical-align:baseline;letter-spacing:0}
+.cinta{border:2px dashed var(--cafe);border-radius:14px;padding:10px 12px;font-size:15px;background:var(--crema)}
+.cinta b{font-size:16px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.act{min-height:64px;border-radius:18px;background:#fff;border:2px solid var(--cafe);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:15px;gap:2px}
+.act svg{width:22px;height:22px}
+.item{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:16px;padding:12px 14px;font-size:15px}
+.state{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.s-espera{background:var(--lucuma-suave);color:var(--cafe)}
+.s-ok{background:var(--hoja-suave);color:var(--hoja)}
+.s-fren{background:#ECE9E6;color:var(--piedra)}
+.tab{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #E8DCCB;padding:8px 6px 18px}
+.tab div{display:flex;flex-direction:column;align-items:center;font-size:12px;gap:3px;min-height:44px;justify-content:center;color:var(--cafe-2)}
+.tab div.on{color:var(--cafe);font-weight:700}
+.tab div.on svg{fill:var(--lucuma)}
+.tab svg{width:24px;height:24px}
+/* espera */
+.archcount{position:relative;width:300px;max-width:100%;height:180px;margin:4px auto 0}
+.archcount svg{width:100%;height:100%}
+.archcount .t{position:absolute;inset:auto 0 18px 0;text-align:center}
+.archcount .t strong{font-family:"Fraunces",serif;font-variation-settings:"SOFT" 100;font-weight:800;font-size:34px;line-height:1}
+.archcount .t span{display:block;font-size:14px;color:var(--cafe-2)}
+.frenar{min-height:60px;border-radius:18px;background:var(--grana);color:#fff;font:700 20px "Atkinson Hyperlegible";border:0;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.frenar svg{width:24px;height:24px}
+.sec{min-height:52px;border-radius:18px;background:transparent;border:2px solid var(--cafe);font:700 17px "Atkinson Hyperlegible";color:var(--cafe);width:100%}
+h2.s{font-family:"Fraunces",serif;font-variation-settings:"SOFT" 100;font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.01em}
+.dest{background:#fff;border-radius:16px;padding:12px 14px;font-size:15px}
+/* recibo */
+.recibo{width:360px;background:linear-gradient(var(--lucuma) 0 186px,#fff 186px);border-radius:var(--arco);padding:48px 24px 24px;position:relative;flex-shrink:0;box-shadow:0 1px 0 #E8DCCB}
+.recibo .sello{position:absolute;right:18px;top:28px;transform:rotate(-12deg);border:3px solid var(--cafe);color:var(--cafe);border-radius:12px;padding:6px 10px;font:800 18px "Fraunces";letter-spacing:.06em;text-align:center;line-height:1}
+.recibo .sello small{display:block;font:700 10px "Atkinson Hyperlegible";letter-spacing:.1em}
+.recibo dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15px;margin:18px 0;border-top:2px dashed #D9C7B0;padding-top:16px}
+.recibo dt{color:var(--cafe-2)} .recibo dd{text-align:right;font-weight:700}
+.icons{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
+.appicon{width:180px;height:180px;border-radius:40px;background:var(--lucuma);display:flex;align-items:center;justify-content:center}
+.appicon svg{width:120px;height:120px}
+.sticker{width:260px;height:300px;background:var(--cafe);border-radius:50% 50% 32px 32px / 42% 42% 32px 32px;color:var(--crema);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:24px;text-align:center;border:6px solid #fff;box-shadow:0 0 0 2px var(--cafe)}
+.sticker b{font-family:"Fraunces",serif;font-variation-settings:"SOFT" 100,"WONK" 1;font-weight:800;font-size:40px;line-height:.95;color:var(--lucuma)}
+.sticker span{font-size:16px;margin-top:8px}
+.avatar{width:120px;height:120px;border-radius:50%;background:var(--lucuma);display:flex;align-items:center;justify-content:center}
+.avatar svg{width:76px;height:76px}
+/* ocultar nombre */
+body.oculto .nm{background:var(--cafe);color:transparent!important;border-radius:6px}
+body.oculto .wm b{background:var(--cafe);color:transparent;border-radius:6px}
+body.oculto .wm svg,body.oculto .logo{visibility:hidden}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr}
+  .arch-window{min-height:300px;order:-1}
+  .arch-window .peor{top:22%}.arch-window .peor strong{font-size:48px}.strap{top:72%}.latch{top:calc(72% - 14px)}
+  .hero{gap:24px}
+  .phones{justify-content:center}
+  .phone{width:100%;max-width:358px}
+  .recibo{width:100%;max-width:358px}
+}
+</style>
+</head>
+<body>
+<script>if(location.search.includes('oculto'))document.body.classList.add('oculto')</script>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="tapa" viewBox="0 0 64 64"><path d="M6 58V30a26 26 0 0 1 52 0v28z" fill="#2A1C14"/><rect x="6" y="33" width="52" height="5" fill="#F2A65A"/><path d="M26 30h12v12a6 6 0 0 1-12 0z" fill="#2A1C14" stroke="#F2A65A" stroke-width="3"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M9 14.5c.8 1 4.8 1.4 5.6-.4.9-2.2-5.4-1.4-4.6-4 .6-1.7 4-1.4 5 0M12 6.5v11" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 21V12a8 8 0 0 1 16 0v9z" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M5 4h14v8a7 7 0 0 1-14 0z" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9 11h6" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-palm" viewBox="0 0 24 24"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12m0-7a1.5 1.5 0 0 1 3 0v7m0-5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7-2.6 0-4-1.2-5.3-3.2L3.6 15a1.5 1.5 0 0 1 2.4-1.8L8 15" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="wrap">
+  <p class="label">Territorio A · «La Tapa» — 1. Landing, primer pantallazo</p>
+  <div class="nav"><a class="wm" href="#"><svg><use href="#tapa"/></svg><b>awanta</b></a><a class="btn" href="#">Probar sin dinero</a></div>
+  <section class="hero">
+    <div>
+      <h1>Tu plata,<br>con <em>tapa</em>.<br>Lo grande, aguanta.</h1>
+      <p class="lead">Tu app de pagos es para gastar. <span class="nm">Awanta</span> es para guardar: los retiros grandes esperan y, si no fuiste tú, los frenas.</p>
+      <div class="btns"><a class="btn prim" href="#">Crear mi baúl</a><a class="btn" href="#">Probar sin dinero</a></div>
+      <p class="foot-note">Código abierto · <span class="nm">Awanta</span> nunca puede mover tu plata.</p>
+    </div>
+    <div class="arch-window">
+      <div class="peor"><small>Si alguien entra a tu cuenta, hoy arriesga como máx.</small><strong>30 USDC</strong></div>
+      <div class="strap"></div><div class="latch"></div>
+    </div>
+  </section>
+  <div class="ribbon"><span>Lo pequeño sale al instante</span><span>· Lo grande espera 24 h</span><span>· Tú lo frenas</span><span>· Un botón lo pone todo a salvo</span><span>· Lo pequeño sale al instante</span></div>
+
+  <p class="label">2–4. App: Inicio · Retiro en espera · Poner todo a salvo</p>
+  <div class="phones">
+    <div class="phone">
+      <div class="practica">MODO PRÁCTICA · dinero de prueba</div>
+      <div class="scr">
+        <div class="top"><svg class="logo"><use href="#tapa"/></svg><span class="hi">Hola, Camila</span></div>
+        <div class="lid"><small>En tu baúl</small><div class="amt">2,480<sub> USDC</sub></div><small>dólares digitales</small></div>
+        <div class="cinta"><b>Puedes sacar hoy: 30 USDC.</b><br>Si alguien entra a tu cuenta, arriesga como máx. 30 USDC hoy.</div>
+        <div class="row"><div class="act"><svg><use href="#i-in"/></svg>Recibir</div><div class="act"><svg><use href="#i-out"/></svg>Sacar</div><div class="act"><svg><use href="#i-sol"/></svg>A soles</div></div>
+        <div class="item"><span>1,500 a «Mi Binance»</span><span class="state s-espera">Sale en 23 h</span></div>
+        <div class="item"><span>20 a «Mi Phantom»</span><span class="state s-ok">Salió</span></div>
+      </div>
+      <div class="tab"><div class="on"><svg><use href="#i-home"/></svg>Inicio</div><div><svg><use href="#i-list"/></svg>Movimientos</div><div><svg><use href="#i-shield"/></svg>Seguridad</div><div><svg><use href="#i-more"/></svg>Más</div></div>
+    </div>
+
+    <div class="phone">
+      <div class="practica">MODO PRÁCTICA · la espera dura 60 s</div>
+      <div class="scr">
+        <h2 class="s">Tu retiro grande está aguantando</h2>
+        <div class="archcount">
+          <svg viewBox="0 0 300 180"><path d="M18 180V140a132 132 0 0 1 264 0v40" fill="none" stroke="#F7D9B4" stroke-width="20"/><path d="M18 180V140a132 132 0 0 1 264 0v40" fill="none" stroke="#F2A65A" stroke-width="20" stroke-dasharray="40 600"/><circle cx="24" cy="128" r="9" fill="#2A1C14"/></svg>
+          <div class="t"><strong>23 h 41 min</strong><span>sale mañana 6:00 p. m.</span></div>
+        </div>
+        <div class="dest"><b>1,500 USDC</b> a «Mi Binance» (…7Kq2)<br><span style="color:var(--cafe-2)">Lo pediste hoy, 6:19 p. m., desde Chrome en Lima.</span></div>
+        <p style="font-size:16px">¿No fuiste tú? Frénalo aquí. La plata se queda en tu baúl.</p>
+        <button class="frenar"><svg><use href="#i-palm"/></svg>No fui yo, frenar</button>
+        <button class="sec">Fui yo, todo bien</button>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="practica">MODO PRÁCTICA · dinero de prueba</div>
+      <div class="scr">
+        <h2 class="s">Respira. Tu plata sigue siendo tuya.</h2>
+        <p style="font-size:16px">Todo irá a <b>«Mi Binance» (…7Kq2)</b>, la cuenta de rescate que elegiste el 27 nov. Nadie puede cambiar este destino ahora.</p>
+        <div class="dest">¿Solo quieres frenar un retiro? <b style="color:var(--grana)">Frenar →</b></div>
+        <div style="flex:1"></div>
+        <div style="position:relative;height:300px;border-radius:50% 50% 22px 22px / 140px 140px 22px 22px;background:var(--lucuma-suave);overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;border:2px solid var(--cafe)">
+          <div style="position:absolute;left:0;right:0;bottom:0;height:62%;background:var(--lucuma)"></div>
+          <div style="position:relative"><b style="font-size:20px">Mantén presionado 3 s</b><br><span style="font-size:15px">Poner todo a salvo · aguanta… aguanta…</span></div>
+        </div>
+        <p style="font-size:14px;color:var(--cafe-2);text-align:center">Puedes soltar para cancelar. Costo de la operación: menos de 1 centavo.</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="label">5–7. Recibo · Ícono de app · Avatar y sticker de redes</p>
+  <div class="phones" style="align-items:flex-end">
+    <div class="recibo">
+      <div style="text-align:center"><svg class="logo" style="width:40px;height:40px"><use href="#tapa"/></svg></div>
+      <div class="sello">FRENADO<small>27 NOV · 6:22 P. M.</small></div>
+      <h2 class="s" style="margin-top:12px">Retiro frenado</h2>
+      <div class="amt" style="font-size:44px">1,500<sub> USDC</sub></div>
+      <p style="font-size:15px;color:var(--cafe-2)">Siguen en tu baúl. Nada salió.</p>
+      <dl><dt>Iba a</dt><dd>«Mi Binance» (…7Kq2)</dd><dt>Lo frenó</dt><dd>Camila, desde su celular</dd><dt>Hora</dt><dd>27 nov 2026, 6:22 p. m.</dd><dt>Código de recibo</dt><dd>AWT-4F9K</dd></dl>
+      <button class="sec" style="margin-bottom:8px">Compartir recibo</button>
+      <p style="font-size:14px;color:var(--cafe-2)">Ver prueba pública → Se ve técnico; no tienes que entenderlo, es tu prueba.</p>
+    </div>
+    <div class="icons">
+      <div class="appicon"><svg><use href="#tapa"/></svg></div>
+      <div class="avatar"><svg><use href="#tapa"/></svg></div>
+      <div class="sticker"><b>¡Aguanta un toque!</b><span>Lo grande espera. Tú decides.</span></div>
+    </div>
+  </div>
+  <div style="height:64px"></div>
+</div>
+</body>
+</html>

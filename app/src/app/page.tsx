@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { AwantaLogo } from "@/components/brand";
-import { Estiron } from "@/components/estiron";
+import { AwantaLogo, AwantaSymbol } from "@/components/brand";
 import { IconCheck, IconChevron, IconExternal, IconMinus } from "@/components/icons";
 import { LandingComo } from "@/components/landing-como";
 import { LandingHero } from "@/components/landing-hero";
@@ -24,8 +23,8 @@ const jsonLd = {
 const DATO_COLOR = { espera: "text-espera-700", calma: "text-calma-700", tinta: "text-tinta-900" } as const;
 
 /**
- * Landing v3 «La wincha de horas» (docs/design/redesign/04-visual-didactico.md).
- * Una secuencia didáctica unida por la wincha (cada marca = una hora):
+ * Landing · identidad «La Tapa» (docs/design/identity/03-recomendacion.md).
+ * Una secuencia didáctica unida por la costura del baúl (cada puntada = una hora):
  * Hero (cielo) → 01 Cómo funciona (papel) → 02 Míralo en acción (cielo) → 03 Lo peor tiene tope
  * (papel) → 04 Por qué confiar (arena) → 05 Lo que no hace (noche) → 06 Preguntas (papel) → Cierre (cielo).
  */
@@ -38,7 +37,7 @@ export default function Landing() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* Rótulo de honestidad, siempre visible arriba */}
-      <div role="note" className="bg-practica-100 text-practica-700">
+      <div role="note" className="banda-practica">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-x-2 px-4 py-0 text-center text-xs font-semibold sm:py-1.5">
           <span>
             <span className="chip-dot mr-2 align-middle" aria-hidden="true" />
@@ -225,7 +224,14 @@ export default function Landing() {
         {/* Cierre: «Awanta.» sin «a» de espera: la wincha se enrolla */}
         <section aria-labelledby="final-title" className="seccion pb-16">
           <div className="contenedor">
-            <Estiron horas={0} label="Awanta." className="estiron-landing" />
+            <p className="flex items-end gap-4" role="img" aria-label="Awanta">
+              <span aria-hidden="true" className="w-[clamp(64px,13vw,170px)] shrink-0 [&>svg]:h-auto [&>svg]:w-full">
+                <AwantaSymbol size={180} />
+              </span>
+              <span aria-hidden="true" className="wordmark text-[clamp(4.5rem,16vw,13rem)] leading-[0.8]">
+                awanta
+              </span>
+            </p>
             <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_minmax(0,480px)] lg:items-center">
               <div>
                 <h2 id="final-title" className="titular">

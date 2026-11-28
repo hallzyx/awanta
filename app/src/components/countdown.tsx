@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { t } from "@/copy/es-PE";
 import { formatHoraSalida, formatRemaining } from "@/lib/format";
 import { useNow } from "@/lib/store";
-import { Estiron } from "./estiron";
+import { ArcoEspera } from "./arco";
 
 /**
  * Cuenta regresiva (03-components §4). Siempre muestra la hora exacta de salida.
@@ -16,17 +16,12 @@ export function Countdown({
   saleEl,
   size = "lg",
   onDone,
-  aes,
 }: {
   pedidoEl: string;
   saleEl: string;
   size?: "lg" | "sm";
   onDone?: () => void;
-  /**
-   * P4: horas de espera de la regla. Debajo del contador se muestran esas «a» y se apaga una
-   * por cada hora que pasa (en Modo práctica, cada 60 s ÷ horas). Decorativas (aria-hidden):
-   * el contador y la hora exacta ya dicen el dato. Reemplazan la barra de progreso.
-   */
+  /** Compatibilidad: horas de la regla (ya no cambia el dibujo; el arco usa el progreso real). */
   aes?: number;
 }) {
   const now = useNow(1000);
@@ -61,39 +56,24 @@ export function Countdown({
     return <span className="num">{r.short}</span>;
   }
 
+  // El arco-tapa se llena de lúcuma a medida que pasa la espera (identidad «La Tapa»).
   return (
     <div
-      className="tarjeta p-6 text-center"
+      className="tarjeta grid gap-1 px-4 pb-5 pt-6 text-center"
       role="timer"
       aria-label={`${t.p4.saleEn} ${r.spoken}, el ${hora}`}
     >
-      <p className="text-tinta-700">{t.p4.saleEn}</p>
-      <p className="num saldo text-[3.5rem] leading-[1.05] text-tinta-900" aria-hidden="true">
-        {r.parts.map(([v, u]) => (
-          <span key={u}>
-            {v}
-            <span className="ml-1 mr-2.5 font-ui text-[22px] font-semibold tracking-normal text-tinta-700 last:mr-0">{u}</span>
-          </span>
-        ))}
-      </p>
-      {aes ? (
-        <div className="mx-auto my-3 max-w-[340px]">
-          <Estiron
-            horas={aes}
-            size="inline"
-            decorativa
-            className="estiron-centro"
-            encendidas={Math.ceil((1 - progress) * aes - 1e-9)}
-          />
-        </div>
-      ) : (
-        <div className="my-3 h-2 overflow-hidden rounded-full bg-arena-100" aria-hidden="true">
-          <div
-            className="h-full rounded-full bg-espera-400 transition-[width] duration-1000 ease-linear"
-            style={{ width: `${Math.max(2, progress * 100)}%` }}
-          />
-        </div>
-      )}
+      <ArcoEspera progreso={progress}>
+        <p className="text-[15px] text-tinta-700">{t.p4.saleEn}</p>
+        <p className="num saldo text-[2.5rem] leading-[1.05] text-tinta-900" aria-hidden="true">
+          {r.parts.map(([v, u]) => (
+            <span key={u} className="whitespace-nowrap">
+              {v}
+              <span className="ml-0.5 mr-2 font-ui text-[18px] font-bold tracking-normal text-tinta-700 last:mr-0">{u}</span>
+            </span>
+          ))}
+        </p>
+      </ArcoEspera>
       <p className="font-semibold text-espera-txt">{hora}</p>
       <span className="sr-only-live" aria-live="polite">
         {announce}
