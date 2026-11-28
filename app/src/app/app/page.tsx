@@ -43,7 +43,7 @@ function Welcome() {
   return (
     <>
       {/* P1 va sobre el cielo «panza de burro», como la landing; P2–P6 van sobre papel */}
-      <TopBar />
+      <TopBar brand />
       <Screen className="gap-8">
         <div className="mt-2">
           <Estiron

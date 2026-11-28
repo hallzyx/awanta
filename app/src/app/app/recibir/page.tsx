@@ -26,7 +26,7 @@ export default function RecibirPage() {
   if (loading || !vault) {
     return (
       <>
-        <TopBar back={back} title={t.recibir.corto} />
+        <TopBar back={back} />
         <Screen>
           <Skeleton className="h-10 w-60" />
           <Skeleton className="h-20" />
@@ -37,7 +37,7 @@ export default function RecibirPage() {
 
   return (
     <>
-      <TopBar back={back} title={t.recibir.corto} />
+      <TopBar back={back} />
       <Screen className="gap-5">
         <div className="grid gap-2">
           <h1 className="titular titular-app">{t.recibir.titulo}</h1>

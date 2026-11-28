@@ -12,8 +12,9 @@ const f = landing.faq;
 export default function AyudaPage() {
   return (
     <>
-      <TopBar back={{ href: "/app/mas", label: t.nav.mas }} title={t.ayuda.titulo} h1 />
+      <TopBar back={{ href: "/app/mas", label: t.nav.mas }} />
       <Screen className="gap-3">
+        <h1 className="app-titulo mb-2">{t.ayuda.titulo}</h1>
         {f.items.map((p) => (
           <Pregunta key={p.q} q={p.q} a={p.a} />
         ))}

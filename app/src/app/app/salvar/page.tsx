@@ -110,8 +110,8 @@ export default function SalvarPage() {
     <>
       <TopBar back={{ href: "/app/inicio", label: t.nav.inicio, historial: true }} />
       <Screen className="gap-5">
-        <div className="grid h-[120px] place-items-center" aria-hidden="true">
-          <span className="block h-[88px] w-[88px] animate-breathe rounded-full bg-calma-100 shadow-[0_0_0_14px_rgba(31,92,85,0.07)]" />
+        <div className="grid h-[96px] place-items-center" aria-hidden="true">
+          <span className="block h-[72px] w-[72px] animate-breathe rounded-full bg-calma-100 shadow-[0_0_0_14px_rgba(31,92,85,0.07)]" />
         </div>
         <h1 className="titular titular-app text-center">
           {t.p5.titulo}

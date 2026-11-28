@@ -172,7 +172,7 @@ function EnEspera({ wd, otros, now }: { wd: PendingWithdrawal; otros: number; no
 /** La tarjeta de estado cuando no hay nada esperando. La salida de emergencia queda a un toque. */
 function Tranquilo({ vault }: { vault: VaultState }) {
   return (
-    <section aria-labelledby="estado" className="estado grid gap-2 rounded-card-sm border border-calma-100 bg-calma-50 p-5">
+    <section aria-labelledby="estado" className="estado grid gap-3 rounded-card-sm border border-calma-100 bg-calma-50 px-5 pb-2 pt-5">
       <div className="flex items-start gap-3">
         <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-calma-100 text-calma-700">
           <IconCheck size={22} strokeWidth={2.6} />
@@ -186,7 +186,7 @@ function Tranquilo({ vault }: { vault: VaultState }) {
           </p>
         </div>
       </div>
-      <Link href="/app/salvar" className="btn-link self-start pl-14 text-frenar-700">
+      <Link href="/app/salvar" className="btn-link border-t border-calma-100 text-[15px] text-frenar-700">
         {t.inicio.salvarLink}
       </Link>
     </section>

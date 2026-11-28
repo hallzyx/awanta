@@ -26,7 +26,7 @@ export default function SacarPage() {
   if (loading || !vault) {
     return (
       <>
-        <TopBar back={{ href: "/app/inicio", label: t.nav.inicio }} title={t.sacar.corto} />
+        <TopBar back={{ href: "/app/inicio", label: t.nav.inicio }} />
         <Screen>
           <Skeleton className="h-10 w-60" />
           <Skeleton className="h-20" />
@@ -75,7 +75,7 @@ export default function SacarPage() {
 
   return (
     <>
-      <TopBar back={{ href: "/app/inicio", label: t.nav.inicio }} title={t.sacar.corto} />
+      <TopBar back={{ href: "/app/inicio", label: t.nav.inicio }} />
       <Screen className="gap-5">
         <h1 className="titular titular-app">{t.sacar.titulo}</h1>
         <div>

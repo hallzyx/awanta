@@ -36,7 +36,7 @@ export default function SolesPage() {
   return (
     <>
       <PreviewBand position="top" />
-      <TopBar back={{ href: "/app/mas", label: t.nav.mas }} title={t.p7.titulo} />
+      <TopBar back={{ href: "/app/mas", label: t.nav.mas }} />
       <Screen className="gap-5">
         <h1 className="titular titular-app">{t.p7.titulo}</h1>
         <p className="text-md text-tinta-700">{t.p7.cuerpo}</p>

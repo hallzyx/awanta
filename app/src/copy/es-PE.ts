@@ -65,7 +65,7 @@ export const t = {
   },
   seg: {
     titulo: "Seguridad",
-    salvarSub: (d: string, u: string) => `Todo iría a «${d}» (…${u}). Te pedimos confirmarlo.`,
+    salvarSub: (d: string, u: string) => `Todo iría a «${d}» (…${u}), tu cuenta de rescate.`,
     tuBaul: "Cómo te cuida tu baúl",
     rescate: "Cuenta de rescate",
     rescateSub: (f: string) => `Fija desde el ${f}. Cambiarla también espera.`,
@@ -283,7 +283,6 @@ export const t = {
     copiado: "Copiado",
     qrNota: "En Modo práctica simulado no mostramos código QR: no hay una cuenta real a la cual enviar.",
     otraCuenta: "Recibir desde otra cuenta",
-    corto: "Recibir",
   },
   sacar: {
     titulo: "¿Cuánto quieres sacar?",
@@ -293,7 +292,8 @@ export const t = {
     ctaInstante: (n: string) => `Sacar ${n} USDC`,
     destino: "¿A dónde?",
     otra: "Otra cuenta",
-    espera: (espera: string, hora: string) => `Espera ${espera}: sale el ${hora}. Puedes frenarlo.`,
+    espera: (espera: string, hora: string) =>
+      `Espera ${espera}: sale el ${hora.charAt(0).toLowerCase()}${hora.slice(1)}${hora.endsWith(".") ? "" : "."} Puedes frenarlo.`,
     ctaPedir: "Pedir retiro",
     dividir: (n: string) => `¿Prefieres sacar ${n} ahora y pedir el resto?`,
     dividirCta: (n: string) => `Sacar ${n} ahora`,
@@ -301,7 +301,6 @@ export const t = {
     sinSaldo: (n: string) => `En tu baúl hay ${n} USDC libres para sacar.`,
     enviando: "Enviando…",
     pidiendo: "Pidiendo retiro…",
-    corto: "Sacar",
   },
   p4: {
     chip: "Retiro en espera",
