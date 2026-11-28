@@ -1,0 +1,14 @@
+node_modules/
+.next/
+target/
+.anchor/
+test-ledger/
+dist/
+.env
+.env.*
+!.env.example
+*-keypair.json
+id.json
+bot/data/
+*.log
+.DS_Store
