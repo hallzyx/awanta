@@ -138,7 +138,7 @@ export function LandingSabado() {
               <div aria-hidden="true" className="mx-auto hidden w-full max-w-[400px] gap-3 rounded-card border-2 border-dashed lg:grid border-tinta-900/15 p-6">
                 <span className="mx-auto h-4 w-28 rounded-full bg-tinta-900/10" />
                 <span className="h-3 w-full rounded-full bg-tinta-900/[0.06]" />
-                <span className="mx-auto my-2 h-14 w-44 rounded-xl border-[3px] border-dashed border-frenar-600/30" />
+                <span className="mx-auto my-2 h-14 w-44 rounded-xl border-[3px] border-dashed border-tinta-900/20" />
                 <span className="h-3 w-4/5 rounded-full bg-tinta-900/[0.06]" />
                 <span className="h-3 w-3/5 rounded-full bg-tinta-900/[0.06]" />
               </div>

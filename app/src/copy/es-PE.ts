@@ -81,6 +81,8 @@ export const t = {
     reglasSub: (h: number) => `Lo grande espera ${h} h. En práctica, 60 s.`,
   },
   mas: {
+    baulTitulo: (preset: string) => `Tu baúl ${preset}`,
+    baulSub: (limite: string, horas: number) => `Hasta ${limite} USDC al día salen al instante. Lo grande aguanta ${horas} h.`,
     titulo: "Más",
     soles: "Llevar a soles",
     ayuda: "Preguntas",

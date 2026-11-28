@@ -16,7 +16,7 @@ import type { ReceiptKind } from "@/lib/types";
 const ICONO: Record<ReceiptKind, { Icon: typeof IconIn; cls: string; signo: string }> = {
   guardado: { Icon: IconIn, cls: "bg-calma-50 text-calma-700", signo: "+" },
   enviado: { Icon: IconOut, cls: "bg-arena-100 text-tinta-700", signo: "−" },
-  frenado: { Icon: IconHand, cls: "bg-frenar-50 text-frenar-700", signo: "" },
+  frenado: { Icon: IconHand, cls: "bg-piedra-suave text-piedra", signo: "" },
   a_salvo: { Icon: IconShield, cls: "bg-calma-50 text-calma-700", signo: "−" },
   regla: { Icon: IconReceipt, cls: "bg-arena-100 text-tinta-700", signo: "" },
 };
@@ -110,7 +110,7 @@ export default function MovimientosPage() {
                         <span className="block font-semibold">{t.p6.tipo[r.tipo]}</span>
                         <span className="text-xs text-tinta-600">{formatFechaHora(new Date(r.creadoEl))}</span>
                       </span>
-                      <span className={`num whitespace-nowrap font-semibold ${r.tipo === "frenado" ? "text-tinta-600 line-through decoration-frenar-600/70" : ""}`}>
+                      <span className={`num whitespace-nowrap font-semibold ${r.tipo === "frenado" ? "text-tinta-600 line-through decoration-piedra/70" : ""}`}>
                         {signo}
                         {formatUSDC(r.monto)}
                       </span>

@@ -13,7 +13,7 @@ const TONOS: Record<Tono, string> = {
   tinta: "bg-tinta-900 text-papel",
   calma: "bg-calma-700 text-white",
   espera: "bg-espera-300 text-tinta-900",
-  frenar: "bg-frenar-600 text-white",
+  frenar: "bg-tinta-900 text-papel", // el grana queda solo para la acción de frenar
   noche: "bg-espera-300 text-tinta-900",
   linea: "border-2 border-tinta-900 bg-white text-tinta-900",
 };

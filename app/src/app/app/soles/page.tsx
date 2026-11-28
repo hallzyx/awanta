@@ -17,9 +17,10 @@ function PreviewBand({ position }: { position: "top" | "bottom" }) {
       role="note"
       className={`${
         position === "top" ? "sticky top-0 z-30" : ""
-      } flex min-h-10 flex-none items-center justify-center gap-2 bg-tinta-900 px-4 py-2 text-center text-xs font-semibold uppercase tracking-[0.04em] text-arena-50`}
+      } banda-practica flex min-h-10 flex-none items-center justify-center gap-2 px-4 py-2 text-center text-xs font-bold uppercase tracking-[0.04em]`}
     >
-      <span className="h-2 w-2 shrink-0 rounded-full bg-espera-300" aria-hidden="true" />
+      {/* Vista previa: la misma cinta rayada tiza que Modo práctica (simulación honesta) */}
+      <span className="h-2 w-2 shrink-0 rounded-full bg-current" aria-hidden="true" />
       {t.global.previewBanda}
     </div>
   );

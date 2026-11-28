@@ -87,7 +87,7 @@ export default function Landing() {
             <Reveal className="mt-[var(--gap-bloque)]">
               <div className="tarjeta grid gap-10 rounded-[28px] p-6 sm:p-10 lg:grid-cols-[auto_1fr] lg:items-center lg:gap-16 lg:p-14">
                 <div>
-                  <p className="flex items-baseline gap-3 text-calma-700" aria-label={`${P.numero} ${P.unidad}`}>
+                  <p className="flex items-baseline gap-3 text-tinta-900" aria-label={`${P.numero} ${P.unidad}`}>
                     <span className="num t-oral text-[120px] leading-[0.8] tracking-[-0.05em] sm:text-[176px]">{P.numero}</span>
                     <span className="t-oral text-[32px] sm:text-[44px]">{P.unidad}</span>
                   </p>

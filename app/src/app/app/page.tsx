@@ -37,7 +37,7 @@ function Welcome() {
       <TopBar brand />
       <Screen className="gap-8">
         {/* La ventana-baúl: lo primero que se ve es la tapa, no un formulario */}
-        <ArcoVentana className="tapa-cierra mt-2 grid min-h-[220px] place-items-center px-8 pb-16 pt-12 text-center" correa="72%">
+        <ArcoVentana className="tapa-cierra mt-2 grid min-h-[250px] content-start justify-items-center px-8 pt-14 text-center" correa="74%">
           <p className="saldo text-[2.25rem] leading-[1.02]">{t.p1.palabraNota}</p>
         </ArcoVentana>
         <div className="grid gap-4">

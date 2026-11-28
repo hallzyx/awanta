@@ -10,6 +10,8 @@ import { useBaul } from "@/components/app-shell";
 import { IconChevron, IconInfo, IconQuestion, IconSwap } from "@/components/icons";
 import { Screen, Skeleton, Spinner, TopBar } from "@/components/ui";
 import { t } from "@/copy/es-PE";
+import { formatUSDC } from "@/lib/format";
+import { PRESETS } from "@/lib/mock";
 
 export default function MasPage() {
   const { vault, loading, client } = useBaul();
@@ -48,6 +50,13 @@ export default function MasPage() {
     <>
       <TopBar title={t.mas.titulo} h1 />
       <Screen className="gap-6">
+        {/* La tapa: tu baúl y sus reglas, arriba (la lúcuma no se pierde en las pantallas de lista) */}
+        <Link href="/app/mas/limites" className="tapa grid gap-1 px-6 pb-5 pt-10 text-center">
+          <span className="saldo text-[1.75rem] leading-tight">{t.mas.baulTitulo(PRESETS[vault.presetId].nombre)}</span>
+          <span className="text-[15px] font-bold">
+            {t.mas.baulSub(formatUSDC(PRESETS[vault.presetId].limiteDiario), PRESETS[vault.presetId].esperaHoras)}
+          </span>
+        </Link>
         <ul className="card grid p-0">
           <Destino href="/app/soles" icon={<IconSwap size={20} />} label={t.mas.soles} badge={t.p3.vistaPrevia} />
           <Destino href="/app/mas/ayuda" icon={<IconQuestion size={20} />} label={t.mas.ayuda} />

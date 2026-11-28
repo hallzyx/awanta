@@ -508,9 +508,7 @@ dialog.sheet[open] {
   width: 10px;
   height: calc(var(--sec-y) - 8px);
   transform: translateX(-50%);
-  background:
-    repeating-linear-gradient(180deg, var(--wincha-tick) 0 2px, transparent 2px 9px) left / 7px 100% no-repeat,
-    linear-gradient(var(--wincha-tick), var(--wincha-tick)) left / 2px 100% no-repeat;
+  background: repeating-linear-gradient(180deg, var(--wincha-tick) 0 7px, transparent 7px 11px) left / 3px 100% no-repeat;
   opacity: 0.85;
   display: none;
 }
@@ -770,11 +768,9 @@ dialog.sheet[open] {
 /* Progreso del onboarding: números unidos por un tramo de wincha */
 .paso-hilo {
   flex: 1;
-  height: 8px;
+  height: 3px;
   margin-inline: 4px;
-  background:
-    repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 7px) bottom / 100% 6px no-repeat,
-    linear-gradient(currentColor, currentColor) bottom / 100% 2px no-repeat;
+  background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 10px);
   transition: color var(--mov-calma) var(--curva-calma);
 }
 
@@ -785,9 +781,7 @@ dialog.sheet[open] {
   top: 58px;
   bottom: -50px;
   width: 10px;
-  background:
-    repeating-linear-gradient(180deg, var(--wincha-tick) 0 2px, transparent 2px 9px) left / 7px 100% no-repeat,
-    linear-gradient(var(--wincha-tick), var(--wincha-tick)) left / 2px 100% no-repeat;
+  background: repeating-linear-gradient(180deg, var(--wincha-tick) 0 7px, transparent 7px 11px) left / 3px 100% no-repeat;
 }
 .sello-mini {
   border-width: 3px;

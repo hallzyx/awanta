@@ -119,3 +119,23 @@ Orden pensado para la hackathon. Cada paso se nota más que el anterior por hora
 1. **¿«Aguanta» como verbo en la interfaz?** Proponemos usarlo en el gesto («aguanta… ¡listo!») y en las alertas («Aguanta un toque»), pero no como estado («en awanta»). Hay que probarlo con 3–5 personas: ¿lo leen como cuidado o como bloqueo?
 2. **¿Mantener presionado también para confirmar retiros grandes, o solo para Poner todo a salvo?** Si va en ambos, el gesto se vuelve más firma, pero añade fricción en una acción frecuente de Camila. Recomendamos solo para salvar (y como opción en el preset Estricto).
 3. **Tagline.** Proponemos **«Tu plata, con tapa.»** (y como bajada: «Lo grande, aguanta.»). Descartamos «Tu baúl seguro» y «tu plata está segura» porque prometen seguridad, y el PRD prohíbe prometer «seguro». ¿El equipo acepta reemplazar los candidatos del PRD?
+
+---
+
+## Aplicado en `app/` (28 nov 2026)
+**Qué se cambió respecto a lo que había y por qué** (sin tocar `VaultClient` ni la lógica mock):
+
+| Antes | Ahora | Por qué |
+|---|---|---|
+| Fondo gris «panza de burro» con grano, tinta casi negra, verde «calma» como color principal | Crema `#FBF4EA`, café `#2A1C14` y **lúcuma** `#F2A65A` dominante; verde (hoja) solo para «salió / a salvo» | El gris y el verde eran intercambiables con bancos y fintech; la lúcuma es la que se reconoce sin nombre |
+| Bricolage Grotesque + Figtree + IBM Plex Mono | **Fraunces** (SOFT 100) + **Atkinson Hyperlegible** | Calidez de letrero y legibilidad para Don Julio; dos familias en lugar de tres |
+| La palabra estirada «Awantaaa» (`estiron.tsx`, borrado) y la wincha de horas con marcas de regla | **Arco-tapa** (`components/arco.tsx`): `ArcoEspera`, que se llena, y `ArcoVentana`, el baúl con correa y pestillo; la wincha pasa a ser la **costura** punteada | Un solo activo de forma, que además *es* el producto |
+| Baúl con reloj de arena en el broche; ícono de reloj de arena para la espera | Símbolo **tapa + correa + pestillo**; íconos de espera, inicio, seguridad y baúl dibujados desde el arco | Fuera clichés (reloj de arena, candado, escudo) |
+| «Poner todo a salvo» en botón rojo con barra horizontal | **Gesto «Aguanta»**: una tapa alta que se llena de lúcuma desde abajo durante 3 s; háptica `[18,70,18,70,60]`; contador «Aguanta… 3» | El nombre convertido en gesto; el rojo queda solo para frenar |
+| Sello FRENADO en rojo ladrillo; «frenado» en rojo en Movimientos | Sello **café**; «frenado» en **piedra** | Frenar es una acción tuya, no un estado alarmante del dinero |
+| Chip y banda de Modo práctica y Vista previa en azul liso o en negro | **Cinta rayada tiza** (rayas + rótulo) en el encabezado, la landing y Llevar a soles | La honestidad se reconoce por la forma, no solo por el color |
+| Tagline «Tu plata, con freno de mano» | **«Tu plata, con tapa.»** (+ «Lo grande, aguanta.») | Usa el activo; no promete «seguro» |
+
+**Archivos tocados:** `src/styles/tokens.css`, `tailwind.config.ts`, `src/app/globals.css`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/opengraph-image.tsx`, `src/app/icon.svg`, `public/{awanta-logo,awanta-logo-mono,awanta-symbol,favicon}.svg` (wordmark en contornos de Fraunces 800), `src/components/{arco (nuevo), brand, countdown, hold-button, icons, landing-hero, presets, recibo, wincha}.tsx`, `src/copy/{es-PE,landing}.ts` y las pantallas `app/{page,inicio,retiro (vía Countdown),salvar,sacar,mas,seguridad,movimientos,soles,recibo/[id]}`. Se borró `src/components/estiron.tsx` y su CSS (y el del reloj de arena). Los nombres de tokens antiguos (`calma`, `espera`, `frenar`, `practica`, `cielo`…) se mantienen como **alias** de la paleta nueva para no romper componentes. Conviene renombrarlos después del hackathon.
+
+**Pendiente (orden sugerido):** una tapa-resumen en Movimientos, la imagen OG del recibo con tapa y sello, renombrar los alias de tokens y revisar las ilustraciones de la landing (sección «Así te avisa») para usar la tapa en lugar de tarjetas planas.

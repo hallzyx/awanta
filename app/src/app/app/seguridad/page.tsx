@@ -39,7 +39,7 @@ export default function SeguridadPage() {
       <TopBar title={t.seg.titulo} h1 />
       <Screen className="gap-6">
         <div className="grid gap-2">
-          <Link href="/app/salvar" className="btn btn-stop-soft min-h-[60px] text-lg font-bold">
+          <Link href="/app/salvar" className="btn tapa min-h-[76px] pt-4 text-lg font-bold">
             <IconShield size={22} />
             {t.p3.aSalvo}
           </Link>

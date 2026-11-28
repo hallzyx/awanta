@@ -29,3 +29,23 @@
 | Cinta rayada de Modo práctica | **2** | Las rayas tiza son únicas y honestas, pero son un rótulo, no la marca | Mantenerla fina; que no compita |
 
 **Conclusión:** con el nombre tapado, Awanta **se reconoce por color + forma** (dos activos en 3/3). La tipografía y la voz suman de cerca, pero no a distancia. Lo que más hay que vigilar es que la lúcuma no se diluya cuando se implementen pantallas con mucho contenido (Movimientos, Seguridad, Más).
+
+---
+
+## Repetición sobre lo implementado (app/ real, 28 nov 2026)
+**Método:** `next build` + `next start`, Playwright a 390 px @2x (app y landing) y 1440 px (landing y app en marco de teléfono), con scroll completo antes de las capturas de página entera. Con `--oculto`, el script oculta el wordmark y todos los símbolos y reemplaza la palabra «awanta» por bloques. Capturas en `app/docs-screenshots/id-*.png` (con nombre) y `id-nn-*.png` (sin nombre). Lámina: `prueba-sin-nombre-implementado.html` → `app/docs-screenshots/id-prueba-sin-nombre-1440.png`. Se reusan las mismas 9 capturas de competencia (`id-comp-*.png`).
+
+**Primera pasada:** de 9 pantallas, se reconocían 5 (Inicio, Retiro en espera, Landing, Recibo, Seguridad). **Poner todo a salvo, Más y Sacar no tenían lúcuma sobre el pliegue**, y Movimientos tenía solo una fila. → Se aplicó la regla del 25 %: «Respira» va dentro de una tapa en Poner todo a salvo, el monto de Sacar se escribe bajo una tapa y Más abre con la tapa «Tu baúl Equilibrado».
+
+**Segunda pasada (final): 8 de 9 se reconocen como Awanta sin nombre** y ninguna se confunde con las 9 marcas. La que queda floja es **Movimientos**: es una lista y solo tiene la fila lúcuma del retiro en espera, así que con el baúl vacío de retiros sería crema plano. Tampoco tienen tapa Recibir ni los pasos del onboarding (Crear). Se dejaron sin tapa a propósito, para no gastar la forma, y se leen por el crema + café + Fraunces, que de cerca alcanza pero desenfocado no.
+
+| Activo (implementado) | 0–3 | Nota |
+|---|---|---|
+| Lúcuma + crema + café | **3** | Se separa de las 9 marcas al instante |
+| Arco-tapa | **3** | Inicio, espera (arco que se llena), salvar, recibo, Sacar, Más, Seguridad, bienvenida y landing |
+| Gesto «Aguanta» (mantener, la tapa se llena, háptica) | **3 en uso** | Funciona en vivo; en captura estática solo se ve la tapa |
+| Fraunces en montos y titulares | **2** | Ahora es omnipresente; de cerca es firma, desenfocado no |
+| Cinta punteada del peor caso / costura | **1** | Memoria de uso, no de vista |
+| Grana de Frenar | **1 marca / 3 función** | Solo en el freno (Movimientos usa piedra para «frenado») |
+
+**Qué reforzaría:** (1) en Movimientos, una tapa-resumen arriba («Este mes: 2 movimientos, 1 en espera»); (2) que el recibo compartible por WhatsApp (OG del recibo) lleve la tapa y el sello; (3) un sonido corto de pestillo al completar «Aguanta».

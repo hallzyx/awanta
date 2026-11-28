@@ -77,12 +77,13 @@ export default function SacarPage() {
     <>
       <TopBar back={{ href: "/app/inicio", label: t.nav.inicio }} />
       <Screen className="gap-5">
-        <h1 className="titular titular-app">{t.sacar.titulo}</h1>
-        <div>
+        {/* La tapa: el monto se escribe bajo el arco del baúl */}
+        <div className="tapa px-5 pb-5 pt-10">
+          <h1 className="titular titular-app mb-4 text-center">{t.sacar.titulo}</h1>
           <label htmlFor="monto" className="sr-only">
             {t.sacar.montoLabel}
           </label>
-          <div className="flex items-center gap-3 rounded-lg border-[1.5px] border-arena-400 bg-white px-4 focus-within:border-2 focus-within:border-calma-700">
+          <div className="flex items-center gap-3 rounded-lg border-2 border-tinta-900 bg-white px-4">
             <input
               id="monto"
               inputMode="decimal"
@@ -94,7 +95,7 @@ export default function SacarPage() {
             />
             <span className="text-lg font-semibold text-tinta-700">USDC</span>
           </div>
-          <p id="disp" className="mt-2 text-tinta-700">
+          <p id="disp" className="mt-2 text-center font-bold">
             {t.sacar.disponible(formatUSDC(hoy))}
           </p>
         </div>

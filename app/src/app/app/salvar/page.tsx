@@ -111,12 +111,13 @@ export default function SalvarPage() {
     <>
       <TopBar back={{ href: "/app/inicio", label: t.nav.inicio, historial: true }} />
       <Screen className="gap-5">
-        <div className="grid h-[84px] place-items-center pt-2" aria-hidden="true">
-          <AwantaSymbol size={64} />
+        {/* La tapa con el «Respira»: lo primero es calma, no alarma */}
+        <div className="tapa tapa-cierra grid justify-items-center gap-3 px-6 pb-6 pt-8">
+          <span aria-hidden="true">
+            <AwantaSymbol size={52} />
+          </span>
+          <h1 className="titular titular-app text-center">{t.p5.titulo}</h1>
         </div>
-        <h1 className="titular titular-app text-center">
-          {t.p5.titulo}
-        </h1>
 
         {vault.saldo <= 0 ? (
           <InfoNote>{t.p5.vacio}</InfoNote>
