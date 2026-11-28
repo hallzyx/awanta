@@ -6,6 +6,15 @@ services:
     build:
       context: ./app
       dockerfile: Dockerfile
+      # NEXT_PUBLIC_* se incrustan en el bundle al compilar: van como build args.
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+        NEXT_PUBLIC_SOLANA_CLUSTER: ${NEXT_PUBLIC_SOLANA_CLUSTER:-devnet}
+        NEXT_PUBLIC_RPC_URL: ${NEXT_PUBLIC_RPC_URL:-https://api.devnet.solana.com}
+        NEXT_PUBLIC_PROGRAM_ID: ${NEXT_PUBLIC_PROGRAM_ID:-ARvxHjkkjL4SiAvxeFYMPJF28kUBNcD3ajABcXo8unb3}
+        NEXT_PUBLIC_USDC_MINT: ${NEXT_PUBLIC_USDC_MINT:-2ffGpAmpTHJENabd2NkCTwyNqh3npUtQiLM4VN1y2z6W}
+        NEXT_PUBLIC_BOT_USERNAME: ${NEXT_PUBLIC_BOT_USERNAME:-}
+        NEXT_PUBLIC_VAULT_MODE: ${NEXT_PUBLIC_VAULT_MODE:-devnet}
     restart: unless-stopped
     expose:
       - "3000"
@@ -16,6 +25,10 @@ services:
       NEXT_PUBLIC_USDC_MINT: ${NEXT_PUBLIC_USDC_MINT:-2ffGpAmpTHJENabd2NkCTwyNqh3npUtQiLM4VN1y2z6W}
       NEXT_PUBLIC_RPC_URL: ${NEXT_PUBLIC_RPC_URL:-https://api.devnet.solana.com}
       NEXT_PUBLIC_BOT_USERNAME: ${NEXT_PUBLIC_BOT_USERNAME:-}
+      # Grifo opcional de prueba (/api/faucet). Solo devnet. Vacío = apagado. Es un secreto: no lo
+      # escribas aquí, defínelo en el panel de Dokploy.
+      FAUCET_PRIVATE_KEY: ${FAUCET_PRIVATE_KEY:-}
+      SOLANA_RPC_URL: ${SOLANA_RPC_URL:-https://api.devnet.solana.com}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
       interval: 30s

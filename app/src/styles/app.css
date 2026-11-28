@@ -2161,8 +2161,8 @@ a.ma-knobrow:hover {
     right: 56px;
     top: 120px;
   }
-  .ma-welcome__points {
-    display: grid !important;
+  .ma-welcome .ma-welcome__points {
+    display: grid;
   }
   .ma-welcome__panel {
     border-radius: 0;
@@ -2175,7 +2175,7 @@ a.ma-knobrow:hover {
 }
 
 .ma-welcome__points {
-  display: none !important;
+  display: none;
   gap: 14px;
   margin-top: 20px;
   padding-top: 20px;

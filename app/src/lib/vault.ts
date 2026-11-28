@@ -112,8 +112,8 @@ export function explainError(e: unknown): { titulo: string; detalle: string; ton
       return { titulo: "Ya pediste hace poco.", detalle: "El grifo da una vez cada 10 minutos por cuenta. Vuelve a intentarlo más tarde.", tono: "calma" };
     case "airdrop_limit":
       return {
-        titulo: "El grifo público de SOL no respondió.",
-        detalle: "Suele tener límite por hora. Prueba en faucet.solana.com con tu dirección, o inténtalo en un rato.",
+        titulo: "No pudimos conseguir SOL de prueba.",
+        detalle: "El grifo público de devnet no respondió. Pide SOL de prueba en faucet.solana.com con tu dirección (está en Cuenta) y vuelve a intentarlo.",
         tono: "error",
       };
     default:

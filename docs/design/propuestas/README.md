@@ -74,3 +74,7 @@ Conteo hecho con Playwright sobre el texto visible de cada zona. Los elementos s
 ## Landing (`10-landing.md`)
 
 La landing de producción con La Mano vive en `app/src/app/(inicio)/` y `app/src/components/landing/`. Estructura, tokens, componentes, Lighthouse medido y decisiones: `10-landing.md`.
+
+## App (`11-app.md`)
+
+La app `/app` con La Mano (web y móvil tipo app nativa), PWA, conexión real al programa en devnet, e2e con firmas, Lighthouse, auditoría de Nielsen y pendientes: `11-app.md`.
