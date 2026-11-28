@@ -35,6 +35,11 @@ export interface PendingWithdrawal {
   pedidoEl: string;
   /** executable_at de la cadena: la fuente de verdad para la cuenta regresiva. */
   saleEl: string;
+  /**
+   * Espera real de este retiro en la cadena (s): executable_at − requested_at. Opcional por
+   * compatibilidad (pedidos guardados antes); si falta, se calcula de `saleEl − pedidoEl`.
+   */
+  esperaCadenaSeg?: number;
   estado: RequestState;
   /** Modo práctica: lo pidió la simulación «alguien entró a tu cuenta». */
   simulado?: boolean;

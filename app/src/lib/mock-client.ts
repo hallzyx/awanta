@@ -69,6 +69,7 @@ export function seedDemo(now = Date.now()): Store {
         destino: rescate,
         pedidoEl: iso(pedido),
         saleEl: iso(pedido + PRACTICE_WAIT_SECONDS * 1000),
+        esperaCadenaSeg: PRACTICE_WAIT_SECONDS,
         estado: "esperando",
       },
     ],
@@ -270,6 +271,7 @@ export class MockVaultClient implements VaultClient {
       destino: { ...destino, registradaEl: new Date(now).toISOString() },
       pedidoEl: new Date(now).toISOString(),
       saleEl: new Date(now + s.vault.esperaSegundos * 1000).toISOString(),
+      esperaCadenaSeg: s.vault.esperaSegundos,
       estado: "esperando",
       simulado,
     };

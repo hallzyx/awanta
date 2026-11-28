@@ -469,6 +469,7 @@ export class AnchorVaultClient implements VaultClient {
         destino: this.named(w.destination, w.destination === ownerToken ? "Tu billetera" : "Cuenta de destino"),
         pedidoEl: this.chainIso(w.requested_at),
         saleEl: this.chainIso(w.executable_at),
+        esperaCadenaSeg: Number(w.executable_at - w.requested_at),
         estado: state(w.status, w.secure_nonce),
         simulado: simulated.has(k.toBase58()),
       });
