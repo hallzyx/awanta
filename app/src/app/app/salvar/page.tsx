@@ -37,7 +37,7 @@ export default function SalvarPage() {
   if (loading) {
     return (
       <>
-        <TopBar back={{ href: "/app/panel", label: t.global.miBaul }} />
+        <TopBar back={{ href: "/app/inicio", label: t.nav.inicio, historial: true }} />
         <Screen>
           <Skeleton className="mx-auto h-28 w-28 rounded-full" />
           <Skeleton className="h-40" />
@@ -50,7 +50,7 @@ export default function SalvarPage() {
   if (phase === "ok" && receipt) {
     return (
       <>
-        <TopBar back={{ href: "/app/panel", label: t.global.miBaul }} />
+        <TopBar back={{ href: "/app/inicio", label: t.nav.inicio, historial: true }} />
         <Screen className="text-center">
           <div role="status" className="mt-8 grid justify-items-center gap-3">
             <span className="grid h-[88px] w-[88px] animate-pop place-items-center rounded-full bg-calma-700 text-white">
@@ -85,7 +85,7 @@ export default function SalvarPage() {
   if (!vault) {
     return (
       <>
-        <TopBar back={{ href: "/app", label: t.global.inicio }} />
+        <TopBar back={{ href: "/app", label: t.nav.inicio }} />
         <Screen>
           <InfoNote>{t.p5.vacio}</InfoNote>
         </Screen>
@@ -103,12 +103,12 @@ export default function SalvarPage() {
     if (!pendiente) return;
     setFrenando(true);
     const r = await client.cancelWithdrawal(pendiente.id);
-    router.push(`/app/recibo/${r.id}?tras=frenar`);
+    router.replace(`/app/recibo/${r.id}?tras=frenar`);
   };
 
   return (
     <>
-      <TopBar back={{ href: "/app/panel", label: t.global.miBaul }} />
+      <TopBar back={{ href: "/app/inicio", label: t.nav.inicio, historial: true }} />
       <Screen className="gap-5">
         <div className="grid h-[120px] place-items-center" aria-hidden="true">
           <span className="block h-[88px] w-[88px] animate-breathe rounded-full bg-calma-100 shadow-[0_0_0_14px_rgba(31,92,85,0.07)]" />

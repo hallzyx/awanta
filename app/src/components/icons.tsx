@@ -129,6 +129,30 @@ export const IconX = (p: P) => (
     <path d="M6 6l12 12M18 6L6 18" />
   </svg>
 );
+// --- Barra inferior de la app (iconos de pestaña, 24 px) ---
+export const IconHome = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 11l8-6.5 8 6.5M6 9.5V19a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1V9.5" />
+  </svg>
+);
+export const IconList = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
+  </svg>
+);
+export const IconDots = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="5.5" cy="12" r="1.4" fill="currentColor" />
+    <circle cx="12" cy="12" r="1.4" fill="currentColor" />
+    <circle cx="18.5" cy="12" r="1.4" fill="currentColor" />
+  </svg>
+);
+export const IconQuestion = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.01" />
+  </svg>
+);
 export const IconMinus = (p: P) => (
   <svg {...base(p)}>
     <path d="M6 12h12" />

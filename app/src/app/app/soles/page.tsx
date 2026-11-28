@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { IconBack } from "@/components/icons";
-import { PracticeChip, Screen } from "@/components/ui";
+import { Screen, TopBar } from "@/components/ui";
 import { t } from "@/copy/es-PE";
 import { formatUSDC } from "@/lib/format";
 import { PRESETS } from "@/lib/mock";
@@ -18,7 +17,7 @@ function PreviewBand({ position }: { position: "top" | "bottom" }) {
       role="note"
       className={`${
         position === "top" ? "sticky top-0 z-30" : ""
-      } -mx-4 flex min-h-10 items-center justify-center gap-2 bg-tinta-900 px-4 py-2 text-center text-xs font-semibold uppercase tracking-[0.04em] text-arena-50`}
+      } flex min-h-10 flex-none items-center justify-center gap-2 bg-tinta-900 px-4 py-2 text-center text-xs font-semibold uppercase tracking-[0.04em] text-arena-50`}
     >
       <span className="h-2 w-2 shrink-0 rounded-full bg-espera-300" aria-hidden="true" />
       {t.global.previewBanda}
@@ -37,18 +36,9 @@ export default function SolesPage() {
   return (
     <>
       <PreviewBand position="top" />
-      <header className="flex min-h-14 items-center justify-between gap-2 py-1">
-        <Link
-          href="/app/panel"
-          className="-ml-2 inline-flex min-h-touch items-center gap-1.5 rounded-md px-2 font-semibold text-tinta-700 hover:text-tinta-900"
-        >
-          <IconBack size={20} />
-          {t.global.miBaul}
-        </Link>
-        <PracticeChip />
-      </header>
+      <TopBar back={{ href: "/app/mas", label: t.nav.mas }} title={t.p7.titulo} />
       <Screen className="gap-5">
-        <h1 className="font-display text-2xl font-semibold">{t.p7.titulo}</h1>
+        <h1 className="titular titular-app">{t.p7.titulo}</h1>
         <p className="text-md text-tinta-700">{t.p7.cuerpo}</p>
 
         <ol className="grid gap-4">

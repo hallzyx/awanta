@@ -7,7 +7,7 @@ import { AccountField, validateAccount, type AccountValue } from "@/components/a
 import { IconBack, IconCheck, IconInfo, IconLock } from "@/components/icons";
 import { PresetPicker } from "@/components/presets";
 import { AwantaSymbol } from "@/components/brand";
-import { InfoNote, PracticeChip, Screen, Sheet, Spinner } from "@/components/ui";
+import { InfoNote, PracticeChip, Screen, scrollPantallaArriba, Sheet, Spinner } from "@/components/ui";
 import { Numero } from "@/components/wincha";
 import { t } from "@/copy/es-PE";
 import { formatUSDC, ult4 } from "@/lib/format";
@@ -48,7 +48,7 @@ export default function CrearPage() {
     setError(null);
     setShowErrors(false);
     setStep(s);
-    window.scrollTo({ top: 0 });
+    scrollPantallaArriba();
   };
 
   const back = () => {
@@ -114,7 +114,7 @@ export default function CrearPage() {
     setBusy(true);
     try {
       const r = await client.deposit(montoNum);
-      router.push(`/app/recibo/${r.id}`);
+      router.replace(`/app/recibo/${r.id}`);
     } catch {
       setError(t.global.reintentar);
       setBusy(false);
@@ -125,7 +125,7 @@ export default function CrearPage() {
 
   return (
     <>
-      <header className="flex min-h-14 items-center justify-between gap-2 py-1">
+      <header className="app-header flex min-h-14 items-center justify-between gap-2 py-1">
         {step <= 5 ? (
           <button
             type="button"
@@ -142,7 +142,7 @@ export default function CrearPage() {
       </header>
 
       {step <= 5 && (
-        <div className="mb-4">
+        <div className="mb-2 flex-none px-4">
           <p className="mb-3 text-xs font-semibold text-tinta-700">{t.onb.progreso(step + 1)}</p>
           {/* Los pasos como números unidos por la wincha: hecho (calma ✓) · ahora (tinta) · falta (contorno) */}
           <ol className="flex items-center" aria-label={t.onb.progreso(step + 1)}>
@@ -495,7 +495,7 @@ export default function CrearPage() {
             <button type="button" className="btn btn-primary mt-6" onClick={() => go(7)}>
               {t.o7.okCta}
             </button>
-            <Link href="/app/panel" className="btn-link">
+            <Link href="/app/inicio" className="btn-link">
               {t.o8.luego}
             </Link>
           </div>

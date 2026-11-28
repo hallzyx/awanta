@@ -45,6 +45,15 @@ function ReceiptView() {
   const publico = params.get("ver") === "publico";
   const trasFrenar = params.get("tras") === "frenar";
   const { client, loading: vaultLoading } = useVault();
+
+  // El recibo público lo abre alguien sin la app: sin barra inferior.
+  useEffect(() => {
+    if (!publico) return;
+    document.documentElement.dataset.publico = "true";
+    return () => {
+      delete document.documentElement.dataset.publico;
+    };
+  }, [publico]);
   const [state, setState] = useState<{ loading: boolean; receipt: Receipt | null }>({ loading: true, receipt: null });
   const [copied, setCopied] = useState<"codigo" | "enlace" | null>(null);
 
@@ -84,7 +93,7 @@ function ReceiptView() {
           <p className="text-tinta-700">{t.p6.noEncontradoSub}</p>
         </div>
         <Link href="/app" className="btn btn-primary">
-          {t.global.inicio}
+          {t.nav.inicio}
         </Link>
       </Screen>
     );
@@ -211,22 +220,25 @@ function ReceiptView() {
         </div>
       )}
 
-      {!publico && (
-        <Link href="/app/panel" className="btn btn-secondary mt-2">
-          {t.p6.volver}
-        </Link>
-      )}
     </Screen>
   );
 }
 
 export default function ReciboPage() {
   return (
+    <Suspense>
+      <ReciboConEncabezado />
+    </Suspense>
+  );
+}
+
+/** Detalle de un movimiento: vuelve a Movimientos. La versión pública no tiene a dónde volver. */
+function ReciboConEncabezado() {
+  const publico = useSearchParams().get("ver") === "publico";
+  return (
     <>
-      <TopBar back={{ href: "/app/panel", label: t.global.miBaul }} />
-      <Suspense>
-        <ReceiptView />
-      </Suspense>
+      {publico ? <TopBar brand /> : <TopBar back={{ href: "/app/movimientos", label: t.nav.movimientos }} />}
+      <ReceiptView />
     </>
   );
 }

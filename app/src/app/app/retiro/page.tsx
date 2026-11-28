@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Countdown } from "@/components/countdown";
 import { IconCheck, IconHand, IconLock } from "@/components/icons";
-import { InfoNote, Screen, Sheet, Skeleton, Spinner, TopBar } from "@/components/ui";
+import { FrenarSheet } from "@/components/frenar";
+import { InfoNote, Screen, Skeleton, Spinner, TopBar } from "@/components/ui";
 import { t } from "@/copy/es-PE";
 import { formatHora, formatRemaining, formatUSDC, ult4 } from "@/lib/format";
 import { PRESETS } from "@/lib/mock";
@@ -35,7 +36,7 @@ function RetiroView() {
       <Screen>
         <p>{t.p4.ninguno}</p>
         <Link href="/app" className="btn btn-primary">
-          {t.global.inicio}
+          {t.nav.inicio}
         </Link>
       </Screen>
     );
@@ -77,8 +78,8 @@ function RetiroView() {
         </span>
         <h1 className="font-display text-2xl font-semibold">{t.p4.ninguno}</h1>
         <p className="text-tinta-700">{t.p4.ningunoSub}</p>
-        <Link href="/app/panel" className="btn btn-primary mt-4">
-          {t.global.miBaul}
+        <Link href="/app/inicio" className="btn btn-primary mt-4">
+          {t.nav.inicio}
         </Link>
       </Screen>
     );
@@ -91,31 +92,18 @@ function Withdrawal({ wd }: { wd: PendingWithdrawal }) {
   const router = useRouter();
   const now = useNow(1000);
   const [confirm, setConfirm] = useState(false);
-  const [busy, setBusy] = useState<"frenar" | "enviar" | null>(null);
+  const [busy, setBusy] = useState<"enviar" | null>(null);
   const [error, setError] = useState(false);
   const [fuiYo, setFuiYo] = useState(false);
 
   const lista = wd.estado === "esperando" && now !== null && now >= new Date(wd.saleEl).getTime();
   const restante = formatRemaining(new Date(wd.saleEl).getTime() - (now ?? new Date(wd.pedidoEl).getTime())).short;
 
-  const frenar = async () => {
-    setBusy("frenar");
-    setError(false);
-    try {
-      const r = await client.cancelWithdrawal(wd.id);
-      router.push(`/app/recibo/${r.id}?tras=frenar`);
-    } catch {
-      setError(true);
-      setBusy(null);
-      setConfirm(false);
-    }
-  };
-
   const enviar = async () => {
     setBusy("enviar");
     try {
       const r = await client.executeWithdrawal(wd.id);
-      router.push(`/app/recibo/${r.id}`);
+      router.replace(`/app/recibo/${r.id}`);
     } catch {
       setBusy(null);
     }
@@ -161,22 +149,8 @@ function Withdrawal({ wd }: { wd: PendingWithdrawal }) {
           {error && <InfoNote>{t.p4.err(restante)}</InfoNote>}
           {fuiYo && <InfoNote>{t.p4.fuiYoOk}</InfoNote>}
           <div className="mt-auto grid gap-3">
-            <button
-              type="button"
-              className="btn btn-stop"
-              onClick={() => setConfirm(true)}
-              aria-busy={busy === "frenar"}
-              disabled={busy === "frenar"}
-            >
-              {busy === "frenar" ? (
-                <>
-                  <Spinner /> {t.p4.frenando}
-                </>
-              ) : (
-                <>
-                  <IconHand size={20} /> {t.p4.frenar}
-                </>
-              )}
+            <button type="button" className="btn btn-stop" onClick={() => setConfirm(true)}>
+              <IconHand size={20} /> {t.p4.frenar}
             </button>
             <button type="button" className="btn btn-secondary" onClick={() => setFuiYo(true)}>
               {t.p4.fuiYo}
@@ -212,30 +186,21 @@ function Withdrawal({ wd }: { wd: PendingWithdrawal }) {
               {t.p4.verRecibo}
             </Link>
           )}
-          <Link href="/app/panel" className="btn btn-secondary">
-            {t.global.miBaul}
+          <Link href="/app/movimientos" className="btn btn-secondary">
+            {t.nav.movimientos}
           </Link>
         </div>
       )}
 
-      <Sheet open={confirm} onClose={() => busy === null && setConfirm(false)} title={t.p4.confTitulo} dismissable={busy === null}>
-        <p className="text-md text-tinta-700">{t.p4.confCuerpo(formatUSDC(wd.monto))}</p>
-        <div className="mt-5 grid gap-3">
-          <button type="button" className="btn btn-stop" onClick={frenar} disabled={busy !== null} aria-busy={busy === "frenar"}>
-            {busy === "frenar" ? (
-              <>
-                <Spinner /> {t.p4.frenando}
-              </>
-            ) : (
-              t.p4.confSi
-            )}
-          </button>
-          {busy === "frenar" && <p className="text-center text-xs text-tinta-500">{t.global.confirmarApp}</p>}
-          <button type="button" className="btn btn-secondary" onClick={() => setConfirm(false)} disabled={busy !== null}>
-            {t.p4.confVolver}
-          </button>
-        </div>
-      </Sheet>
+      <FrenarSheet
+        wd={wd}
+        open={confirm}
+        onClose={() => setConfirm(false)}
+        onError={() => {
+          setError(true);
+          setFuiYo(false);
+        }}
+      />
     </Screen>
   );
 }
@@ -243,7 +208,7 @@ function Withdrawal({ wd }: { wd: PendingWithdrawal }) {
 export default function RetiroPage() {
   return (
     <>
-      <TopBar back={{ href: "/app/panel", label: t.global.miBaul }} />
+      <TopBar back={{ href: "/app/inicio", label: t.nav.inicio, historial: true }} />
       <Suspense>
         <RetiroView />
       </Suspense>

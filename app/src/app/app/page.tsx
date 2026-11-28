@@ -20,7 +20,7 @@ function Welcome() {
   const probar = async () => {
     setTrying(true);
     await client.loadDemo();
-    router.push("/app/panel");
+    router.replace("/app/inicio");
   };
 
   // P1 va sobre el cielo «panza de burro» (como la landing); P2–P6 van sobre papel.
@@ -80,7 +80,7 @@ function Welcome() {
               <Spinner /> {t.global.cargando}
             </div>
           ) : vault ? (
-            <Link href="/app/panel" className="btn btn-pill btn-tinta shadow-soft">
+            <Link href="/app/inicio" className="btn btn-pill btn-tinta shadow-soft">
               {t.p1.ctaEntrar}
             </Link>
           ) : (

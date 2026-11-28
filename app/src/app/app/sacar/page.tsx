@@ -1,18 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useBaul } from "@/components/app-shell";
 import { AccountField, validateAccount, type AccountValue } from "@/components/account-field";
 import { IconHourglass, IconInfo } from "@/components/icons";
 import { InfoNote, Screen, Skeleton, Spinner, TopBar } from "@/components/ui";
 import { t } from "@/copy/es-PE";
 import { formatHoraSalida, formatUSDC, ult4 } from "@/lib/format";
 import { PRESETS } from "@/lib/mock";
-import { useNow, useVault } from "@/lib/store";
+import { useNow } from "@/lib/store";
 import { disponibleHoy, effectiveWaitSeconds, enEspera } from "@/lib/vault";
 
 export default function SacarPage() {
-  const { vault, loading, client } = useVault();
+  const { vault, loading, client } = useBaul();
   const router = useRouter();
   const now = useNow(1000);
   const [monto, setMonto] = useState("20");
@@ -22,14 +23,10 @@ export default function SacarPage() {
   const [error, setError] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
 
-  useEffect(() => {
-    if (!loading && !vault) router.replace("/app");
-  }, [loading, vault, router]);
-
   if (loading || !vault) {
     return (
       <>
-        <TopBar back={{ href: "/app/panel", label: t.global.miBaul }} />
+        <TopBar back={{ href: "/app/inicio", label: t.nav.inicio }} title={t.sacar.corto} />
         <Screen>
           <Skeleton className="h-10 w-60" />
           <Skeleton className="h-20" />
@@ -56,7 +53,7 @@ export default function SacarPage() {
     setError(false);
     try {
       const r = await client.withdrawSmall(amount);
-      router.push(`/app/recibo/${r.id}`);
+      router.replace(`/app/recibo/${r.id}`);
     } catch {
       setError(true);
       setBusy(false);
@@ -69,7 +66,7 @@ export default function SacarPage() {
     setError(false);
     try {
       const wd = await client.requestWithdrawal(n, { nombre: destinoFinal.nombre.trim(), direccion: destinoFinal.direccion });
-      router.push(`/app/retiro?id=${wd.id}`);
+      router.replace(`/app/retiro?id=${wd.id}`);
     } catch {
       setError(true);
       setBusy(false);
@@ -78,9 +75,9 @@ export default function SacarPage() {
 
   return (
     <>
-      <TopBar back={{ href: "/app/panel", label: t.global.miBaul }} />
+      <TopBar back={{ href: "/app/inicio", label: t.nav.inicio }} title={t.sacar.corto} />
       <Screen className="gap-5">
-        <h1 className="font-display text-2xl font-semibold">{t.sacar.titulo}</h1>
+        <h1 className="titular titular-app">{t.sacar.titulo}</h1>
         <div>
           <label htmlFor="monto" className="sr-only">
             {t.sacar.montoLabel}
@@ -189,7 +186,7 @@ export default function SacarPage() {
               {t.sacar.dividirCta(formatUSDC(hoy))}
             </button>
           )}
-          <p className="text-center text-xs text-tinta-500">{t.global.costo}</p>
+          <p className="text-center text-xs text-tinta-600">{t.global.costo}</p>
         </div>
       </Screen>
     </>

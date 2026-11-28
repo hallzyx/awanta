@@ -1,15 +1,17 @@
 // Capturas de revisión (390 px y 1440 px). Uso:
 //   npm run build && npx next start -p 3100 &
 //   NODE_PATH=$(npm root -g) node scripts/screenshots.cjs http://localhost:3100
-// Hace scroll por toda la página antes de cada captura completa (hay animaciones de aparición).
+// Landing: hace scroll por toda la página antes de cada captura completa (hay animaciones de aparición).
+// App: capturas «m-» del recorrido completo en la app móvil (Inicio → Sacar → retiro en espera →
+// Frenar → recibo → Movimientos; Seguridad → Poner todo a salvo; Más → Llevar a soles).
 const { chromium } = require("playwright");
 const path = require("node:path");
 
 const BASE = process.argv[2] || "http://localhost:3100";
 const OUT = path.join(__dirname, "..", "docs-screenshots");
 const VIEWPORTS = [
-  { name: "390", width: 390, height: 844 },
-  { name: "1440", width: 1440, height: 900 },
+  { name: "390", width: 390, height: 844, deviceScaleFactor: 2 },
+  { name: "1440", width: 1440, height: 900, deviceScaleFactor: 1 },
 ];
 
 async function settle(page) {
@@ -35,6 +37,7 @@ async function settle(page) {
   for (const vp of VIEWPORTS) {
     const ctx = await browser.newContext({
       viewport: { width: vp.width, height: vp.height },
+      deviceScaleFactor: vp.deviceScaleFactor,
       locale: "es-PE",
       timezoneId: "America/Lima",
     });
@@ -66,63 +69,86 @@ async function settle(page) {
     await page.waitForTimeout(1800); // la wincha se corta, el pin cae y el sello cae una vez
     await page.locator("#sabado").screenshot({ path: `${OUT}/landing-frenado-${vp.name}.png` });
 
-    // ---- P1 ----
+    // ---- App móvil (docs/design/redesign/05-app-movil.md): capturas «m-» ----
+    // A 390 px se capturan a 2x (las ve una persona); a 1440 px se ve el marco de teléfono.
+    const m = async (name) => {
+      await page.waitForTimeout(700); // transición de 160 ms + fuentes
+      await page.screenshot({ path: `${OUT}/m-${name}-${vp.name}.png` });
+    };
+    const tab = (name) => page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: new RegExp(`^${name}`) }).click();
+
     await page.goto(BASE + "/app", { waitUntil: "networkidle" });
     await page.evaluate(() => localStorage.clear());
     await page.reload({ waitUntil: "networkidle" });
-    await settle(page);
-    await page.waitForTimeout(1200);
-    await shot("p1-bienvenida");
+    await page.waitForTimeout(1600); // la palabra se estira una vez (1.2 s)
+    await m("bienvenida");
 
-    // ---- P3 ----
+    // Inicio con el retiro de ejemplo en espera (Probar sin dinero)
     await page.goto(BASE + "/app?probar=1");
-    await page.waitForURL("**/app/panel");
-    await settle(page);
-    await shot("p3-panel");
+    await page.waitForURL("**/app/inicio");
+    await m("inicio");
 
-    // ---- P4 ----
-    await page.goto(BASE + "/app/retiro?id=wd-1");
-    await settle(page);
-    await page.waitForTimeout(8000); // deja que se apaguen algunas «a» (Modo práctica: una cada 2.5 s)
-    await shot("p4-retiro");
+    // Recibir (pantalla completa) y volver
+    await page.getByRole("link", { name: "Recibir" }).click();
+    await page.waitForURL("**/app/recibir");
+    await m("recibir");
+    await page.getByRole("link", { name: "Inicio" }).first().click();
+    await page.waitForURL("**/app/inicio");
 
-    // ---- P5 ----
-    await page.goto(BASE + "/app/salvar");
-    await settle(page);
-    await shot("p5-salvar");
-
-    // ---- P4 → Frenar → P6 ----
-    await page.goto(BASE + "/app/retiro?id=wd-1");
+    // Inicio → Sacar → retiro en espera (P4) → Frenar → recibo con sello
+    await page.getByRole("link", { name: "Sacar" }).click();
+    await page.waitForURL("**/app/sacar");
+    await page.fill("#monto", "500");
+    await m("sacar");
+    await page.getByRole("button", { name: "Pedir retiro" }).click();
+    await page.waitForURL("**/app/retiro?id=**");
+    await page.waitForTimeout(6000); // se apagan algunas «a» (Modo práctica: una cada 2.5 s)
+    await m("retiro");
     await page.getByRole("button", { name: "No fui yo, frenar" }).click();
     await page.getByRole("button", { name: "Sí, frenar" }).click();
     await page.waitForURL("**/app/recibo/**");
-    await settle(page);
-    await shot("p6-recibo");
+    await page.waitForTimeout(900); // el sello cae una vez
+    await m("recibo");
+
+    // Movimientos: lo que espera arriba y lo hecho con su recibo; el badge sigue en la barra
+    await tab("Movimientos");
+    await page.waitForURL("**/app/movimientos");
+    await m("movimientos");
+
+    // Seguridad → Poner todo a salvo (2 toques desde Inicio)
+    await tab("Seguridad");
+    await page.waitForURL("**/app/seguridad");
+    await m("seguridad");
+    await page.getByRole("link", { name: "Poner todo a salvo" }).click();
+    await page.waitForURL("**/app/salvar");
+    await m("salvar");
+    await page.getByRole("button", { name: "Volver" }).click(); // vuelve por historial a Seguridad
+    await page.waitForURL("**/app/seguridad");
+
+    // Más y Llevar a soles (vista previa)
+    await tab("Más");
+    await page.waitForURL("**/app/mas");
+    await m("mas");
+    await page.getByRole("link", { name: /Llevar a soles/ }).click();
+    await page.waitForURL("**/app/soles");
+    await m("soles");
+
+    // Inicio «todo tranquilo»: se frena el retiro de ejemplo que quedaba
+    await page.goto(BASE + "/app/inicio");
+    await page.getByRole("button", { name: "No fui yo, frenar" }).click();
+    await page.getByRole("button", { name: "Sí, frenar" }).click();
+    await page.waitForURL("**/app/recibo/**");
+    await page.goto(BASE + "/app/inicio");
+    await m("inicio-tranquilo");
 
     if (vp.name === "390") {
-      // P5 manteniendo presionado y listo
-      await page.goto(BASE + "/app/salvar");
-      await settle(page);
-      const hold = page.getByRole("button", { name: /Poner todo a salvo/ });
-      const box = await hold.boundingBox();
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.down();
-      await page.waitForTimeout(3300);
-      await page.mouse.up();
-      await page.waitForTimeout(2200);
-      await shot("p5-listo");
-
-      // P2 (O3 reglas) con las «a» de cada preset
+      // O3 reglas (onboarding, sin barra) con las «a» de cada preset
       await page.goto(BASE + "/app/crear");
       await page.waitForTimeout(500);
       await page.getByRole("button", { name: "Conectar Phantom" }).click();
       await page.getByRole("button", { name: "Seguir" }).click({ timeout: 5000 });
-      await settle(page);
-      await shot("p2-reglas");
-
-      await page.goto(BASE + "/app/soles");
-      await settle(page);
-      await shot("p7-soles");
+      await page.waitForTimeout(1600);
+      await m("reglas");
     }
     console.log(vp.name, "overflow-x landing:", overflow, "errors:", errors.length ? errors : "none");
     await ctx.close();

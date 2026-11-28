@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { AppShell } from "@/components/app-shell";
 import { VaultProvider } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -7,10 +8,19 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// Solo la app: ocupa toda la pantalla del celular (la barra inferior respeta la zona segura).
+export const viewport: Viewport = {
+  themeColor: "#F6F5F1",
+  colorScheme: "light",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <VaultProvider>
-      <div className="mx-auto flex min-h-dvh w-full max-w-content flex-col px-4">{children}</div>
+      <AppShell>{children}</AppShell>
     </VaultProvider>
   );
 }

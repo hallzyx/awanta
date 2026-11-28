@@ -942,3 +942,205 @@ dialog.sheet[open] {
   font-size: 22px;
   letter-spacing: 0.06em;
 }
+
+/* ==========================================================================
+   v4 · App móvil (docs/design/redesign/05-app-movil.md)
+   Shell: encabezado fijo arriba, contenido que se desplaza y barra inferior fija.
+   En el celular ocupa toda la pantalla; en escritorio, un teléfono centrado de 430 px.
+   ========================================================================== */
+.app-marco {
+  display: flex;
+  justify-content: center;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--papel);
+}
+.app-telefono {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--papel);
+}
+html[data-cielo="true"] .app-telefono {
+  background-color: var(--cielo);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.012' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 720px;
+}
+.pantalla {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.app-header {
+  flex: none;
+  padding: env(safe-area-inset-top) 16px 0;
+}
+.app-titulo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 85%;
+  font-variation-settings: "wdth" 85;
+  letter-spacing: -0.02em;
+  font-size: 28px;
+  line-height: 1.1;
+}
+.app-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-inline: 16px;
+}
+.app-scroll > * {
+  flex-shrink: 0;
+}
+
+/* ---------- Barra inferior: 4 destinos, ≥ 64 px de alto, respeta la zona segura ---------- */
+.app-nav {
+  flex: none;
+  border-top: 1px solid var(--arena-200, #e2d9c8);
+  background: var(--recibo-bg);
+  padding: 4px 4px env(safe-area-inset-bottom);
+}
+.app-nav ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.app-nav-item {
+  display: flex;
+  min-height: 64px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--tinta-600, #4c5250);
+}
+.app-nav-icono {
+  position: relative;
+  display: grid;
+  width: 60px;
+  height: 32px;
+  place-items: center;
+  border-radius: 999px;
+  transition: background-color var(--mov-instante) var(--curva-instante);
+}
+.app-nav-item[aria-current="page"] {
+  color: var(--calma-700);
+  font-weight: 800;
+}
+.app-nav-item[aria-current="page"] .app-nav-icono {
+  background: var(--calma-100);
+}
+@media (hover: hover) {
+  .app-nav-item:not([aria-current="page"]):hover .app-nav-icono {
+    background: var(--arena-100, #f3ecdf);
+  }
+}
+/* Badge discreto: cuántos retiros esperan (ámbar = espera; nunca ladrillo, que es solo frenar) */
+.app-nav-badge {
+  position: absolute;
+  top: -3px;
+  right: 6px;
+  display: grid;
+  min-width: 19px;
+  height: 19px;
+  place-items: center;
+  padding-inline: 5px;
+  border-radius: 999px;
+  background: var(--espera-300);
+  color: var(--tinta-900);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--recibo-bg);
+}
+/* Recibo público (?ver=publico): quien lo abre no tiene la app, sin barra */
+html[data-publico="true"] .app-nav {
+  display: none;
+}
+
+/* ---------- Transiciones entre pantallas: breves (instante), una sola vez ---------- */
+.pantalla[data-mov="tab"] {
+  animation: pantalla-tab var(--mov-instante) var(--curva-instante) both;
+}
+.pantalla[data-mov="adelante"] {
+  animation: pantalla-adelante var(--mov-instante) var(--curva-instante) both;
+}
+.pantalla[data-mov="atras"] {
+  animation: pantalla-atras var(--mov-instante) var(--curva-instante) both;
+}
+@keyframes pantalla-tab {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pantalla-adelante {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes pantalla-atras {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+/* La tarjeta de estado de Inicio cambia de espera a calma con «calma» (600 ms), sin bucle */
+.estado {
+  transition:
+    background-color var(--mov-calma) var(--curva-calma),
+    border-color var(--mov-calma) var(--curva-calma);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pantalla,
+  .pantalla[data-mov] {
+    animation: none !important;
+  }
+  .estado,
+  .app-nav-icono {
+    transition: none !important;
+  }
+}
+
+/* ---------- Escritorio: la app como un teléfono centrado, no estirada ---------- */
+@media (min-width: 640px) {
+  .app-marco {
+    --marco-h: min(880px, calc(100dvh - 48px));
+    align-items: center;
+    background-color: var(--cielo);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.012' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 720px;
+  }
+  .app-telefono {
+    width: 430px;
+    height: var(--marco-h);
+    border-radius: 44px;
+    box-shadow:
+      0 0 0 10px var(--noche),
+      0 0 0 11px var(--noche-borde),
+      0 40px 80px -30px rgba(17, 20, 19, 0.5);
+  }
+  .app-header {
+    padding-top: 10px;
+  }
+  .app-nav {
+    padding-bottom: 10px;
+  }
+  /* Las hojas salen desde el borde inferior del teléfono, no de la ventana */
+  .app-marco dialog.sheet {
+    max-width: 430px;
+    margin: auto auto calc((100dvh - var(--marco-h)) / 2);
+    border-radius: var(--radius-xl) var(--radius-xl) 44px 44px;
+  }
+}

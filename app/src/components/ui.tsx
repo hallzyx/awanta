@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { t } from "@/copy/es-PE";
+import { useShell } from "./app-shell";
 import { AwantaSymbol } from "./brand";
 import { IconBack, IconInfo, IconX } from "./icons";
 
@@ -88,35 +90,114 @@ export function PracticeChip() {
   );
 }
 
-/** Barra superior de 56 px: marca o «← Mi baúl» + chip Modo práctica. */
-export function TopBar({ back, title }: { back?: { href: string; label: string }; title?: string }) {
+/**
+ * Encabezado mínimo de la app (05-app-movil.md): volver (cuando aplica) + título de la pantalla
+ * + chip Modo práctica. Queda fijo arriba; lo que se desplaza es <Screen>.
+ * - `brand`: símbolo + título (Inicio, P1).
+ * - `back.historial`: vuelve a la pantalla anterior si se llegó navegando dentro de la app
+ *   (P4 y P5 se abren desde Inicio, Movimientos, Seguridad o el aviso de Telegram); si se entró
+ *   por un enlace directo, va a `back.href`.
+ * - El título es <h1> solo con `h1` (las pantallas de foco ya tienen su propio <h1> grande).
+ */
+export function TopBar({
+  back,
+  title,
+  brand = false,
+  h1 = false,
+}: {
+  back?: { href: string; label: string; historial?: boolean };
+  title?: string;
+  brand?: boolean;
+  h1?: boolean;
+}) {
+  const TitleTag = h1 ? "h1" : "p";
   return (
-    <header className="flex min-h-14 items-center justify-between gap-2 py-1">
-      {back ? (
-        <Link
-          href={back.href}
-          className="-ml-2 inline-flex min-h-touch items-center gap-1.5 rounded-md px-2 font-semibold text-tinta-700 hover:text-tinta-900"
-        >
-          <IconBack size={20} />
-          {back.label}
-        </Link>
-      ) : (
-        <Link href="/" className="-ml-1 inline-flex min-h-touch items-center gap-2 rounded-md px-1">
-          <AwantaSymbol size={30} />
-          <span className="wordmark text-[22px]">{title ?? "awanta"}</span>
-        </Link>
-      )}
-      <PracticeChip />
+    <header className="app-header">
+      <div className="flex min-h-14 items-center gap-1">
+        {back && <BackButton {...back} />}
+        {brand && title ? (
+          <div className="-ml-1 inline-flex min-h-touch items-center gap-2 px-1">
+            <AwantaSymbol size={30} />
+            <TitleTag className="wordmark text-[22px]">{title}</TitleTag>
+          </div>
+        ) : brand ? (
+          <Link href="/" className="-ml-1 inline-flex min-h-touch items-center gap-2 rounded-md px-1">
+            <AwantaSymbol size={30} />
+            <span className="wordmark text-[22px]">awanta</span>
+          </Link>
+        ) : (
+          title && (
+            <TitleTag className={`min-w-0 truncate ${back ? "text-lg font-bold" : "app-titulo"}`}>{title}</TitleTag>
+          )
+        )}
+        <div className="ml-auto shrink-0">
+          <PracticeChip />
+        </div>
+      </div>
     </header>
   );
 }
 
-export function Screen({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function BackButton({ href, label, historial = false }: { href: string; label: string; historial?: boolean }) {
+  const router = useRouter();
+  const { puedeVolver } = useShell();
+  const cls =
+    "-ml-2 inline-flex min-h-touch min-w-touch shrink-0 items-center gap-1 rounded-md pl-1.5 pr-2 font-semibold text-tinta-700 hover:text-tinta-900";
+  if (historial && puedeVolver) {
+    return (
+      <button type="button" className={cls} onClick={() => router.back()}>
+        <IconBack size={22} />
+        {t.nav.volver}
+      </button>
+    );
+  }
   return (
-    <main id="contenido" className={`flex flex-1 flex-col gap-4 pb-10 pt-2 ${className}`}>
+    <Link href={href} className={cls}>
+      <IconBack size={22} />
+      {label}
+    </Link>
+  );
+}
+
+/** Lo que se desplaza en cada pantalla. Recuerda la posición por ruta (estado de pestaña persistente). */
+export function Screen({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const pathname = usePathname();
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const target = scrollMemo.get(pathname) ?? 0;
+    let listo = target === 0;
+    if (!listo) {
+      el.scrollTop = target;
+      listo = Math.abs(el.scrollTop - target) < 2;
+    }
+    // Hasta que la persona toque, una posición recortada (pantalla aún cargando) no se guarda.
+    const marcar = () => {
+      listo = true;
+    };
+    const guardar = () => {
+      if (listo) scrollMemo.set(pathname, el.scrollTop);
+    };
+    el.addEventListener("scroll", guardar, { passive: true });
+    for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) el.addEventListener(ev, marcar, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", guardar);
+      for (const ev of ["pointerdown", "wheel", "touchstart", "keydown"]) el.removeEventListener(ev, marcar);
+    };
+  }, [pathname]);
+  return (
+    <main ref={ref} id="contenido" tabIndex={-1} className={`app-scroll flex flex-col gap-4 pb-8 pt-2 outline-none ${className}`}>
       {children}
     </main>
   );
+}
+
+const scrollMemo = new Map<string, number>();
+
+/** Lleva al inicio de la pantalla (los pasos del onboarding comparten ruta). */
+export function scrollPantallaArriba() {
+  document.getElementById("contenido")?.scrollTo({ top: 0 });
 }
 
 /** Mensaje informativo (errores técnicos): tinta sobre espera-100, nunca rojo. */

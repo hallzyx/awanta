@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
   turbopack: { root },
   poweredByHeader: false,
   reactStrictMode: true,
+  // App móvil (docs/design/redesign/05-app-movil.md): el Panel (P3) pasó a ser la pestaña Inicio.
+  // Los enlaces viejos siguen funcionando. /app/retiro y /app/recibo/[id] no cambian de ruta
+  // (el bot de Telegram abre /app/retiro?vault=…).
+  async redirects() {
+    return [{ source: "/app/panel", destination: "/app/inicio", permanent: false }];
+  },
 };
 
 export default nextConfig;
