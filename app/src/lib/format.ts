@@ -37,7 +37,7 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export function formatHora(date: Date): string {
   return new Intl.DateTimeFormat("es-PE", { hour: "numeric", minute: "2-digit", hour12: true })
     .format(date)
-    .replace(/ | /g, " ");
+    .replace(/\s/g, "\u00A0");
 }
 
 /** "Domingo 29 nov, 6:00 p. m." (hora exacta de salida). */
@@ -101,4 +101,45 @@ export function formatRemaining(ms: number): Remaining {
 
 export function formatEsperaRegla(horas: number): string {
   return `${horas} h`;
+}
+
+/** Saldo partido para pintar los centavos más suaves: { entero: "2,140", centavos: ".50" }. */
+export function moneyParts(n: number): { entero: string; centavos: string } {
+  const [entero, cent = "00"] = usdc2.format(n).split(".");
+  return { entero, centavos: `.${cent}` };
+}
+
+/** "$1,500" o "$1,500.25": montos en frases. */
+export function money(n: number): string {
+  const r = Math.round(n * 100) / 100;
+  return `$${Number.isInteger(r) ? usdc0.format(r) : usdc2.format(r)}`;
+}
+
+/** Espera legible: "60 s", "12 h", "3 días". */
+export function formatEspera(seconds: number): string {
+  if (seconds < 120) return `${seconds} s`;
+  if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
+  const h = seconds / 3600;
+  if (h < 48) return `${Math.round(h)} h`;
+  return `${Math.round(h / 24)} días`;
+}
+
+/** "Hoy", "Ayer" o "29 nov": encabezados de la lista de movimientos. */
+export function formatDia(date: Date, now = new Date()): string {
+  const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const d1 = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const diff = Math.round((d0 - d1) / 86_400_000);
+  if (diff === 0) return "Hoy";
+  if (diff === 1) return "Ayer";
+  return capitalize(formatFechaCorta(date));
+}
+
+/** Parsea lo que la persona escribe ("1,500.5", "1500,50") a número. NaN si no es válido. */
+export function parseMonto(raw: string): number {
+  const s = raw.trim().replace(/\s/g, "");
+  if (!s) return NaN;
+  // Si hay punto, las comas son de miles. Si solo hay coma, es el decimal.
+  const norm = s.includes(".") ? s.replace(/,/g, "") : s.replace(",", ".");
+  if (!/^\d+(\.\d{0,6})?$/.test(norm)) return NaN;
+  return Number(norm);
 }

@@ -3,572 +3,492 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AccountField, validateAccount, type AccountValue } from "@/components/account-field";
-import { IconBack, IconCheck, IconInfo, IconLock } from "@/components/icons";
-import { PresetPicker } from "@/components/presets";
-import { AwantaSymbol } from "@/components/brand";
-import { InfoNote, PracticeChip, Screen, scrollPantallaArriba, Sheet, Spinner } from "@/components/ui";
-import { Numero } from "@/components/wincha";
-import { t } from "@/copy/es-PE";
-import { formatUSDC, ult4 } from "@/lib/format";
-import { MOCK_ADDRESSES, PRESETS } from "@/lib/mock";
+import { Wordmark } from "@/components/landing/wordmark";
+import { AccountFields, addressError } from "@/components/app/account-fields";
+import { ConnectOptions } from "@/components/app/connect";
+import { Back, Close, External, PalmIcon, PalmLoader, Rescue, Telegram, Users } from "@/components/app/icons";
+import { PresetDial } from "@/components/app/rules";
+import { Button, ErrorNote, Note, PracticePill, Steps, Success } from "@/components/app/ui";
+import { VaultError } from "@/lib/vault";
+import { PRESETS } from "@/lib/presets";
+import { BOT_USERNAME, explorerTx, telegramLink } from "@/lib/solana/config";
+import { formatEspera, money, shortAddress } from "@/lib/format";
 import { useVault } from "@/lib/store";
-import type { PresetId, WalletInfo } from "@/lib/types";
+import { clearDraft, EMPTY_DRAFT, readDraft, saveDraft, type Draft } from "./draft";
 
-type Step = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+const STEPS = ["Tu nombre", "Tus reglas", "Cuenta de rescate", "Persona de confianza", "Avisos", "Revisar"];
+const MOCK_RESCUE = "9xQeWvG8Rk2mCbYt4HsDnL6pVaZu3JfEoXw1PiT57Kq2";
 
 export default function CrearPage() {
-  const { client } = useVault();
+  const { client, loading, wallet, vault, refresh } = useVault();
   const router = useRouter();
-  const [step, setStep] = useState<Step>(0);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-
-  // Datos del baúl (nada se pierde al retroceder)
-  const [wallet, setWallet] = useState<WalletInfo | null>(null);
-  const [nombre, setNombre] = useState("");
-  const [presetId, setPresetId] = useState<PresetId>("equilibrado");
-  const [rescate, setRescate] = useState<AccountValue>({ nombre: "", direccion: "" });
-  const [noCelular, setNoCelular] = useState(false);
-  const [confianza, setConfianza] = useState<AccountValue>({ nombre: "", direccion: "" });
-  const [conConfianza, setConConfianza] = useState<boolean | null>(null);
-  const [alertas, setAlertas] = useState<"none" | "esperando" | "ok" | "err" | "pantalla">("none");
-  const [intentos, setIntentos] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [connectState, setConnectState] = useState<"idle" | "loading" | "ok">("idle");
-  const [ayuda, setAyuda] = useState(false);
+  const [d, setD] = useState<Draft>(EMPTY_DRAFT);
+  const [loaded, setLoaded] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
-  const [monto, setMonto] = useState("2000");
+  const [phase, setPhase] = useState<"form" | "fondos" | "creando" | "listo">("form");
+  const [error, setError] = useState<unknown>(null);
+  const [firma, setFirma] = useState<string | undefined>();
+  const headRef = useRef<HTMLHeadingElement>(null);
 
+  // Recupera el borrador (volver sin perder datos / seguir después).
   useEffect(() => {
-    headingRef.current?.focus();
-  }, [step]);
+    const saved = readDraft();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (saved) setD(saved);
+    setLoaded(true);
+  }, []);
 
-  const go = (s: Step) => {
-    setError(null);
+  // Ya tiene baúl: no hay nada que crear.
+  useEffect(() => {
+    if (!loading && vault && phase === "form") router.replace("/app/inicio");
+  }, [loading, vault, phase, router]);
+
+  const update = (patch: Partial<Draft>) => {
+    const next = { ...d, ...patch };
+    setD(next);
+    if (loaded) saveDraft(next);
+  };
+
+  const go = (step: number) => {
     setShowErrors(false);
-    setStep(s);
-    scrollPantallaArriba();
+    setError(null);
+    update({ step });
+    requestAnimationFrame(() => headRef.current?.focus({ preventScroll: false }));
   };
 
-  const back = () => {
-    if (step === 0) router.push("/app");
-    else if (step <= 5) go((step - 1) as Step);
+  const step = Math.min(Math.max(d.step, 1), STEPS.length);
+  const owner = wallet?.direccion;
+
+  const stepError = (): string | null => {
+    if (step === 1 && !d.nombre.trim()) return "nombre";
+    if (step === 3 && (addressError(d.rescate.direccion, { notSameAs: owner, what: "La cuenta de rescate" }) || !d.rescate.nombre.trim()))
+      return "rescate";
+    if (step === 4 && d.conConfianza === null) return "elegir";
+    if (
+      step === 4 &&
+      d.conConfianza &&
+      (addressError(d.confianza.direccion, { notSameAs: owner, what: "Tu persona de confianza" }) || !d.confianza.nombre.trim())
+    )
+      return "confianza";
+    if (step === 4 && d.conConfianza && d.confianza.direccion === d.rescate.direccion) return "igual";
+    return null;
   };
 
-  const preset = PRESETS[presetId];
-
-  // ---------- Paso 1: conectar ----------
-  const connect = async () => {
-    setConnectState("loading");
-    try {
-      const w = await client.connect();
-      setWallet(w);
-      setConnectState("ok");
-    } catch {
-      setConnectState("idle");
-      setError(t.o2.rechazado);
+  const next = () => {
+    const err = stepError();
+    if (err) {
+      setShowErrors(true);
+      return;
     }
+    go(step + 1);
   };
 
-  // ---------- Paso 3: rescate ----------
-  const rescateErr = validateAccount(rescate, wallet?.direccion);
-  const rescateOk = !rescateErr.nombre && !rescateErr.dir && rescate.direccion.length > 0 && noCelular;
-
-  // ---------- Paso 4: confianza ----------
-  const confErr = validateAccount(confianza, wallet?.direccion);
-  const confOk = !confErr.nombre && !confErr.dir && confianza.direccion.length > 0;
-
-  // ---------- Paso 5: alertas ----------
-  const probarAlerta = () => {
-    setAlertas("esperando");
-    const n = intentos + 1;
-    setIntentos(n);
-    window.setTimeout(() => setAlertas("ok"), 1600);
-  };
-
-  // ---------- Paso 6: crear ----------
   const crear = async () => {
-    setBusy(true);
+    if (!client || !wallet) return;
     setError(null);
     try {
-      await client.createVault({
-        nombreDuena: nombre.trim() || "Tú",
-        presetId,
-        rescate: { nombre: rescate.nombre.trim(), direccion: rescate.direccion },
-        confianza: conConfianza && confOk ? { nombre: confianza.nombre.trim(), direccion: confianza.direccion } : undefined,
-        alertas: { telegram: alertas === "ok", enPantalla: true },
+      if (client.mode === "devnet" && (wallet.saldoSol ?? 0) < 0.02) {
+        setPhase("fondos");
+        await client.fund();
+      }
+      setPhase("creando");
+      const res = await client.createVault({
+        nombreDuena: d.nombre.trim(),
+        presetId: d.presetId,
+        rescate: d.rescate,
+        confianza: d.conConfianza ? d.confianza : undefined,
+        alertas: { telegram: d.telegram, enPantalla: true },
       });
-      go(6);
-    } catch {
-      setError(t.o7.err);
-    } finally {
-      setBusy(false);
+      setFirma(res.firma);
+      clearDraft();
+      setPhase("listo");
+      await refresh();
+    } catch (e) {
+      setError(e);
+      setPhase("form");
     }
   };
 
-  // ---------- Paso 8: guardar ----------
-  const saldoApp = wallet?.saldoUsdc ?? 0;
-  const montoNum = Number(monto.replace(/,/g, "")) || 0;
-  const guardar = async () => {
-    setBusy(true);
-    try {
-      const r = await client.deposit(montoNum);
-      router.replace(`/app/recibo/${r.id}`);
-    } catch {
-      setError(t.global.reintentar);
-      setBusy(false);
+  const usarRescatePractica = async () => {
+    let direccion = MOCK_RESCUE;
+    if (client?.mode === "devnet") {
+      const w = await import("@/lib/solana/wallets");
+      direccion = w.practiceRescueAddress();
     }
+    update({ rescate: { nombre: d.rescate.nombre.trim() || "Rescate de práctica", direccion } });
   };
 
-  const titleCls = "titular titular-app outline-none";
+  // ------------------------------------------------------------------ pantallas especiales
 
-  return (
-    <>
-      <header className="app-header flex min-h-14 items-center justify-between gap-2 py-1">
-        {step <= 5 ? (
-          <button
-            type="button"
-            onClick={back}
-            className="-ml-2 inline-flex min-h-touch items-center gap-1.5 rounded-md px-2 font-semibold text-tinta-700 hover:text-tinta-900"
-          >
-            <IconBack size={20} />
-            {t.global.atras}
-          </button>
-        ) : (
-          <span />
-        )}
-        <PracticeChip />
-      </header>
-
-      {step <= 5 && (
-        <div className="mb-2 flex-none px-4">
-          <p className="mb-3 text-xs font-semibold text-tinta-700">{t.onb.progreso(step + 1)}</p>
-          {/* Los pasos como números unidos por la wincha: hecho (calma ✓) · ahora (tinta) · falta (contorno) */}
-          <ol className="flex items-center" aria-label={t.onb.progreso(step + 1)}>
-            {t.onb.pasos.map((label, i) => (
-              <li key={label} className="flex flex-1 items-center last:flex-none">
-                <Numero
-                  n={i < step ? <IconCheck size={14} strokeWidth={3} /> : i + 1}
-                  tono={i < step ? "calma" : i === step ? "tinta" : "linea"}
-                  size="sm"
-                  className={`transition-colors duration-[var(--mov-calma)] ${i === step ? "pop ring-4 ring-espera-300/70" : ""} ${i > step ? "!border-cielo-2 !text-tinta-600" : ""}`}
-                />
-                <span className="sr-only">
-                  {label}
-                  {i < step ? " (listo)" : i === step ? " (paso actual)" : ""}
-                </span>
-                {i < t.onb.pasos.length - 1 && (
-                  <span aria-hidden="true" className={`paso-hilo ${i < step ? "text-calma-700" : "text-cielo-2"}`} />
-                )}
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
-
-      <Screen className="gap-6">
-        {/* ===== O2 · Conectar ===== */}
-        {step === 0 && (
-          <>
-            <h1 ref={headingRef} tabIndex={-1} className={titleCls}>
-              {t.o2.titulo}
-            </h1>
-            <p className="text-md text-tinta-700">{t.o2.cuerpo}</p>
-            {connectState === "ok" && wallet ? (
-              <>
-                <p className="chip chip-safe animate-pop self-start px-3 py-2 text-sm" role="status">
-                  <IconCheck size={16} /> {t.o2.ok(ult4(wallet.direccion))}
-                </p>
-                <div>
-                  <label htmlFor="nombre" className="label">
-                    {t.o2.nombreLabel}
-                  </label>
-                  <input
-                    id="nombre"
-                    className="field"
-                    value={nombre}
-                    maxLength={24}
-                    autoComplete="given-name"
-                    placeholder="Camila"
-                    onChange={(e) => setNombre(e.target.value)}
-                    aria-describedby="nombre-help"
-                  />
-                  <p id="nombre-help" className="help">
-                    {t.o2.nombreAyuda}
-                  </p>
-                </div>
-                <button type="button" className="btn btn-primary mt-auto" onClick={() => go(1)}>
-                  {t.onb.seguir}
-                </button>
-              </>
-            ) : (
-              <div className="mt-auto grid gap-3">
-                <p className="flex items-start gap-2 rounded-card-sm bg-calma-50 p-5 font-semibold">
-                  <IconCheck size={20} className="mt-0.5 shrink-0 text-calma-700" />
-                  {t.o2.check1}
-                </p>
-                {error && <InfoNote>{error}</InfoNote>}
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={connect}
-                  disabled={connectState === "loading"}
-                  aria-busy={connectState === "loading"}
-                >
-                  {connectState === "loading" ? (
-                    <>
-                      <Spinner /> {t.o2.cargando}
-                    </>
-                  ) : (
-                    t.o2.cta
-                  )}
-                </button>
-                <p className="text-center text-xs text-practica-700">{t.o2.simulado}</p>
-                <a
-                  href="https://phantom.com/download"
-                  className="btn-link justify-center"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t.o2.sinApp}
-                </a>
-              </div>
-            )}
-          </>
-        )}
-
-        {/* ===== O3 · Reglas ===== */}
-        {step === 1 && (
-          <>
-            <h1 ref={headingRef} tabIndex={-1} className={titleCls}>
-              {t.o3.titulo}
-            </h1>
-            <PresetPicker value={presetId} onChange={setPresetId} />
-            <p className="flex items-start gap-2 rounded-card-sm bg-calma-50 p-4 font-semibold" aria-live="polite">
-              <IconLock size={20} className="mt-0.5 shrink-0 text-calma-700" />
-              {t.o3.peorCaso(preset.nombre, formatUSDC(preset.limiteDiario))}
-            </p>
-            <p className="flex items-start gap-2 text-tinta-700">
-              <IconInfo size={20} className="mt-0.5 shrink-0" />
-              {t.o3.asimetria}
-            </p>
-            <p className="text-xs font-semibold text-practica-700">{t.global.practicaEspera}</p>
-            <button type="button" className="btn btn-primary mt-auto" onClick={() => go(2)}>
-              {t.onb.seguir}
-            </button>
-          </>
-        )}
-
-        {/* ===== O4 · Rescate ===== */}
-        {step === 2 && (
-          <>
-            <h1 ref={headingRef} tabIndex={-1} className={titleCls}>
-              {t.o4.titulo}
-            </h1>
-            <p className="text-md text-tinta-700">{t.o4.cuerpo}</p>
-            <AccountField
-              value={rescate}
-              onChange={setRescate}
-              ownAddress={wallet?.direccion}
-              exampleAddress={MOCK_ADDRESSES.rescate}
-              showErrors={showErrors}
-            />
-            <label className="flex min-h-touch cursor-pointer items-center gap-3 rounded-card-sm border-[1.5px] border-arena-400 bg-white px-4 py-4">
-              <input
-                type="checkbox"
-                className="h-6 w-6 shrink-0 accent-calma-700"
-                checked={noCelular}
-                onChange={(e) => setNoCelular(e.target.checked)}
-              />
-              <span className="font-semibold">{t.o4.checkCelular}</span>
-            </label>
-            <p className="flex items-start gap-2 text-tinta-700">
-              <IconInfo size={20} className="mt-0.5 shrink-0" />
-              {t.o4.fijo}
-            </p>
-            <button type="button" className="btn-link self-start" onClick={() => setAyuda(true)}>
-              {t.o4.ayudaLink}
-            </button>
-            <div className="mt-auto grid gap-2">
-              <button
-                type="button"
-                className="btn btn-primary"
-                aria-disabled={!rescateOk}
-                aria-describedby={!rescateOk ? "rescate-why" : undefined}
-                onClick={() => (rescateOk ? go(3) : setShowErrors(true))}
-              >
-                {t.onb.seguir}
-              </button>
-              {!rescateOk && (
-                <p id="rescate-why" className="text-center text-xs text-tinta-500">
-                  {t.o4.deshabilitado}
-                </p>
-              )}
-            </div>
-            <Sheet open={ayuda} onClose={() => setAyuda(false)} title={t.o4.ayudaTitulo}>
-              <ol className="grid gap-3">
-                {t.o4.ayudaPasos.map((p, i) => (
-                  <li key={p} className="flex items-start gap-3">
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-calma-100 text-xs font-bold text-calma-700">
-                      {i + 1}
-                    </span>
-                    {p}
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-4 text-tinta-700">{t.o4.ayudaNota}</p>
-              <button type="button" className="btn btn-primary mt-5" onClick={() => setAyuda(false)}>
-                {t.global.entendido}
-              </button>
-            </Sheet>
-          </>
-        )}
-
-        {/* ===== O5 · Persona de confianza ===== */}
-        {step === 3 && (
-          <>
-            <h1 ref={headingRef} tabIndex={-1} className={titleCls}>
-              {t.o5.titulo} <span className="chip chip-safe align-middle font-ui">{t.o5.opcional}</span>
-            </h1>
-            <p className="text-md text-tinta-700">{t.o5.cuerpo}</p>
-            <AccountField
-              value={confianza}
-              onChange={setConfianza}
-              ownAddress={wallet?.direccion}
-              exampleAddress={MOCK_ADDRESSES.confianza}
-              nameLabel={t.o5.nombre}
-              nameHelp="Ej.: «Rosa», «Mi contador»"
-              required={false}
-              showErrors={showErrors}
-            />
-            <div className="mt-auto grid gap-3">
-              <button
-                type="button"
-                className="btn btn-primary"
-                aria-disabled={!confOk}
-                onClick={() => {
-                  if (!confOk) return setShowErrors(true);
-                  setConConfianza(true);
-                  go(4);
-                }}
-              >
-                {t.o5.cta(confianza.nombre.trim())}
-              </button>
-              <button
-                type="button"
-                className="btn-link justify-center"
-                onClick={() => {
-                  setConConfianza(false);
-                  go(4);
-                }}
-              >
-                {t.o5.saltar}
-              </button>
-            </div>
-          </>
-        )}
-
-        {/* ===== O6 · Alertas ===== */}
-        {step === 4 && (
-          <>
-            <h1 ref={headingRef} tabIndex={-1} className={titleCls}>
-              {t.o6.titulo}
-            </h1>
-            <p className="text-md text-tinta-700">{t.o6.cuerpo}</p>
-            {/* Un solo botón primario a la vez: primero probar el aviso, luego «Seguir» */}
-            {process.env.NEXT_PUBLIC_BOT_USERNAME && alertas !== "ok" && alertas !== "pantalla" && (
-              <p className="text-tinta-700">{t.o6.paso2}</p>
-            )}
-            <div aria-live="polite">
-              {alertas === "esperando" && (
-                <p className="flex items-center gap-2 rounded-md bg-espera-100 p-3 text-tinta-900">
-                  <Spinner /> {t.o6.esperando}
-                </p>
-              )}
-              {alertas === "ok" && (
-                <div className="grid gap-3 rounded-card bg-calma-50 p-5">
-                  <p className="flex items-center gap-2 font-semibold text-calma-700">
-                    <IconCheck size={20} /> {t.o6.ok}
-                  </p>
-                  <p className="burbuja fila p-4 text-tinta-900">
-                    <b>Awanta · </b>
-                    {t.o6.prueba}
-                  </p>
-                </div>
-              )}
-              {alertas === "pantalla" && <InfoNote>{t.o6.planbNota}</InfoNote>}
-            </div>
-            <div className="mt-auto grid gap-3">
-              {alertas === "ok" || alertas === "pantalla" ? (
-                <button type="button" className="btn btn-primary" onClick={() => go(5)}>
-                  {t.onb.seguir}
-                </button>
-              ) : process.env.NEXT_PUBLIC_BOT_USERNAME ? (
-                <a
-                  className="btn btn-primary"
-                  href={`https://t.me/${process.env.NEXT_PUBLIC_BOT_USERNAME}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={probarAlerta}
-                  aria-busy={alertas === "esperando"}
-                >
-                  {t.o6.cta}
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={probarAlerta}
-                  disabled={alertas === "esperando"}
-                  aria-busy={alertas === "esperando"}
-                >
-                  {t.o6.simular}
-                </button>
-              )}
-              {alertas !== "ok" && alertas !== "pantalla" && (
-                <button type="button" className="btn-link justify-center" onClick={() => setAlertas("pantalla")}>
-                  {t.o6.planb}
-                </button>
-              )}
-            </div>
-          </>
-        )}
-
-        {/* ===== O7 · Confirmar ===== */}
-        {step === 5 && (
-          <>
-            <h1 ref={headingRef} tabIndex={-1} className={titleCls}>
-              {t.o7.titulo}
-            </h1>
-            <dl className="card grid divide-y divide-arena-200 p-0">
-              {[
-                [t.o7.instante, t.o7.instanteValor(formatUSDC(preset.limiteDiario))],
-                [t.o7.espera, `${preset.esperaHoras} h · ${t.p3.esperaPractica}`],
-                [t.o7.rescate, `${rescate.nombre} (…${ult4(rescate.direccion)})`],
-                [
-                  t.o7.confianza,
-                  conConfianza && confOk ? `${confianza.nombre} (…${ult4(confianza.direccion)})` : t.o7.confianzaNo,
-                ],
-                [t.o7.alertas, alertas === "ok" ? t.o7.alertasTelegram : t.o7.alertasPantalla],
-              ].map(([k, v]) => (
-                <div key={k} className="flex flex-wrap justify-between gap-x-4 gap-y-1 px-4 py-3">
-                  <dt className="text-tinta-700">{k}</dt>
-                  <dd className="num text-right font-semibold">{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="flex items-start gap-2 rounded-card-sm bg-calma-50 p-4">
-              <IconLock size={20} className="mt-0.5 shrink-0 text-calma-700" />
-              {t.o7.reglas}
-            </p>
-            <div className="mt-auto grid gap-2">
-              {error && <InfoNote>{error}</InfoNote>}
-              <button type="button" className="btn btn-primary" onClick={crear} disabled={busy} aria-busy={busy}>
-                {busy ? (
-                  <>
-                    <Spinner /> {t.o7.cargando}
-                  </>
-                ) : (
-                  t.o7.cta
-                )}
-              </button>
-              <p className="text-center text-xs text-tinta-500">{t.global.costo}</p>
-            </div>
-          </>
-        )}
-
-        {/* ===== Listo ===== */}
-        {step === 6 && (
-          <div className="grid flex-1 content-center justify-items-center gap-4 text-center">
-            {/* El baúl con su sello de listo (decorativo) */}
-            <span aria-hidden="true" className="pop relative grid h-[120px] w-[120px] place-items-center rounded-full bg-calma-50 ring-8 ring-calma-100/60">
-              <AwantaSymbol size={64} ventana="#EEF6F3" />
-              <span className="absolute -right-1 bottom-1 grid h-10 w-10 place-items-center rounded-full bg-calma-700 text-white ring-4 ring-papel">
-                <IconCheck size={22} strokeWidth={2.8} />
-              </span>
-            </span>
-            <h1 ref={headingRef} tabIndex={-1} className={titleCls}>
-              {t.o7.ok}
-            </h1>
-            <p className="text-tinta-700">{t.o7.reglas}</p>
-            <button type="button" className="btn btn-primary mt-6" onClick={() => go(7)}>
-              {t.o7.okCta}
-            </button>
-            <Link href="/app/inicio" className="btn-link">
-              {t.o8.luego}
+  if (phase === "listo") {
+    const tg = vault ? telegramLink(vault.direccion) : null;
+    return (
+      <Frame>
+        <div className="ma-task">
+          <Success title="Listo, tu baúl está creado.">
+            Regla {PRESETS[d.presetId].nombre}: hasta {money(PRESETS[d.presetId].limiteDiario)} al toque por día; lo demás espera.
+          </Success>
+          {firma && (
+            <a className="ma-link ma-small" style={{ justifySelf: "center" }} href={explorerTx(firma)} target="_blank" rel="noreferrer">
+              Ver la prueba pública <External width={14} height={14} />
+            </a>
+          )}
+          {d.telegram && tg && (
+            <a className="ma-btn ma-btn--outline ma-btn--block" href={tg} target="_blank" rel="noreferrer">
+              <Telegram /> Activar avisos en Telegram
+            </a>
+          )}
+          <div className="ma-task__foot">
+            <Link href="/app/guardar" className="ma-btn ma-btn--primary ma-btn--lg ma-btn--block">
+              Guardar tu primera plata
+            </Link>
+            <Link href="/app/inicio" className="ma-btn ma-btn--ghost ma-btn--block">
+              Ir a mi baúl
             </Link>
           </div>
+        </div>
+      </Frame>
+    );
+  }
+
+  if (phase === "fondos" || phase === "creando") {
+    return (
+      <Frame>
+        <div className="ma-empty" style={{ minHeight: "60vh", alignContent: "center" }} aria-live="polite">
+          <PalmLoader size={64} label={phase === "fondos" ? "Consiguiendo SOL de prueba" : "Creando tu baúl"} />
+          <h1 className="ma-h2">{phase === "fondos" ? "Consiguiendo SOL de prueba…" : "Creando tu baúl…"}</h1>
+          <p>
+            {phase === "fondos"
+              ? "Cada operación cuesta menos de 1 centavo en SOL de devnet. Lo pedimos al grifo público de prueba."
+              : client?.mode === "devnet"
+                ? "Estamos escribiendo tus reglas en devnet. Tarda unos segundos."
+                : "Guardando tus reglas en el simulador."}
+          </p>
+        </div>
+      </Frame>
+    );
+  }
+
+  // ------------------------------------------------------------------ sin billetera: paso 0
+
+  if (!loading && !wallet) {
+    return (
+      <Frame onClose={() => router.push("/app")}>
+        <div className="ma-task">
+          <h1 className="ma-title" tabIndex={-1}>
+            Primero, entra con una billetera
+          </h1>
+          <p className="ma-lead">Tu baúl queda a nombre de la billetera con la que entras. Para probar, usa la de práctica.</p>
+          <ConnectOptions onConnected={() => go(d.step || 1)} />
+        </div>
+      </Frame>
+    );
+  }
+
+  const isMock = client?.mode === "mock";
+  const p = PRESETS[d.presetId];
+
+  return (
+    <Frame
+      onBack={step > 1 ? () => go(step - 1) : undefined}
+      onClose={() => {
+        saveDraft(d);
+        router.push("/");
+      }}
+      closeLabel="Guardar y seguir después"
+    >
+      <div className="ma-task">
+        <Steps step={step} total={STEPS.length} label={STEPS[step - 1]} />
+
+        {step === 1 && (
+          <section className="ma-stack">
+            <h1 ref={headRef} tabIndex={-1} className="ma-title">
+              ¿Cómo te llamamos?
+            </h1>
+            <p className="ma-lead">Lo usamos en tus recibos («Lo frenó: Camila»). Solo queda en este navegador.</p>
+            <div className="ma-field">
+              <label className="ma-label" htmlFor="nombre">
+                Tu nombre
+              </label>
+              <input
+                id="nombre"
+                className="ma-input"
+                value={d.nombre}
+                maxLength={28}
+                autoComplete="given-name"
+                placeholder="Ej.: Camila"
+                aria-invalid={showErrors && !d.nombre.trim() ? true : undefined}
+                onChange={(e) => update({ nombre: e.target.value })}
+                onKeyDown={(e) => e.key === "Enter" && next()}
+              />
+              {showErrors && !d.nombre.trim() && <p className="ma-err">Escribe cómo te llamamos.</p>}
+            </div>
+          </section>
         )}
 
-        {/* ===== O8 · Guardar ===== */}
-        {step === 7 && (
-          <>
-            <h1 ref={headingRef} tabIndex={-1} className={titleCls}>
-              {t.o8.titulo}
+        {step === 2 && (
+          <section className="ma-stack">
+            <h1 ref={headRef} tabIndex={-1} className="ma-title" id="reglas-t">
+              Elige tus reglas
             </h1>
-            <p className="text-md text-tinta-700">{t.o8.tienes(formatUSDC(saldoApp))}</p>
-            <div>
-              <label htmlFor="monto" className="sr-only">
-                {t.o8.montoLabel}
-              </label>
-              <div className="flex items-center gap-3 rounded-card-sm border-[1.5px] border-arena-400 bg-white px-5 shadow-soft focus-within:border-2 focus-within:border-calma-700">
-                <input
-                  id="monto"
-                  inputMode="decimal"
-                  className="num min-h-[72px] w-full bg-transparent text-3xl font-bold outline-none"
-                  value={monto}
-                  onChange={(e) => setMonto(e.target.value.replace(/[^0-9.]/g, ""))}
-                  style={{ boxShadow: "none" }}
-                />
-                <span className="text-lg font-semibold text-tinta-700">USDC</span>
+            <p className="ma-lead">Gira la perilla. Lo chico sale al toque; lo grande espera y lo puedes frenar.</p>
+            <PresetDial value={d.presetId} onChange={(presetId) => update({ presetId })} labelledBy="reglas-t" />
+            <Note tone="ojo" title="Ojo:">
+              lo que sale al toque no espera. Si alguien entra a tu cuenta, eso sí se lo puede llevar: hoy, hasta {money(p.limiteDiario)}.
+            </Note>
+          </section>
+        )}
+
+        {step === 3 && (
+          <section className="ma-stack">
+            <h1 ref={headRef} tabIndex={-1} className="ma-title">
+              ¿A dónde va tu plata si algo sale mal?
+            </h1>
+            <p className="ma-lead">
+              Tu <b>cuenta de rescate</b>. Con «Poner a salvo», todo va ahí y a ningún otro lado. Elige una cuenta que <b>no</b> esté en este celular.
+            </p>
+            <AccountFields
+              value={d.rescate}
+              onChange={(rescate) => update({ rescate })}
+              showErrors={showErrors}
+              addressLabel="Dirección de tu cuenta de rescate"
+              addressHelp="Cópiala de tu exchange u otra billetera (Solana, red de prueba)."
+              notSameAs={owner}
+              what="La cuenta de rescate"
+            />
+            <div className="ma-card ma-card--flat ma-row" style={{ alignItems: "flex-start" }}>
+              <Rescue width={22} height={22} style={{ flex: "none", color: "var(--m-azul)", marginTop: 2 }} />
+              <div className="ma-stack ma-stack--sm">
+                <p className="ma-small">
+                  <b>¿Solo estás probando?</b> Usa una cuenta de rescate de práctica, creada en este navegador.
+                  {!isMock && " Con plata real tendría que estar en otro equipo."}
+                </p>
+                <button type="button" className="ma-link ma-small" style={{ justifySelf: "start" }} onClick={usarRescatePractica}>
+                  Usar una de práctica
+                </button>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {[
-                ["500", "500"],
-                ["1,000", "1000"],
-                ["2,000", "2000"],
-                [t.o8.chipResto, String(Math.max(0, saldoApp - 200))],
-              ].map(([label, v]) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={monto === v}
-                  onClick={() => setMonto(v)}
-                  className={`min-h-touch rounded-full border-[1.5px] px-4 font-semibold ${
-                    monto === v ? "border-calma-700 bg-calma-50 text-calma-700" : "border-arena-400 bg-white"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <p className="text-tinta-700" aria-live="polite">
-              {t.o8.quedan(formatUSDC(Math.max(0, saldoApp - montoNum)))}
-            </p>
-            <div className="mt-auto grid gap-2">
-              {error && <InfoNote>{error}</InfoNote>}
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={guardar}
-                disabled={busy || montoNum <= 0 || montoNum > saldoApp}
-                aria-busy={busy}
-              >
-                {busy ? (
-                  <>
-                    <Spinner /> {t.o8.cargando}
-                  </>
-                ) : (
-                  t.o8.cta
-                )}
-              </button>
-              <p className="text-center text-xs text-tinta-500">{t.global.costo}</p>
-            </div>
-          </>
+          </section>
         )}
-      </Screen>
+
+        {step === 4 && (
+          <section className="ma-stack">
+            <h1 ref={headRef} tabIndex={-1} className="ma-title">
+              ¿Alguien de confianza?
+            </h1>
+            <p className="ma-lead">
+              Tu <b>persona de confianza</b> puede frenar un retiro o poner todo a salvo si tú no llegas. <b>Nunca puede sacar plata</b> ni cambiar tus reglas.
+            </p>
+            <div className="ma-options" role="radiogroup" aria-label="Persona de confianza">
+              <button type="button" role="radio" aria-checked={d.conConfianza === true} className="ma-option" onClick={() => update({ conConfianza: true })}>
+                <span className="ma-option__radio" aria-hidden="true" />
+                <span className="ma-option__body">
+                  <span className="ma-option__title" style={{ display: "block" }}>
+                    Sí, agregar a alguien
+                  </span>
+                  <span className="ma-option__sub" style={{ display: "block" }}>
+                    Necesitas la dirección de su billetera.
+                  </span>
+                </span>
+                <Users width={22} height={22} style={{ color: "var(--m-azul)" }} />
+              </button>
+              <button type="button" role="radio" aria-checked={d.conConfianza === false} className="ma-option" onClick={() => update({ conConfianza: false })}>
+                <span className="ma-option__radio" aria-hidden="true" />
+                <span className="ma-option__body">
+                  <span className="ma-option__title" style={{ display: "block" }}>
+                    Ahora no
+                  </span>
+                  <span className="ma-option__sub" style={{ display: "block" }}>
+                    Puedes agregarla después en Reglas (con espera de seguridad).
+                  </span>
+                </span>
+              </button>
+            </div>
+            {showErrors && d.conConfianza === null && <p className="ma-err">Elige una opción para seguir.</p>}
+            {d.conConfianza && (
+              <AccountFields
+                value={d.confianza}
+                onChange={(confianza) => update({ confianza })}
+                showErrors={showErrors}
+                nameLabel="¿Quién es?"
+                namePlaceholder="Ej.: Rosa"
+                addressLabel="Dirección de su billetera"
+                notSameAs={owner}
+                what="Tu persona de confianza"
+              />
+            )}
+            {showErrors && d.conConfianza && d.confianza.direccion && d.confianza.direccion === d.rescate.direccion && (
+              <p className="ma-err">Usa una dirección distinta a tu cuenta de rescate.</p>
+            )}
+          </section>
+        )}
+
+        {step === 5 && (
+          <section className="ma-stack">
+            <h1 ref={headRef} tabIndex={-1} className="ma-title">
+              ¿Cómo te avisamos?
+            </h1>
+            <p className="ma-lead">La espera solo sirve si te enteras. Cuando alguien pida un retiro grande, te avisamos para que lo frenes a tiempo.</p>
+            <div className="ma-options">
+              <div className="ma-option" aria-disabled="true" style={{ cursor: "default" }}>
+                <span className="ma-avatar ma-avatar--soft" aria-hidden="true">
+                  <PalmIcon />
+                </span>
+                <span className="ma-option__body">
+                  <span className="ma-option__title" style={{ display: "block" }}>
+                    Avisos en la app
+                  </span>
+                  <span className="ma-option__sub" style={{ display: "block" }}>
+                    Siempre activos: cada retiro esperando aparece arriba en tu baúl.
+                  </span>
+                </span>
+                <span className="ma-pill ma-pill--ok">Activo</span>
+              </div>
+              {BOT_USERNAME ? (
+                <button type="button" role="switch" aria-checked={d.telegram} className="ma-option" onClick={() => update({ telegram: !d.telegram })}>
+                  <span className="ma-avatar ma-avatar--soft" aria-hidden="true">
+                    <Telegram />
+                  </span>
+                  <span className="ma-option__body">
+                    <span className="ma-option__title" style={{ display: "block" }}>
+                      Telegram
+                    </span>
+                    <span className="ma-option__sub" style={{ display: "block" }}>
+                      Un mensaje con el botón para frenar. Lo activas al terminar.
+                    </span>
+                  </span>
+                  <span className={`ma-pill ${d.telegram ? "ma-pill--ok" : "ma-pill--soft"}`}>{d.telegram ? "Sí" : "No"}</span>
+                </button>
+              ) : (
+                <Note>Los avisos por Telegram todavía no están activos en esta versión. Mientras tanto, revisa tu baúl en la app.</Note>
+              )}
+            </div>
+          </section>
+        )}
+
+        {step === 6 && (
+          <section className="ma-stack">
+            <h1 ref={headRef} tabIndex={-1} className="ma-title">
+              Revisa y crea tu baúl
+            </h1>
+            <ul className="ma-card ma-list">
+              <ReviewRow label="Nombre" value={d.nombre} onEdit={() => go(1)} />
+              <ReviewRow
+                label="Reglas"
+                value={`${p.nombre}: ${money(p.limiteDiario)} al toque por día · espera ${formatEspera(60)} (práctica)`}
+                onEdit={() => go(2)}
+              />
+              <ReviewRow label="Cuenta de rescate" value={`${d.rescate.nombre} (${shortAddress(d.rescate.direccion)})`} onEdit={() => go(3)} />
+              <ReviewRow
+                label="Persona de confianza"
+                value={d.conConfianza ? `${d.confianza.nombre} (${shortAddress(d.confianza.direccion)})` : "Ninguna por ahora"}
+                onEdit={() => go(4)}
+              />
+              <ReviewRow label="Avisos" value={d.telegram && BOT_USERNAME ? "En la app y Telegram" : "En la app"} onEdit={() => go(5)} />
+            </ul>
+            <Note>
+              {isMock
+                ? "Simulador: nada sale de este navegador."
+                : "Se crea en devnet con plata de prueba. Tu billetera te pedirá confirmar; el costo es menor a 1 centavo en SOL de prueba."}{" "}
+              Para aflojar estas reglas después también habrá espera.
+            </Note>
+            <ErrorNote
+              error={error}
+              onRetry={crear}
+              extra={
+                error instanceof VaultError && (error.code === "airdrop_limit" || error.code === "insufficient_sol") && wallet ? (
+                  <a className="ma-link" href="https://faucet.solana.com" target="_blank" rel="noreferrer">
+                    Abrir faucet.solana.com
+                  </a>
+                ) : null
+              }
+            />
+            {error instanceof VaultError && (error.code === "airdrop_limit" || error.code === "insufficient_sol") && wallet && (
+              <p className="ma-small ma-muted">
+                Tu dirección para pedir SOL de prueba: <span className="ma-mono">{wallet.direccion}</span>
+              </p>
+            )}
+          </section>
+        )}
+
+        <div className="ma-task__foot">
+          {step < STEPS.length ? (
+            <Button size="lg" block onClick={next}>
+              Seguir
+            </Button>
+          ) : (
+            <Button size="lg" block onClick={crear}>
+              Crear mi baúl
+            </Button>
+          )}
+          {step === 4 && d.conConfianza === null && (
+            <Button variant="ghost" block onClick={() => (update({ conConfianza: false }), go(5))}>
+              Saltar este paso
+            </Button>
+          )}
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+function ReviewRow({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
+  return (
+    <li className="ma-item" style={{ cursor: "default" }}>
+      <span className="ma-item__body">
+        <span className="ma-item__sub" style={{ display: "block", marginTop: 0 }}>
+          {label}
+        </span>
+        <span className="ma-item__title" style={{ display: "block" }}>
+          {value}
+        </span>
+      </span>
+      <button type="button" className="ma-btn ma-btn--ghost ma-btn--sm" onClick={onEdit} aria-label={`Cambiar ${label.toLowerCase()}`}>
+        Cambiar
+      </button>
+    </li>
+  );
+}
+
+/** Marco de la creación: barra simple con volver, marca y «guardar y seguir después». */
+function Frame({
+  children,
+  onBack,
+  onClose,
+  closeLabel = "Salir",
+}: {
+  children: React.ReactNode;
+  onBack?: () => void;
+  onClose?: () => void;
+  closeLabel?: string;
+}) {
+  return (
+    <>
+      <header className="ma-bare-top">
+        {onBack ? (
+          <button type="button" className="ma-iconbtn" onClick={onBack} aria-label="Volver al paso anterior">
+            <Back />
+          </button>
+        ) : (
+          <Link href="/" aria-label="Awanta, ir a la página principal" style={{ color: "var(--m-azul)", display: "inline-flex" }}>
+            <Wordmark className="wm" title="" />
+          </Link>
+        )}
+        <div className="ma-row">
+          <span className="ma-only-desk">
+            <PracticePill />
+          </span>
+          {onClose && (
+            <button type="button" className="ma-btn ma-btn--ghost ma-btn--sm" onClick={onClose} aria-label={closeLabel}>
+              <Close />
+              <span className="ma-only-desk">{closeLabel}</span>
+            </button>
+          )}
+        </div>
+      </header>
+      <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
+        {children}
+      </main>
     </>
   );
 }

@@ -3,95 +3,155 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { ArcoVentana } from "@/components/arco";
-import { Mas } from "@/components/mas";
-import { Screen, Spinner, TopBar } from "@/components/ui";
-import { Acento, Numero } from "@/components/wincha";
-import { t } from "@/copy/es-PE";
+import { Wordmark } from "@/components/landing/wordmark";
+import { ConnectOptions } from "@/components/app/connect";
+import { PalmIcon, PalmLoader, Wallet } from "@/components/app/icons";
+import { Sheet } from "@/components/app/sheet";
+import { Button, ErrorNote, PracticePill } from "@/components/app/ui";
 import { useVault } from "@/lib/store";
+import { useHasDraft } from "./crear/draft";
 
 function Welcome() {
-  const { client, vault, loading } = useVault();
+  const { client, loading, wallet, vault, refresh } = useVault();
   const router = useRouter();
   const params = useSearchParams();
-  const [trying, setTrying] = useState(false);
+  const [connectOpen, setConnectOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
   const auto = useRef(false);
+  const draft = useHasDraft();
+
+  // Con sesión: al baúl, o a terminar de crearlo.
+  useEffect(() => {
+    if (loading) return;
+    if (wallet && vault) router.replace("/app/inicio");
+    else if (wallet && !vault) router.replace("/app/crear");
+  }, [loading, wallet, vault, router]);
 
   const probar = async () => {
-    setTrying(true);
-    await client.loadDemo();
-    router.replace("/app/inicio");
+    if (!client) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await client.connect("practica");
+      await refresh();
+      router.push("/app/crear");
+    } catch (e) {
+      setError(e);
+      setBusy(false);
+    }
   };
 
   useEffect(() => {
-    if (params.get("probar") === "1" && !auto.current) {
+    if (!loading && !wallet && params.get("probar") === "1" && !auto.current) {
       auto.current = true;
-      // Desde la landing: entra directo al baúl de práctica.
       void probar();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params]);
+  }, [loading, wallet, params]);
+
+  if (loading || wallet) {
+    return (
+      <main id="contenido" className="ma-welcome" style={{ placeItems: "center" }} aria-busy="true">
+        <span style={{ color: "#fff" }}>
+          <PalmLoader size={56} label="Abriendo tu baúl" />
+        </span>
+      </main>
+    );
+  }
 
   return (
-    <>
-      <TopBar brand />
-      <Screen className="gap-8">
-        {/* La ventana-baúl: lo primero que se ve es la tapa, no un formulario */}
-        <ArcoVentana className="tapa-cierra mt-2 grid min-h-[250px] content-start justify-items-center px-8 pt-14 text-center" correa="74%">
-          <p className="saldo text-[2.25rem] leading-[1.02]">{t.p1.palabraNota}</p>
-        </ArcoVentana>
-        <div className="grid gap-4">
-          {/* Dos tonos: la palabra de acento lleva la wincha (mismo sistema que la landing) */}
-          <h1 className="titular titular-app">
-            {t.p1.titulo.slice(0, -t.p1.tituloAcento.length)}
-            <Acento>{t.p1.tituloAcento}</Acento>
-          </h1>
-          <p className="text-lg text-tinta-700">{t.p1.sub}</p>
-        </div>
-        {/* «Cómo funciona en 30 s»: detrás de un toque; el subtítulo ya lo dice */}
-        <Mas resumen={t.p1.pasosLabel} className="tarjeta px-5 py-1" resumenClassName="text-tinta-900">
-          <ol className="grid gap-4 pb-4 pt-2">
-            {t.p1.pasos.map((p, i) => (
-              <li key={p} className="flex items-center gap-3">
-                <Numero n={i + 1} tono={(["calma", "espera", "frenar"] as const)[i]} />
-                <span>{p}</span>
-              </li>
-            ))}
-          </ol>
-        </Mas>
-
-        <div className="mt-auto grid gap-3">
-          {loading ? (
-            <div className="btn btn-pill btn-linea" aria-busy="true">
-              <Spinner /> {t.global.cargando}
-            </div>
-          ) : vault ? (
-            <Link href="/app/inicio" className="btn btn-pill btn-tinta shadow-soft">
-              {t.p1.ctaEntrar}
-            </Link>
-          ) : (
-            <Link href="/app/crear" className="btn btn-pill btn-tinta shadow-soft">
-              {t.p1.ctaCrear}
-            </Link>
-          )}
-          <button type="button" className="btn btn-pill btn-linea" onClick={probar} disabled={trying} aria-busy={trying}>
-            {trying ? <Spinner /> : null}
-            {t.p1.ctaProbar}
-          </button>
-          <p className="text-center text-xs text-tinta-700">{t.p1.ctaProbarNota}</p>
-        </div>
-        <div className="grid justify-items-center gap-1 text-center">
-          <p className="text-xs font-semibold text-tinta-700">{t.p1.pie}</p>
-          <Link href="/#que-no-hace" className="btn-link text-sm text-tinta-900 hover:text-black">
-            {t.global.queNoHaceLink}
+    <main id="contenido" className="ma-welcome" tabIndex={-1}>
+      <section className="ma-welcome__hero on-dark">
+        <div className="ma-row ma-row--between">
+          <Link href="/" aria-label="Awanta, ir a la página principal" style={{ color: "#fff" }}>
+            <Wordmark className="ma-wm" title="" />
           </Link>
+          <PracticePill />
         </div>
-      </Screen>
-    </>
+        <PalmIcon className="ma-welcome__palm" />
+        <div className="ma-stack" style={{ position: "relative" }}>
+          <h1 className="ma-welcome__title">
+            Tu plata sabe decir <em>«espérate».</em>
+          </h1>
+          <p className="ma-welcome__lead">Lo pequeño sale al toque. Lo grande espera unas horas, y en ese rato tú decides si sale.</p>
+        </div>
+      </section>
+      <section className="ma-welcome__panel" aria-labelledby="entrar-t">
+        <h2 id="entrar-t" className="ma-h2">
+          Empieza en 3 minutos
+        </h2>
+        <p className="ma-muted ma-small">Es un prototipo en devnet: todo es plata de prueba.</p>
+        {draft && (
+          <div className="ma-note">
+            <PalmIcon width={20} height={22} />
+            <div>
+              <b>Dejaste tu baúl a medias.</b> Entra con la misma billetera y sigues donde te quedaste.
+            </div>
+          </div>
+        )}
+        <Button size="lg" block onClick={probar} busy={busy} busyLabel="Preparando tu billetera de práctica…">
+          Probar sin plata real
+        </Button>
+        <Button size="lg" variant="outline" block onClick={() => setConnectOpen(true)}>
+          <Wallet />
+          Conectar mi billetera
+        </Button>
+        <ErrorNote error={error} onRetry={probar} />
+        <p className="ma-small ma-muted">
+          «Probar sin plata real» crea una billetera temporal en este navegador. No necesitas instalar nada.{" "}
+          <Link className="ma-link" href="/app/ayuda">
+            ¿Cómo funciona?
+          </Link>
+        </p>
+        <ul className="ma-welcome__points" aria-label="Cómo funciona">
+          <li>
+            <span className="ma-mov__knot" data-t="guardado" aria-hidden="true">
+              <i />
+            </span>
+            <span>
+              <b>Lo chico sale al toque</b>, hasta tu límite del día.
+            </span>
+          </li>
+          <li>
+            <span className="ma-mov__knot" data-t="pedido" aria-hidden="true">
+              <i />
+            </span>
+            <span>
+              <b>Lo grande espera</b> unas horas. Si no fuiste tú, mantienes la palma y lo frenas.
+            </span>
+          </li>
+          <li>
+            <span className="ma-mov__knot" data-t="frenado" aria-hidden="true">
+              <i />
+            </span>
+            <span>
+              <b>Poner a salvo</b> manda todo a tu cuenta de rescate, que nadie cambia de golpe.
+            </span>
+          </li>
+        </ul>
+        {client?.mode === "mock" && (
+          <a className="ma-link ma-small" href="/app/inicio?demo=1">
+            Ver un baúl de ejemplo (simulador)
+          </a>
+        )}
+      </section>
+      <Sheet open={connectOpen} onClose={() => setConnectOpen(false)} title="Conecta tu billetera">
+        <ConnectOptions
+          only="externa"
+          onConnected={() => {
+            setConnectOpen(false);
+          }}
+        />
+        <p className="ma-small ma-muted">
+          Awanta nunca puede mover tu plata por su cuenta: cada movimiento lo confirmas tú en tu billetera.
+        </p>
+      </Sheet>
+    </main>
   );
 }
 
-export default function WelcomePage() {
+export default function Page() {
   return (
     <Suspense>
       <Welcome />

@@ -1,41 +1,13 @@
 /* =============================================================================
    La Mano · estilos de la landing (/)
    Identidad aprobada: docs/design/propuestas/09-mano-final (README.md).
-   Todo vive bajo `.mano` y con prefijo `--m-` / `.m-`: no toca los tokens de la app
-   (/app usa todavía «La Tapa», src/styles/tokens.css).
+   Todo vive bajo `.mano` y con prefijo `--m-` / `.m-`. Los tokens están en mano-tokens.css,
+   compartidos con la app (/app, estilos en app.css con prefijo `.ma-`).
    Contrastes WCAG calculados (fórmula de luminancia relativa), ver docs/design/propuestas/10-landing.md.
    ========================================================================== */
 
 .mano {
-  /* Paleta */
-  --m-azul: #1e3cff; /* dominante · nube encima 6.19:1 · blanco 6.68:1 */
-  --m-azul-hondo: #1730e0;
-  --m-nube: #f4f6ff;
-  --m-blanco: #ffffff;
-  --m-tinta: #0a0e33; /* sobre nube 17.33:1 */
-  --m-lima: #d8ff3c; /* solo «lo activo ahora» · tinta encima 16.28:1 · sobre azul 5.81:1 */
-  --m-velo: #e9ecff; /* fondos suaves de ilustración */
-  --m-velo-2: #e3e7ff;
-  --m-linea: #dce0f5;
-  --m-linea-2: #c3c9ee;
-  --m-cuerda: #6e84ff; /* solo decorativo */
-  /* Texto */
-  --m-txt-2: #3a4070; /* sobre nube 9.07:1 */
-  --m-txt-3: #5a6090; /* sobre nube 5.55:1 · sobre blanco 5.98:1 */
-  --m-txt-on-azul: #dde2ff; /* sobre azul 5.21:1 */
-  --m-txt-on-tinta: #a9b1e8; /* sobre tinta 9.03:1 */
-  /* Tipografía (next/font define --m-font-brand y --m-font-ui) */
-  --m-brand: var(--m-font-brand), "Arial Black", system-ui, sans-serif;
-  --m-ui: var(--m-font-ui), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  /* Ritmo */
-  --m-gutter: 16px;
-  --m-max: 1200px;
-  --m-section-y: clamp(72px, 8vw + 24px, 128px);
-  --m-radius-card: 28px;
-  --m-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --m-shadow-phone: 0 40px 80px -20px rgba(5, 10, 80, 0.55), 0 18px 36px -18px rgba(5, 10, 80, 0.5);
-  --m-shadow-card: 0 1px 0 rgba(10, 14, 51, 0.04), 0 18px 40px -24px rgba(10, 14, 51, 0.28);
-
+  /* Tokens en mano-tokens.css (compartidos con /app) */
   background: var(--m-nube);
   color: var(--m-tinta);
   font-family: var(--m-ui);
@@ -44,17 +16,6 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
-}
-
-@media (min-width: 640px) {
-  .mano {
-    --m-gutter: 24px;
-  }
-}
-@media (min-width: 1024px) {
-  .mano {
-    --m-gutter: 40px;
-  }
 }
 
 html:has(.mano) {

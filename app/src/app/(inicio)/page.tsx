@@ -13,10 +13,11 @@ import { RulesSection } from "@/components/landing/rules-section";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteNav } from "@/components/landing/site-nav";
 import { TrustSection } from "@/components/landing/trust-section";
+import "@/styles/mano-tokens.css";
 import "@/styles/mano.css";
 
 // Landing con la identidad «La Mano» (docs/design/propuestas/10-landing.md).
-// Los tokens viven aislados bajo `.mano` (src/styles/mano.css): la app /app no cambia.
+// Tokens compartidos con /app en src/styles/mano-tokens.css; estilos de la landing en mano.css.
 
 export const metadata: Metadata = {
   title: { absolute: SITE.title },

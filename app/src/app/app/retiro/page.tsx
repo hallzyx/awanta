@@ -2,216 +2,194 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
-import { Countdown } from "@/components/countdown";
-import { IconCheck, IconHand, IconLock } from "@/components/icons";
-import { FrenarSheet } from "@/components/frenar";
-import { InfoNote, Screen, Skeleton, Spinner, TopBar } from "@/components/ui";
-import { t } from "@/copy/es-PE";
-import { formatHora, formatRemaining, formatUSDC, ult4 } from "@/lib/format";
-import { PRESETS } from "@/lib/mock";
-import { useNow, useVault } from "@/lib/store";
-import type { PendingWithdrawal } from "@/lib/types";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { ConnectOptions } from "@/components/app/connect";
+import { HoldButton } from "@/components/app/hold";
+import { PalmLoader } from "@/components/app/icons";
+import { TopBar } from "@/components/app/shell";
+import { Button, ErrorNote, Note, Skeleton } from "@/components/app/ui";
+import { Cord, labelEstado, useCountdown } from "@/components/app/wait";
+import { formatFechaHora, money, shortAddress } from "@/lib/format";
+import { useVault } from "@/lib/store";
+import type { PendingWithdrawal, VaultState } from "@/lib/types";
+import { explainError } from "@/lib/vault";
 
-function RetiroView() {
-  const { vault, loading } = useVault();
+function RetiroInner() {
   const params = useSearchParams();
   const id = params.get("id");
+  const vaultParam = params.get("vault");
+  const nuevo = params.get("nuevo") === "1";
+  const { client, loading, wallet, vault: own } = useVault();
+  const [other, setOther] = useState<VaultState | null>(null);
+  const [otherError, setOtherError] = useState<unknown>(null);
+  const external = Boolean(vaultParam && vaultParam !== own?.direccion);
 
-  if (loading) {
-    return (
-      <Screen>
-        <div aria-busy="true" className="grid justify-items-center gap-3">
-          <span className="sr-only">{t.global.cargando}</span>
-          <Skeleton className="h-16 w-16 rounded-full" />
-          <Skeleton className="h-10 w-48" />
-          <Skeleton className="h-40 w-full" />
-        </div>
-      </Screen>
-    );
-  }
+  const loadOther = useCallback(async () => {
+    if (!client || !vaultParam || !external) return;
+    try {
+      const v = await client.getVaultAt(vaultParam);
+      setOther(v);
+      setOtherError(v ? null : new Error("not_found"));
+    } catch (e) {
+      setOtherError(e);
+    }
+  }, [client, vaultParam, external]);
 
-  if (!vault) {
-    return (
-      <Screen>
-        <p>{t.p4.ninguno}</p>
-        <Link href="/app" className="btn btn-primary">
-          {t.nav.inicio}
-        </Link>
-      </Screen>
-    );
-  }
+  useEffect(() => {
+    if (loading || !external) return;
+    // Baúl de otra persona (enlace del bot o persona de confianza): lo leemos de la red.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadOther();
+    const t = window.setInterval(() => void loadOther(), 10_000);
+    return () => window.clearInterval(t);
+  }, [loading, external, loadOther, wallet]);
 
-  const sorted = [...vault.retiros].sort((a, b) => a.saleEl.localeCompare(b.saleEl));
-  const target = id ? vault.retiros.find((r) => r.id === id) : undefined;
-  const activos = sorted.filter((r) => r.estado === "esperando");
+  const target = external ? other : own;
+  const r = target?.retiros.find((x) => x.id === id) ?? (id ? undefined : target?.retiros.find((x) => x.estado === "esperando"));
 
-  // Sin id y con varios en espera: lista ordenada por el que sale primero.
-  if (!target && activos.length > 1) {
-    return (
-      <Screen>
-        <h1 className="font-display text-2xl font-semibold">{t.p4.varios(activos.length)}</h1>
-        <ul className="grid gap-3">
-          {activos.map((r) => (
-            <li key={r.id} className="card grid gap-2">
-              <p className="num text-xl font-bold">{formatUSDC(r.monto)} USDC</p>
-              <p className="text-tinta-700">
-                {t.p4.destino(r.destino.nombre, ult4(r.destino.direccion))} · {t.p4.saleEn}{" "}
-                <Countdown pedidoEl={r.pedidoEl} saleEl={r.saleEl} size="sm" />
-              </p>
-              <Link href={`/app/retiro?id=${r.id}`} className="btn btn-stop">
-                {t.p4.frenar}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Screen>
-    );
-  }
-
-  const wd = target ?? activos[0] ?? sorted.at(-1);
-  if (!wd) {
-    return (
-      <Screen className="items-center justify-center text-center">
-        <span className="grid h-16 w-16 place-items-center rounded-full bg-calma-100 text-calma-700">
-          <IconCheck size={32} />
-        </span>
-        <h1 className="font-display text-2xl font-semibold">{t.p4.ninguno}</h1>
-        <p className="text-tinta-700">{t.p4.ningunoSub}</p>
-        <Link href="/app/inicio" className="btn btn-primary mt-4">
-          {t.nav.inicio}
-        </Link>
-      </Screen>
-    );
-  }
-  return <Withdrawal key={wd.id} wd={wd} />;
+  return (
+    <>
+      <TopBar width="task" title="Retiro" back="/app/inicio" />
+      <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
+        {loading || (external && !other && !otherError) ? (
+          <div className="ma-task" aria-busy="true">
+            <Skeleton h={300} r={24} />
+          </div>
+        ) : external && otherError ? (
+          <ErrorNote error={otherError} onRetry={() => void loadOther()} />
+        ) : !wallet ? (
+          <div className="ma-task">
+            <h1 className="ma-title">Entra para frenarlo</h1>
+            <p className="ma-lead">Solo la dueña del baúl o su persona de confianza pueden frenar este retiro. Entra con esa billetera.</p>
+            <ConnectOptions onConnected={() => void loadOther()} />
+          </div>
+        ) : !target ? (
+          <Note>No encontramos ese baúl. <Link className="ma-link" href="/app/inicio">Ir a mi baúl</Link></Note>
+        ) : !r ? (
+          <div className="ma-task">
+            <Note title="No hay retiros esperando.">Todo tranquilo en este baúl.</Note>
+            <Link href="/app/inicio" className="ma-btn ma-btn--primary ma-btn--block">
+              Ir a mi baúl
+            </Link>
+          </div>
+        ) : (
+          <Detalle r={r} vault={target} nuevo={nuevo} />
+        )}
+      </main>
+    </>
+  );
 }
 
-function Withdrawal({ wd }: { wd: PendingWithdrawal }) {
-  const { client, vault } = useVault();
+function Detalle({ r, vault, nuevo }: { r: PendingWithdrawal; vault: VaultState; nuevo: boolean }) {
+  const { client } = useVault();
   const router = useRouter();
-  const now = useNow(1000);
-  const [confirm, setConfirm] = useState(false);
-  const [busy, setBusy] = useState<"enviar" | null>(null);
-  const [error, setError] = useState(false);
-  const [fuiYo, setFuiYo] = useState(false);
+  const c = useCountdown(r.pedidoEl, r.saleEl);
+  const [error, setError] = useState<unknown>(null);
+  const [sending, setSending] = useState(false);
+  const esperando = r.estado === "esperando";
+  const puede = vault.rol === "duena" || vault.rol === "confianza";
 
-  const lista = wd.estado === "esperando" && now !== null && now >= new Date(wd.saleEl).getTime();
-  const restante = formatRemaining(new Date(wd.saleEl).getTime() - (now ?? new Date(wd.pedidoEl).getTime())).short;
-
-  const enviar = async () => {
-    setBusy("enviar");
+  const frenar = async () => {
+    if (!client) return;
+    setError(null);
     try {
-      const r = await client.executeWithdrawal(wd.id);
-      router.replace(`/app/recibo/${r.id}`);
-    } catch {
-      setBusy(null);
+      const m = await client.cancelWithdrawal(r.id, vault.direccion);
+      router.push(`/app/recibo/${encodeURIComponent(m.id)}`);
+    } catch (e) {
+      setError(e);
+      throw e;
+    }
+  };
+  const enviar = async () => {
+    if (!client) return;
+    setSending(true);
+    setError(null);
+    try {
+      const m = await client.executeWithdrawal(r.id, vault.direccion);
+      router.push(`/app/recibo/${encodeURIComponent(m.id)}`);
+    } catch (e) {
+      setError(e);
+      setSending(false);
     }
   };
 
   return (
-    <Screen className="gap-5">
-      {/* Sin círculo ni píldora: el monto y el destino primero (rediseño v2) */}
-      <div className="grid gap-1.5 pt-2 text-center">
-        {wd.estado === "esperando" ? (
-          <p
-            className={`inline-flex items-center gap-2 justify-self-center rounded-full px-3 py-1 font-semibold ${lista ? "bg-calma-50 text-calma-700" : "bg-espera-100 text-espera-txt"}`}
-          >
-            <span aria-hidden="true" className={`h-2 w-2 rounded-full ${lista ? "bg-calma-700" : "bg-espera-400"}`} />
-            {lista ? t.p4.listoSalir : t.p4.chip}
-          </p>
-        ) : (
-          <p className="chip chip-safe justify-self-center">
-            <IconCheck size={14} strokeWidth={3} />
-            {wd.estado === "frenado"
-              ? t.p4.frenado(wd.frenadoPor ?? "ti", wd.cerradoEl ? formatHora(new Date(wd.cerradoEl)) : "")
-              : t.p4.enviado}
-          </p>
-        )}
-        <h1>
-          <span className="num saldo block text-[2.75rem] leading-[1.05]">{formatUSDC(wd.monto)} USDC</span>
-          <span className="mt-1 block text-xl font-medium text-tinta-700">
-            a <b className="text-tinta-900">{wd.destino.nombre}</b> <span className="num">(…{ult4(wd.destino.direccion)})</span>
-          </span>
-        </h1>
-        {wd.pedidoPor === "desconocido" && wd.estado === "esperando" && (
-          <p className="chip chip-wait justify-self-center">{t.p4.pedidoPorOtro}</p>
-        )}
-      </div>
-
-      {wd.estado === "esperando" && !lista && (
-        <>
-          <Countdown pedidoEl={wd.pedidoEl} saleEl={wd.saleEl} aes={vault ? PRESETS[vault.presetId].esperaHoras : 24} />
-          <p className="flex items-start gap-2.5 rounded-card-sm bg-calma-50 px-4 py-4">
-            <IconLock size={22} className="mt-0.5 shrink-0 text-calma-700" />
-            {t.p4.calma}
-          </p>
-          {error && <InfoNote>{t.p4.err(restante)}</InfoNote>}
-          {fuiYo && <InfoNote>{t.p4.fuiYoOk}</InfoNote>}
-          <div className="mt-auto grid gap-3">
-            <button type="button" className="btn btn-stop" onClick={() => setConfirm(true)}>
-              <IconHand size={20} /> {t.p4.frenar}
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={() => setFuiYo(true)}>
-              {t.p4.fuiYo}
-            </button>
-            <p className="text-center text-xs font-semibold text-practica-700">{t.global.practicaEspera}</p>
-            <Link href="/app/salvar" className="btn-link justify-center">
-              {t.p4.aSalvoLink}
-            </Link>
+    <div className="ma-task">
+      {nuevo && esperando && (
+        <Note tone="ok" title="Listo, pediste el retiro.">
+          Va a esperar; si cambias de idea, frénalo aquí.
+        </Note>
+      )}
+      {vault.rol === "confianza" && (
+        <Note>
+          Estás cuidando el baúl de <b>{vault.duena.nombre || shortAddress(vault.duena.direccion)}</b>. Puedes frenar, pero nunca sacar.
+        </Note>
+      )}
+      <section className={`ma-wait ${r.simulado && esperando ? "ma-wait--simulado" : ""} ${!esperando ? "ma-wait--done" : ""}`} aria-labelledby="retiro-t">
+        {r.simulado && esperando && <span className="ma-wait__flag">¿No fuiste tú? Frénalo aquí.</span>}
+        <p className="ma-wait__top">
+          <span id="retiro-t">{esperando ? (r.simulado ? "Alguien pidió este retiro" : "Retiro esperando") : labelEstado(r.estado)}</span>
+          <span>{formatFechaHora(new Date(r.pedidoEl))}</span>
+        </p>
+        <p className="ma-amount ma-amount--lg">{money(r.monto)}</p>
+        <p className="ma-wait__dest">
+          Hacia <b>{r.destino.nombre}</b> ({shortAddress(r.destino.direccion)})
+        </p>
+        {esperando && (
+          <div className="ma-stack ma-stack--sm" style={{ margin: "8px 0 4px" }}>
+            <p className="ma-small" style={{ color: "var(--m-txt-on-azul)" }}>
+              {c.vencido ? "La espera terminó" : "Sale en"}
+            </p>
+            <p className="ma-amount ma-amount--xl ma-num" aria-live="off" role="timer" aria-label={c.vencido ? "La espera terminó" : `Sale en ${c.restante?.spoken ?? ""}`}>
+              {c.vencido ? "0 s" : (c.restante?.short ?? "…")}
+            </p>
           </div>
-        </>
-      )}
-
-      {lista && (
-        <div className="mt-auto grid gap-3">
-          <div className="rounded-card-sm bg-calma-50 p-5 text-center">
-            <p className="font-semibold">{t.p4.listoSalir}</p>
-            <p className="text-tinta-700">{t.p4.listoSalirSub}</p>
+        )}
+        <Cord at={esperando ? c.at : 1} tied={r.estado === "frenado" || r.estado === "anulado"} closed={r.estado === "enviado"} tone={esperando ? "on-azul" : "on-nube"} />
+        {esperando && puede && <HoldButton onDone={frenar} hint={r.simulado ? "No fui yo" : undefined} />}
+        {esperando && c.vencido && (
+          <Button variant="light" block onClick={enviar} busy={sending} busyLabel="Enviando…">
+            Enviar ahora
+          </Button>
+        )}
+        {error ? (
+          <div className="ma-note ma-note--on-azul">
+            <ErrorInline error={error} />
           </div>
-          <button type="button" className="btn btn-primary" onClick={enviar} disabled={busy !== null} aria-busy={busy === "enviar"}>
-            {busy === "enviar" && <Spinner />}
-            {t.p4.enviar}
-          </button>
-          <Link href="/app/salvar" className="btn-link justify-center">
-            {t.p4.aSalvoLink}
-          </Link>
-        </div>
+        ) : null}
+      </section>
+      {esperando && !c.vencido && (
+        <p className="ma-small ma-muted">
+          Cuando termine la espera, el retiro no sale solo: alguien tiene que enviarlo (tú, o cualquiera, porque el destino ya está fijo).
+        </p>
       )}
-
-      {wd.estado !== "esperando" && (
-        <div className="mt-auto grid gap-3">
-          {wd.reciboId && (
-            <Link href={`/app/recibo/${wd.reciboId}`} className="btn btn-primary">
-              {t.p4.verRecibo}
-            </Link>
-          )}
-          <Link href="/app/movimientos" className="btn btn-secondary">
-            {t.nav.movimientos}
-          </Link>
-        </div>
+      {esperando && vault.rol === "duena" && !r.simulado && (
+        <Link href="/app/inicio" className="ma-btn ma-btn--outline ma-btn--block">
+          Fui yo, todo bien
+        </Link>
       )}
+      {!esperando && (
+        <Link href="/app/movimientos" className="ma-btn ma-btn--outline ma-btn--block">
+          Ver en movimientos
+        </Link>
+      )}
+    </div>
+  );
+}
 
-      <FrenarSheet
-        wd={wd}
-        open={confirm}
-        onClose={() => setConfirm(false)}
-        onError={() => {
-          setError(true);
-          setFuiYo(false);
-        }}
-      />
-    </Screen>
+function ErrorInline({ error }: { error: unknown }) {
+  const e = explainError(error);
+  return (
+    <span role="alert">
+      <b>{e.titulo}</b> {e.detalle}
+    </span>
   );
 }
 
 export default function RetiroPage() {
   return (
-    <>
-      <TopBar back={{ href: "/app/inicio", label: t.nav.inicio, historial: true }} />
-      <Suspense>
-        <RetiroView />
-      </Suspense>
-    </>
+    <Suspense fallback={<PalmLoader />}>
+      <RetiroInner />
+    </Suspense>
   );
 }

@@ -1,16 +1,26 @@
 {
-  "name": "Awanta",
+  "id": "/app",
+  "name": "Awanta · tu baúl",
   "short_name": "Awanta",
-  "description": "Tu baúl de dólares digitales (USDC): lo pequeño sale al toque, lo grande espera. Prototipo en Modo práctica.",
+  "description": "Tu baúl de dólares digitales (USDC): lo pequeño sale al toque, lo grande espera. Prototipo en Modo práctica, con plata de prueba.",
   "lang": "es-PE",
-  "start_url": "/",
+  "dir": "ltr",
+  "start_url": "/app?fuente=pwa",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
   "background_color": "#1E3CFF",
   "theme_color": "#1E3CFF",
+  "categories": ["finance"],
   "icons": [
-    { "src": "/mano-icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/mano-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/mano-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/mano-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/mano-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Guardar", "short_name": "Guardar", "url": "/app/guardar", "icons": [{ "src": "/mano-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Sacar", "short_name": "Sacar", "url": "/app/sacar", "icons": [{ "src": "/mano-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Poner a salvo", "short_name": "A salvo", "url": "/app/salvar", "icons": [{ "src": "/mano-icon-192.png", "sizes": "192x192" }] }
   ]
 }

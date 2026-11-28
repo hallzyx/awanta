@@ -1,16 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { AppShell } from "@/components/app-shell";
+import { AppShell } from "@/components/app/shell";
 import { VaultProvider } from "@/lib/store";
+import "@/styles/mano-tokens.css";
+import "@/styles/app.css";
 
 export const metadata: Metadata = {
-  title: "Mi baúl",
-  description: "Tu baúl de Awanta en Modo práctica: dinero de prueba, simulado en tu navegador.",
+  title: { default: "Mi baúl", template: "%s · Awanta" },
+  description: "Tu baúl de Awanta en Modo práctica: plata de prueba en devnet.",
   robots: { index: false, follow: false },
 };
 
-// Solo la app: ocupa toda la pantalla del celular (la barra inferior respeta la zona segura).
+// App a pantalla completa: la barra inferior respeta la zona segura (viewport-fit=cover).
 export const viewport: Viewport = {
-  themeColor: "#F6F5F1",
+  themeColor: [{ color: "#1E3CFF" }],
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,

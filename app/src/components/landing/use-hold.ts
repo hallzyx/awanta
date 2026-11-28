@@ -22,7 +22,7 @@ function vibrate(pattern: number | number[]) {
  * - Vibración suave al empezar y en cada cuarto; fuerte al completar.
  * - Soltar antes de tiempo cancela sin hacer nada.
  */
-export function useHold(onDone?: () => void) {
+export function useHold(onDone?: () => void, durationMs = HOLD_MS) {
   const [phase, setPhase] = useState<HoldPhase>("idle");
   const fillRef = useRef<HTMLElement | null>(null);
   const raf = useRef(0);
@@ -49,7 +49,7 @@ export function useHold(onDone?: () => void) {
     vibrate(12);
 
     const frame = () => {
-      const p = Math.min(1, (performance.now() - t0.current) / HOLD_MS);
+      const p = Math.min(1, (performance.now() - t0.current) / durationMs);
       setP(p);
       const tick = Math.floor(p * 4);
       if (p < 1 && tick > ticks.current) {
@@ -67,7 +67,7 @@ export function useHold(onDone?: () => void) {
       raf.current = requestAnimationFrame(frame);
     };
     raf.current = requestAnimationFrame(frame);
-  }, []);
+  }, [durationMs]);
 
   const end = useCallback(() => {
     if (!holding.current) return;

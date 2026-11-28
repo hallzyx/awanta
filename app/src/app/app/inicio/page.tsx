@@ -1,208 +1,371 @@
 "use client";
 
-// Inicio (antes P3 Panel): UNA tarea, ver cómo está tu baúl.
-// Saldo · «Puedes sacar hoy» (que es también lo peor que puede pasar hoy) · UNA tarjeta de estado
-// («todo tranquilo» o el retiro en espera con «No fui yo, frenar») · Recibir / Sacar.
-// Lo demás vive en su pestaña: Movimientos, Seguridad y Más (05-app-movil.md).
-
 import Link from "next/link";
-import { useState } from "react";
-import { useBaul } from "@/components/app-shell";
-import { Countdown } from "@/components/countdown";
-import { FrenarSheet } from "@/components/frenar";
-import { IconCheck, IconChevron, IconHand, IconHourglass, IconIn, IconLock, IconOut } from "@/components/icons";
-import { InfoNote, Screen, Skeleton, TopBar } from "@/components/ui";
-import { t } from "@/copy/es-PE";
-import { formatHora, formatRemaining, formatUSDC, ult4 } from "@/lib/format";
-import { PRESETS } from "@/lib/mock";
-import { useNow } from "@/lib/store";
-import type { PendingWithdrawal, VaultState } from "@/lib/types";
-import { disponibleHoy } from "@/lib/vault";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { HoldButton } from "@/components/app/hold";
+import { ArrowDown, ArrowUp, Clock, Download, PalmIcon } from "@/components/app/icons";
+import { useInstall } from "@/components/app/install";
+import { MovementList, MovementSkeleton } from "@/components/app/movements";
+import { KnobRow } from "@/components/app/rules";
+import { useNeedVault } from "@/components/app/shell";
+import { useToast } from "@/components/app/toast";
+import { Avatar, Button, EmptyState, ErrorNote, Money, Note, PracticePill, Skeleton } from "@/components/app/ui";
+import { useCountdown, WaitSummary } from "@/components/app/wait";
+import { app } from "@/copy/app";
+import { money } from "@/lib/format";
+import { useNow, useVault } from "@/lib/store";
+import { disponibleHoy, explainError, pendingChanges, riesgoHoy } from "@/lib/vault";
+import type { ConfigChange, PendingWithdrawal } from "@/lib/types";
 
 export default function InicioPage() {
-  const { vault, loading } = useBaul();
-  const now = useNow(1000);
+  const { ready, readError } = useNeedVault();
+  const { vault, client, activity, activityError, refreshActivity, refresh, wallet } = useVault();
+  const now = useNow(5000);
 
-  if (loading || !vault) {
+  useEffect(() => {
+    if (ready) void refreshActivity();
+  }, [ready, refreshActivity]);
+
+  if (!ready || !vault) {
     return (
       <>
-        <TopBar brand title={t.global.miBaul} h1 />
-        <Screen>
-          <div aria-busy="true" className="grid gap-4 pt-2">
-            <span className="sr-only">{t.global.cargando}</span>
-            <Skeleton className="h-5 w-24" />
-            <Skeleton className="h-12 w-56" />
-            <Skeleton className="h-28" />
-            <Skeleton className="h-32" />
-          </div>
-        </Screen>
+        <HomeTop />
+        <main id="contenido" className="ma-content" aria-busy="true">
+          {readError ? <ErrorNote error={readError} onRetry={() => void refresh()} /> : <HomeSkeleton />}
+        </main>
       </>
     );
   }
 
-  const preset = PRESETS[vault.presetId];
-  const hoy = disponibleHoy(vault, now ?? new Date(vault.ventanaInicio).getTime());
-  const limiteUsado = hoy === 0 && vault.saldo > 0 && vault.gastadoHoy > 0;
   const esperando = vault.retiros
     .filter((r) => r.estado === "esperando")
-    .sort((a, b) => a.saleEl.localeCompare(b.saleEl));
-  // Primero el que pidió otra persona (es el que más importa frenar); luego el que sale antes.
-  const foco = esperando.find((r) => r.pedidoPor === "desconocido") ?? esperando[0];
+    .sort((a, b) => Number(Boolean(b.simulado)) - Number(Boolean(a.simulado)) || a.saleEl.localeCompare(b.saleEl));
+  const cambios = pendingChanges(vault);
+  const disp = now === null ? 0 : disponibleHoy(vault, now);
+  const riesgo = now === null ? 0 : riesgoHoy(vault, now);
+  const vacio = vault.saldo === 0 && esperando.length === 0;
+  const featured = esperando[0];
+  const esDuena = vault.rol === "duena";
 
   return (
     <>
-      <TopBar brand title={t.global.miBaul} h1 />
-      <Screen className="gap-5">
-        {/* La tapa: el saldo vive bajo el arco lúcuma (activo firma de «La Tapa») */}
-        <section aria-labelledby="saldo" className="tapa tapa-cierra px-5 pb-6 pt-11 text-center">
-          <h2 id="saldo" className="font-bold">
-            {t.p3.saldoLabel}
-          </h2>
-          <p className="num saldo text-[3.5rem] leading-[1.02]">
-            {formatUSDC(vault.saldo, { decimals: true })}{" "}
-            <span className="font-ui text-lg font-bold tracking-normal">USDC</span>
-          </p>
-          <p className="text-[15px] font-bold">{t.p3.saldoSub(preset.nombre)}</p>
-        </section>
-
-        {vault.saldo === 0 && esperando.length === 0 ? (
-          <div className="card grid gap-3">
-            <p>{t.p3.vacio}</p>
-            <Link href="/app/recibir" className="btn btn-primary">
-              {t.p3.vacioCta}
-            </Link>
-          </div>
-        ) : (
-          <>
-            {/* «Puedes sacar hoy» y «Lo peor que puede pasar hoy» eran el mismo número: una sola línea de comprobante */}
-            {/* La cinta punteada (la costura del baúl): siempre bajo la tapa, con el peor caso */}
-            <section aria-labelledby="hoy" className="cinta-peor -mt-1 px-4 py-3">
-              <div className="flex items-baseline justify-between gap-3">
-                <h2 id="hoy" className="font-bold leading-snug">
-                  {t.inicio.hoyLinea}
-                </h2>
-                <p className="num saldo whitespace-nowrap text-[28px] leading-none">
-                  {formatUSDC(hoy, { decimals: true })}
-                  <small className="ml-1 font-ui text-[13px] font-bold tracking-normal">USDC</small>
-                </p>
+      <HomeTop name={vault.duena.nombre} />
+      <main id="contenido" className="ma-content" tabIndex={-1}>
+        <h1 className="ma-sr">Tu baúl</h1>
+        <div className="ma-grid ma-grid--home">
+          <div className="ma-stack ma-stack--lg">
+            <section className="ma-stack" aria-label="Saldo">
+              <div className="ma-balance">
+                <p className="ma-balance__label">En tu baúl</p>
+                <Money value={vault.saldo} />
+                {wallet?.tipo !== "simulador" && <p className="ma-balance__sub">USDC de prueba · devnet</p>}
               </div>
-              <p className="mt-1.5 flex items-start gap-2 text-[15px] text-tinta-700">
-                <IconLock size={18} className="mt-0.5 shrink-0 text-tinta-900" />
-                {t.p3.peorCaso(formatUSDC(hoy))}
-              </p>
+              <KnobRow presetId={vault.presetId} disponible={disp} />
+              <nav className="ma-actions" aria-label={app.nav.acciones}>
+                <Link href="/app/guardar" className="ma-action">
+                  <span className="ic">
+                    <ArrowDown />
+                  </span>
+                  {app.acciones.guardar.t}
+                </Link>
+                <Link href="/app/sacar" className="ma-action">
+                  <span className="ic">
+                    <ArrowUp />
+                  </span>
+                  {app.acciones.sacar.t}
+                </Link>
+                <Link href="/app/salvar" className="ma-action ma-action--salvo">
+                  <span className="ic">
+                    <PalmIcon />
+                  </span>
+                  {app.acciones.salvo.t}
+                </Link>
+              </nav>
             </section>
-            {limiteUsado && <InfoNote>{t.p3.limiteUsado(formatUSDC(preset.limiteDiario), `${preset.esperaHoras} h`)}</InfoNote>}
 
-            {foco ? <EnEspera wd={foco} otros={esperando.length - 1} now={now} /> : <Tranquilo vault={vault} />}
-          </>
-        )}
+            {featured && <FeaturedWait r={featured} />}
+            {esperando.length > 1 && (
+              <Link href="/app/movimientos?ver=esperando" className="ma-btn ma-btn--outline ma-btn--block">
+                {esperando.length - 1 === 1 ? "1 retiro más esperando" : `${esperando.length - 1} retiros más esperando`}
+              </Link>
+            )}
+            {cambios.map((c) => (
+              <PendingChangeCard key={c.id} c={c} />
+            ))}
 
-        <nav aria-label={t.inicio.acciones} className="mt-auto grid grid-cols-2 gap-3 pt-1">
-          <Accion href="/app/recibir" icon={<IconIn />} label={t.p3.recibir} />
-          <Accion href="/app/sacar" icon={<IconOut />} label={t.p3.sacar} />
-        </nav>
-      </Screen>
+            {vacio && (
+              <div className="ma-card">
+                <EmptyState
+                  title="Tu baúl está listo"
+                  action={
+                    <Link href="/app/guardar" className="ma-btn ma-btn--primary">
+                      Guardar tu primera plata
+                    </Link>
+                  }
+                >
+                  Guarda plata de prueba y mira cómo lo chico sale al toque y lo grande espera.
+                </EmptyState>
+              </div>
+            )}
+          </div>
+
+          <div className="ma-stack ma-stack--lg">
+            {!vacio && (
+              <Note tone="ojo" title={`Hoy arriesgas como máximo ${money(riesgo)}.`}>
+                {app.ojoAlToque}
+              </Note>
+            )}
+            <section className="ma-card" aria-labelledby="recientes-t">
+              <div className="ma-row ma-row--between">
+                <h2 id="recientes-t" className="ma-h2">
+                  Movimientos
+                </h2>
+                <Link href="/app/movimientos" className="ma-btn ma-btn--ghost ma-btn--sm">
+                  Ver todos
+                </Link>
+              </div>
+              {activityError && !activity ? (
+                <ErrorNote error={activityError} onRetry={() => void refreshActivity()} />
+              ) : activity === null ? (
+                <MovementSkeleton rows={3} />
+              ) : activity.length === 0 ? (
+                <p className="ma-muted ma-small" style={{ paddingTop: 12 }}>
+                  Aquí aparecerá cada movimiento, con su recibo.
+                </p>
+              ) : (
+                <MovementList items={activity} limit={4} grouped={false} />
+              )}
+            </section>
+            {esDuena && vault.saldo > 0 && client && (wallet?.tipo === "practica" || wallet?.tipo === "simulador") && esperando.length === 0 && (
+              <PracticeIntruder />
+            )}
+            <InstallCard />
+          </div>
+        </div>
+      </main>
     </>
   );
 }
 
-/** La tarjeta de estado cuando hay un retiro en espera: el aviso es lo primero, el freno a un toque. */
-function EnEspera({ wd, otros, now }: { wd: PendingWithdrawal; otros: number; now: number | null }) {
-  const [confirm, setConfirm] = useState(false);
-  const [error, setError] = useState(false);
-  const lista = now !== null && now >= new Date(wd.saleEl).getTime();
-  const intruso = wd.pedidoPor === "desconocido";
-
+function HomeTop({ name }: { name?: string }) {
   return (
-    <section
-      aria-labelledby="estado"
-      role={intruso ? "alert" : undefined}
-      className={`estado grid gap-4 rounded-card-sm border p-5 ${
-        lista ? "border-calma-100 bg-calma-50" : "border-tinta-900/15 bg-white"
-      }`}
-    >
-      <Link href={`/app/retiro?id=${wd.id}`} className="-m-1 flex items-start gap-3 rounded-md p-1">
-        <span
-          aria-hidden="true"
-          className={`grid h-11 w-11 shrink-0 place-items-center rounded-t-full rounded-b-md ${lista ? "bg-calma-100 text-calma-700" : "bg-espera-300 text-tinta-900"}`}
-        >
-          {lista ? <IconCheck size={22} strokeWidth={2.6} /> : <IconHourglass size={22} />}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 id="estado" className="num text-lg font-bold leading-tight text-tinta-900">
-            {lista ? t.inicio.yaPuede(formatUSDC(wd.monto)) : t.inicio.enEspera(formatUSDC(wd.monto))}
-          </h2>
-          <span className="block text-[15px] text-tinta-700">
-            {t.inicio.destino(wd.destino.nombre, ult4(wd.destino.direccion))}
-          </span>
-          {!lista && (
-            <span className="block text-[15px] font-semibold text-espera-txt">
-              {t.inicio.sale} <Countdown pedidoEl={wd.pedidoEl} saleEl={wd.saleEl} size="sm" /> · {formatHora(new Date(wd.saleEl))}
-            </span>
-          )}
-          {intruso && !lista && <span className="chip chip-wait mt-2 bg-white/70">{t.p4.pedidoPorOtro}</span>}
-        </div>
-        <span className="sr-only">{t.inicio.verDetalle}</span>
-        <IconChevron size={20} className="mt-3 shrink-0 text-tinta-700" />
-      </Link>
-
-      {error && <InfoNote>{t.p4.err(formatRemaining(new Date(wd.saleEl).getTime() - (now ?? new Date(wd.pedidoEl).getTime())).short)}</InfoNote>}
-
-      {lista ? (
-        <Link href={`/app/retiro?id=${wd.id}`} className="btn btn-primary">
-          {t.inicio.revisar}
-        </Link>
-      ) : (
-        <button type="button" className="btn btn-stop" onClick={() => setConfirm(true)}>
-          <IconHand size={20} /> {t.p4.frenar}
-        </button>
-      )}
-
-      {otros > 0 && (
-        <Link href="/app/movimientos" className="btn-link -my-2 justify-center text-tinta-900">
-          {t.inicio.otros(otros)}
-        </Link>
-      )}
-
-      <FrenarSheet wd={wd} open={confirm} onClose={() => setConfirm(false)} onError={() => setError(true)} />
-    </section>
-  );
-}
-
-/** La tarjeta de estado cuando no hay nada esperando. La salida de emergencia queda a un toque. */
-function Tranquilo({ vault }: { vault: VaultState }) {
-  return (
-    <section aria-labelledby="estado" className="estado grid gap-3 rounded-card-sm border border-calma-100 bg-calma-50 px-5 pb-2 pt-5">
-      <div className="flex items-start gap-3">
-        <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-calma-100 text-calma-700">
-          <IconCheck size={22} strokeWidth={2.6} />
-        </span>
-        <div>
-          <h2 id="estado" className="text-lg font-bold leading-tight">
-            {t.inicio.tranquilo}
-          </h2>
-          <p className="text-[15px] text-tinta-700">
-            {vault.alertas.telegram ? t.inicio.tranquiloSub : t.inicio.tranquiloSubPantalla}
-          </p>
-        </div>
-      </div>
-      <Link href="/app/salvar" className="btn-link border-t border-calma-100 text-[15px] text-tinta-900">
-        {t.inicio.salvarLink}
-      </Link>
-    </section>
-  );
-}
-
-function Accion({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) {
-  return (
-    <Link
-      href={href}
-      className="tarjeta-toque flex min-h-[64px] items-center justify-center gap-3 rounded-card-sm border-2 border-tinta-900 bg-white px-3 text-[17px] font-bold"
-    >
-      <span aria-hidden="true" className="grid h-9 w-9 place-items-center text-tinta-900">
-        {icon}
+    <header className="ma-top ma-top--home">
+      <span className="ma-only-mobile">
+        <PracticePill long />
       </span>
-      {label}
+      <p className="ma-only-desk ma-top__title">{name ? `Hola, ${name}` : "Tu baúl"}</p>
+      <Link href="/app/cuenta" aria-label="Tu cuenta" className="ma-only-mobile" style={{ borderRadius: "50%" }}>
+        <Avatar name={name} />
+      </Link>
+    </header>
+  );
+}
+
+function HomeSkeleton() {
+  return (
+    <div className="ma-grid ma-grid--home">
+      <div className="ma-stack ma-stack--lg">
+        <div className="ma-stack ma-stack--sm">
+          <Skeleton w={90} h={16} />
+          <Skeleton w={240} h={64} />
+          <Skeleton w={260} h={44} />
+        </div>
+        <div className="ma-actions">
+          {[0, 1, 2].map((i) => (
+            <div key={i} style={{ display: "grid", justifyItems: "center", gap: 8 }}>
+              <Skeleton w={60} h={60} r={30} />
+              <Skeleton w={56} h={12} />
+            </div>
+          ))}
+        </div>
+        <Skeleton h={180} r={24} />
+      </div>
+      <div className="ma-card">
+        <MovementSkeleton rows={3} />
+      </div>
+    </div>
+  );
+}
+
+/** Retiro esperando destacado: cuenta regresiva con cuerda y el gesto de frenar. */
+function FeaturedWait({ r }: { r: PendingWithdrawal }) {
+  const { client, vault } = useVault();
+  const router = useRouter();
+  const [error, setError] = useState<unknown>(null);
+  const [sending, setSending] = useState(false);
+  const c = useCountdown(r.pedidoEl, r.saleEl);
+  const puedeFrenar = vault?.rol !== "visita";
+
+  const frenar = async () => {
+    if (!client) return;
+    setError(null);
+    try {
+      const m = await client.cancelWithdrawal(r.id, vault?.direccion);
+      router.push(`/app/recibo/${encodeURIComponent(m.id)}`);
+    } catch (e) {
+      setError(e);
+      throw e;
+    }
+  };
+  const enviar = async () => {
+    if (!client) return;
+    setSending(true);
+    setError(null);
+    try {
+      const m = await client.executeWithdrawal(r.id, vault?.direccion);
+      router.push(`/app/recibo/${encodeURIComponent(m.id)}`);
+    } catch (e) {
+      setError(e);
+      setSending(false);
+    }
+  };
+
+  return (
+    <WaitSummary r={r}>
+      {c.vencido ? (
+        <div className="ma-stack ma-stack--sm">
+          <Button variant="light" block onClick={enviar} busy={sending} busyLabel="Enviando…">
+            Enviar ahora
+          </Button>
+          {puedeFrenar && <p className="ma-small" style={{ color: "var(--m-txt-on-azul)" }}>Ya terminó la espera. Si no lo reconoces, todavía puedes frenarlo mientras no se envíe.</p>}
+          {puedeFrenar && <HoldButton onDone={frenar} />}
+        </div>
+      ) : (
+        puedeFrenar && <HoldButton onDone={frenar} hint={r.simulado ? "No fui yo" : undefined} />
+      )}
+      <div className="ma-row ma-row--between">
+        <Link href={`/app/retiro?id=${encodeURIComponent(r.id)}`} className="ma-link ma-small" style={{ color: "#fff" }}>
+          Ver detalle
+        </Link>
+      </div>
+      {error ? (
+        <div className="ma-note ma-note--on-azul" role="alert">
+          <span>
+            <ErrorText error={error} />
+          </span>
+        </div>
+      ) : null}
+    </WaitSummary>
+  );
+}
+
+function ErrorText({ error }: { error: unknown }) {
+  // Versión en una línea para fondos azules.
+  const e = explainError(error);
+  return (
+    <>
+      <b>{e.titulo}</b> {e.detalle}
+    </>
+  );
+}
+
+function PendingChangeCard({ c }: { c: ConfigChange }) {
+  const cd = useCountdown(c.pedidoEl, c.aplicaEl);
+  return (
+    <Link href="/app/reglas" className="ma-card ma-row" style={{ textDecoration: "none" }}>
+      <span className="ma-item__icon">
+        <Clock />
+      </span>
+      <span className="ma-item__body">
+        <span className="ma-item__title" style={{ display: "block" }}>
+          Cambio de reglas esperando
+        </span>
+        <span className="ma-item__sub" style={{ display: "block" }}>
+          {cd.vencido ? "Ya puedes aplicarlo" : `Se puede aplicar en ${cd.restante?.short ?? "…"}`} · si no fuiste tú, cancélalo
+        </span>
+      </span>
     </Link>
+  );
+}
+
+/** Modo práctica: ensayar el freno con un retiro pedido «por otra persona». */
+function PracticeIntruder() {
+  const { client } = useVault();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  return (
+    <section className="ma-card ma-card--flat ma-stack ma-stack--sm" aria-labelledby="ensayo-t">
+      <h2 id="ensayo-t" className="ma-h3">
+        Practica el freno
+      </h2>
+      <p className="ma-small ma-muted">Simula que alguien entró a tu cuenta y pidió un retiro grande. Luego frénalo con la palma.</p>
+      <Button
+        variant="tinta"
+        size="sm"
+        busy={busy}
+        busyLabel="Pidiendo…"
+        onClick={async () => {
+          if (!client) return;
+          setBusy(true);
+          setError(null);
+          try {
+            await client.simulateIntruder();
+            toast({ msg: "Alguien pidió un retiro. Mira arriba: tienes 60 s para frenarlo." });
+          } catch (e) {
+            setError(e);
+          } finally {
+            setBusy(false);
+          }
+        }}
+        style={{ justifySelf: "start" }}
+      >
+        Simular un retiro que no pediste
+      </Button>
+      <ErrorNote error={error} />
+    </section>
+  );
+}
+
+const noop = () => () => {};
+const DISMISS = "awanta:instalar:oculto";
+
+function InstallCard() {
+  const { canPrompt, isIOS, installed, prompt } = useInstall();
+  const hidden = useSyncExternalStore(
+    noop,
+    () => {
+      try {
+        return window.localStorage.getItem(DISMISS) === "1";
+      } catch {
+        return false;
+      }
+    },
+    () => true,
+  );
+  const [closed, setClosed] = useState(false);
+  if (installed || hidden || closed || (!canPrompt && !isIOS)) return null;
+  const close = () => {
+    try {
+      window.localStorage.setItem(DISMISS, "1");
+    } catch {}
+    setClosed(true);
+  };
+  return (
+    <section className="ma-card ma-row" aria-label="Instalar Awanta">
+      <span className="ma-item__icon">
+        <Download />
+      </span>
+      <span className="ma-item__body ma-small">
+        {isIOS && !canPrompt ? (
+          <>
+            <b>Tenla como app:</b> toca Compartir y luego «Agregar a inicio».
+          </>
+        ) : (
+          <>
+            <b>Tenla como app</b> en tu pantalla de inicio.
+          </>
+        )}
+      </span>
+      {canPrompt && (
+        <Button size="sm" onClick={() => void prompt()}>
+          Instalar
+        </Button>
+      )}
+      <button type="button" className="ma-btn ma-btn--ghost ma-btn--sm" onClick={close}>
+        Ahora no
+      </button>
+    </section>
   );
 }

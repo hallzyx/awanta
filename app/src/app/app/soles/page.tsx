@@ -2,91 +2,59 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Screen, TopBar } from "@/components/ui";
-import { t } from "@/copy/es-PE";
-import { formatUSDC } from "@/lib/format";
-import { PRESETS } from "@/lib/mock";
+import { TopBar } from "@/components/app/shell";
+import { Note } from "@/components/app/ui";
+import { money } from "@/lib/format";
 import { useVault } from "@/lib/store";
 
 /** Tipo de cambio ILUSTRATIVO (valor redondo), no es un dato de mercado. */
 const TC_EJEMPLO = 3.5;
 
-function PreviewBand({ position }: { position: "top" | "bottom" }) {
-  return (
-    <div
-      role="note"
-      className={`${
-        position === "top" ? "sticky top-0 z-30" : ""
-      } banda-practica flex min-h-10 flex-none items-center justify-center gap-2 px-4 py-2 text-center text-xs font-bold uppercase tracking-[0.04em]`}
-    >
-      {/* Vista previa: la misma cinta rayada tiza que Modo práctica (simulación honesta) */}
-      <span className="h-2 w-2 shrink-0 rounded-full bg-current" aria-hidden="true" />
-      {t.global.previewBanda}
-    </div>
-  );
-}
-
 export default function SolesPage() {
   const { vault } = useVault();
-  const [monto, setMonto] = useState("500");
-  const n = Number(monto) || 0;
-  const preset = PRESETS[vault?.presetId ?? "equilibrado"];
-  const destino = vault?.rescate.nombre ?? "Mi Binance";
-  const soles = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(n * TC_EJEMPLO);
-
+  const [raw, setRaw] = useState("500");
+  const n = Number(raw) || 0;
+  const destino = vault?.rescate.nombre ?? "tu exchange";
+  const soles = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 }).format(n * TC_EJEMPLO);
   return (
     <>
-      <PreviewBand position="top" />
-      <TopBar back={{ href: "/app/mas", label: t.nav.mas }} />
-      <Screen className="gap-5">
-        <h1 className="titular titular-app">{t.p7.titulo}</h1>
-        <p className="text-md text-tinta-700">{t.p7.cuerpo}</p>
-
-        <ol className="grid gap-4">
-          {[
-            t.p7.paso1(destino, formatUSDC(preset.limiteDiario), `${preset.esperaHoras} h`),
-            t.p7.paso2,
-            t.p7.paso3,
-          ].map((p, i) => (
-            <li key={p} className="flex items-start gap-3">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-calma-100 font-bold text-calma-700">
-                {i + 1}
-              </span>
-              <span className="pt-1">{p}</span>
-            </li>
-          ))}
-        </ol>
-
-        <div className="card grid gap-3">
-          <label htmlFor="soles-monto" className="label mb-0">
-            {t.p7.monto}
-          </label>
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex flex-1 items-center gap-2 rounded-md border-[1.5px] border-arena-400 bg-white px-3 focus-within:border-2 focus-within:border-calma-700">
-              <input
-                id="soles-monto"
-                inputMode="decimal"
-                className="num min-h-btn w-full min-w-0 bg-transparent text-xl font-bold outline-none"
-                style={{ boxShadow: "none" }}
-                value={monto}
-                onChange={(e) => {
-                  setMonto(e.target.value.replace(/[^0-9.]/g, ""));
-                }}
-              />
-              <span className="font-semibold text-tinta-700">USDC</span>
-            </div>
-            <p className="num text-lg font-semibold" aria-live="polite">
-              ≈ S/ {soles} <span className="text-xs font-semibold text-practica-700">{t.global.ejemplo}</span>
+      <TopBar width="task" title="Llevar a soles" back="/app/cuenta" />
+      <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
+        <div className="ma-task">
+          <p className="ma-band" role="note">
+            Vista previa · No conectado a ningún exchange
+          </p>
+          <h1 className="ma-title">Awanta no cambia plata: la lleva a donde tú la cambias.</h1>
+          <ol className="ma-stack">
+            {[
+              `Sacas de tu baúl a tu cuenta del exchange (por ejemplo, «${destino}»). Si pasa tu límite del día, espera: nadie te apura.`,
+              "En tu exchange vendes los USDC por soles (P2P, Yape, Plin o banco, según el exchange).",
+              "Cobras en soles en tu cuenta de siempre.",
+            ].map((p, i) => (
+              <li key={p} className="ma-row" style={{ alignItems: "flex-start" }}>
+                <span className="ma-avatar ma-avatar--sm ma-avatar--soft" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span style={{ paddingTop: 6 }}>{p}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="ma-card ma-stack">
+            <label htmlFor="soles-monto" className="ma-label">
+              Si sacas
+            </label>
+            <input id="soles-monto" className="ma-input" inputMode="decimal" value={raw} onChange={(e) => setRaw(e.target.value.replace(/[^0-9.]/g, ""))} />
+            <p className="ma-lead" aria-live="polite">
+              {money(n)} serían unos <b>S/ {soles}</b> <span className="ma-pill ma-pill--soft">ejemplo</span>
             </p>
+            <p className="ma-small ma-muted">Tipo de cambio ilustrativo (S/ {TC_EJEMPLO} por dólar). No es una cotización ni una oferta.</p>
           </div>
-          <p className="text-xs text-tinta-700">{t.p7.tc}</p>
+          <Note>Hoy no integramos ninguna rampa. Cuando exista una verificada, aparecerá aquí como destino con nombre.</Note>
+          <Link href="/app/sacar" className="ma-btn ma-btn--primary ma-btn--lg ma-btn--block">
+            Sacar a mi exchange
+          </Link>
         </div>
-
-        <Link href="/app/sacar" className="btn btn-primary">
-          {t.p7.irSacar}
-        </Link>
-      </Screen>
-      <PreviewBand position="bottom" />
+      </main>
     </>
   );
 }

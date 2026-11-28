@@ -1,381 +1,203 @@
-// Capa de conexión con el baúl.
+// Capa de conexión con el baúl. La UI solo habla con `VaultClient`.
 //
-// La UI solo habla con `VaultClient`. Hoy existe una implementación simulada
-// (`MockVaultClient`) que guarda todo en el navegador. Para conectar el programa
-// Anchor en devnet, otro módulo debe implementar esta misma interfaz
-// (p. ej. `AnchorVaultClient` con @solana/wallet-adapter + @coral-xyz/anchor)
-// y devolverlo desde `getVaultClient()` cuando NEXT_PUBLIC_VAULT_MODE === "devnet".
+//  - `AnchorVaultClient` (src/lib/anchor-client.ts): el programa real en devnet. Firma con la
+//    billetera de práctica (llave temporal del navegador) o con una billetera Wallet Standard.
+//  - `MockVaultClient` (src/lib/mock-client.ts): simulador local sin red, para desarrollo y
+//    capturas deterministas. Se elige con NEXT_PUBLIC_VAULT_MODE=mock.
 //
-// Correspondencia con las instrucciones del programa (PRD §12.2):
-//   createVault        → create_vault
+// Correspondencia con las instrucciones del programa (programs/awanta/README.md):
+//   createVault        → create_vault (+ crea la cuenta de token de la cuenta de rescate)
 //   deposit            → deposit
-//   withdrawSmall      → withdraw_small        (solo hacia la cuenta de la dueña)
+//   withdrawSmall      → withdraw_small        (solo hacia la billetera de la dueña)
 //   requestWithdrawal  → request_withdrawal    (executable_at = ahora + espera)
 //   executeWithdrawal  → execute_withdrawal    (cualquiera, tras la espera)
 //   cancelWithdrawal   → cancel_withdrawal     (dueña o persona de confianza)
 //   secureAll          → secure_all            (todo a la cuenta de rescate)
+//   changeRules        → tighten_config (endurecer, al instante) y/o request_config_change (aflojar, espera)
+//   applyConfigChange  → apply_config_change
+//   cancelConfigChange → cancel_config_change
 
-import { DAY_SECONDS, MOCK_ADDRESSES, MOCK_WALLET, PRACTICE_WAIT_SECONDS, PRESETS, seedDemoVault } from "./mock";
+import { VAULT_MODE, type VaultMode } from "./solana/config";
+import { DAY_SECONDS } from "./presets";
 import type {
+  ConfigChange,
   CreateVaultInput,
+  Movement,
   NamedAccount,
   PendingWithdrawal,
-  Receipt,
-  ReceiptKind,
+  RulesChange,
+  RulesChangeResult,
   VaultState,
   WalletInfo,
+  WalletOption,
 } from "./types";
 
-export type VaultMode = "mock" | "devnet";
+export type { VaultMode };
 
-/** Errores con significado para la UI. `rejected` (código 4001 de Phantom) NO es un error: "No pasa nada…". */
+/** Errores con significado para la UI. `rejected` no es un error: «No pasa nada…». */
 export type VaultErrorCode =
   | "rejected"
   | "no_wallet"
   | "wrong_network"
   | "network"
+  | "rate_limited"
   | "insufficient_sol"
+  | "insufficient_usdc"
   | "over_daily_limit"
   | "not_ready"
+  | "not_pending"
+  | "voided"
   | "not_found"
-  | "empty";
+  | "not_allowed"
+  | "empty"
+  | "invalid_address"
+  | "faucet_off"
+  | "faucet_limit"
+  | "airdrop_limit"
+  | "unknown";
 
 export class VaultError extends Error {
   constructor(
     public code: VaultErrorCode,
     message?: string,
+    /** Firma de la transacción, si alcanzó a enviarse. */
+    public signature?: string,
   ) {
     super(message ?? code);
     this.name = "VaultError";
   }
 }
 
+/** Qué pasó y qué sigue, en palabras. */
+export function explainError(e: unknown): { titulo: string; detalle: string; tono: "calma" | "error" } {
+  const code: VaultErrorCode = e instanceof VaultError ? e.code : "unknown";
+  switch (code) {
+    case "rejected":
+      return { titulo: "No pasa nada.", detalle: "Cancelaste en tu billetera. Tu plata no se movió.", tono: "calma" };
+    case "no_wallet":
+      return { titulo: "Primero conecta tu billetera.", detalle: "O entra con la billetera de práctica para probar sin plata real.", tono: "calma" };
+    case "wrong_network":
+      return { titulo: "Esta app solo funciona en devnet.", detalle: "Revisa la configuración del RPC. No se envió nada.", tono: "error" };
+    case "network":
+      return { titulo: "No pudimos hablar con la red.", detalle: "Revisa tu conexión e inténtalo otra vez. Si se envió algo, aparecerá en Movimientos.", tono: "error" };
+    case "rate_limited":
+      return { titulo: "La red de prueba está saturada.", detalle: "Espera unos segundos y vuelve a intentarlo. Tu plata no se movió.", tono: "error" };
+    case "insufficient_sol":
+      return { titulo: "Te falta SOL de prueba para el costo.", detalle: "Cada operación cuesta menos de 1 centavo en SOL de devnet. Pide SOL de prueba en Cuenta.", tono: "error" };
+    case "insufficient_usdc":
+      return { titulo: "No te alcanza el USDC de prueba.", detalle: "Pide USDC de prueba o elige un monto menor.", tono: "error" };
+    case "over_daily_limit":
+      return { titulo: "Eso pasa tu límite de hoy.", detalle: "Lo que pasa del límite espera. Pídelo como retiro con espera.", tono: "error" };
+    case "not_ready":
+      return { titulo: "Todavía está esperando.", detalle: "Podrás enviarlo cuando termine la cuenta regresiva.", tono: "calma" };
+    case "not_pending":
+      return { titulo: "Ese pedido ya se cerró.", detalle: "Ya salió o ya se frenó. Mira el detalle en Movimientos.", tono: "calma" };
+    case "voided":
+      return { titulo: "Ese pedido quedó sin efecto.", detalle: "Se pidió antes de poner todo a salvo. Si lo necesitas, pídelo de nuevo.", tono: "calma" };
+    case "not_found":
+      return { titulo: "No encontramos ese baúl o pedido.", detalle: "Revisa el enlace o vuelve a tu baúl.", tono: "error" };
+    case "not_allowed":
+      return { titulo: "Esta billetera no puede hacer eso.", detalle: "Solo la dueña o su persona de confianza pueden frenar o poner a salvo.", tono: "error" };
+    case "empty":
+      return { titulo: "No hay saldo para eso.", detalle: "Guarda plata de prueba primero.", tono: "calma" };
+    case "invalid_address":
+      return { titulo: "Esa dirección no es válida.", detalle: "Cópiala completa desde tu otra billetera o exchange (32 a 44 caracteres).", tono: "error" };
+    case "faucet_off":
+      return {
+        titulo: "El grifo de USDC de prueba no está activo aquí.",
+        detalle: "Pide USDC de prueba al equipo de Awanta o envíalo desde otra billetera de devnet a tu dirección.",
+        tono: "calma",
+      };
+    case "faucet_limit":
+      return { titulo: "Ya pediste hace poco.", detalle: "El grifo da una vez cada 10 minutos por cuenta. Vuelve a intentarlo más tarde.", tono: "calma" };
+    case "airdrop_limit":
+      return {
+        titulo: "El grifo público de SOL no respondió.",
+        detalle: "Suele tener límite por hora. Prueba en faucet.solana.com con tu dirección, o inténtalo en un rato.",
+        tono: "error",
+      };
+    default:
+      return { titulo: "Algo no salió.", detalle: "Tu plata no se movió. Inténtalo otra vez en un momento.", tono: "error" };
+  }
+}
+
+export interface FundResult {
+  sol: "ok" | "ya_tenia" | "fallo";
+  usdc: "ok" | "fallo" | "apagado" | "omitido";
+  firma?: string;
+}
+
 export interface VaultClient {
   readonly mode: VaultMode;
-  /** Pide a la app de pagos (Phantom) que se conecte. */
-  connect(): Promise<WalletInfo>;
+  /** Billeteras para entrar: la de práctica y las detectadas (Wallet Standard). */
+  listWallets(): WalletOption[];
+  onWalletsChange(cb: () => void): () => void;
+  /** Reconecta en silencio la última billetera usada, si se puede. */
+  restore(): Promise<WalletInfo | null>;
+  connect(walletId: string): Promise<WalletInfo>;
   disconnect(): Promise<void>;
   getWallet(): Promise<WalletInfo | null>;
-  /** Estado del baúl de la persona conectada, o null si todavía no tiene. */
+  /** Baúl de la billetera conectada, o null si todavía no tiene. */
   getVault(): Promise<VaultState | null>;
-  createVault(input: CreateVaultInput): Promise<VaultState>;
-  deposit(monto: number): Promise<Receipt>;
-  /** Retiro chico, dentro del límite del día; sale al instante a la app de pagos. */
-  withdrawSmall(monto: number): Promise<Receipt>;
-  /** Retiro grande: queda en espera hasta `saleEl`. */
-  requestWithdrawal(monto: number, destino: Omit<NamedAccount, "registradaEl">): Promise<PendingWithdrawal>;
-  executeWithdrawal(id: string): Promise<Receipt>;
-  cancelWithdrawal(id: string): Promise<Receipt>;
-  secureAll(): Promise<Receipt>;
-  getReceipt(id: string): Promise<Receipt | null>;
-  /** Escucha cambios (en real: suscripción a la cuenta / eventos del programa). */
+  /** Baúl de otra persona (enlace del bot o persona de confianza). */
+  getVaultAt(address: string): Promise<VaultState | null>;
+  createVault(input: CreateVaultInput): Promise<{ vault: VaultState; firma?: string }>;
+  deposit(monto: number): Promise<Movement>;
+  /** Retiro chico, dentro del límite del día: sale al toque a la billetera de la dueña. */
+  withdrawSmall(monto: number): Promise<Movement>;
+  /** Retiro grande: queda esperando hasta `saleEl`. */
+  requestWithdrawal(monto: number, destino: NamedAccount): Promise<PendingWithdrawal>;
+  executeWithdrawal(id: string, vaultAddress?: string): Promise<Movement>;
+  cancelWithdrawal(id: string, vaultAddress?: string): Promise<Movement>;
+  secureAll(vaultAddress?: string): Promise<Movement>;
+  changeRules(change: RulesChange): Promise<RulesChangeResult>;
+  applyConfigChange(id: string): Promise<Movement>;
+  cancelConfigChange(id: string): Promise<Movement>;
+  getActivity(): Promise<Movement[]>;
+  getReceipt(id: string): Promise<Movement | null>;
+  /** Consigue SOL de devnet (y USDC de prueba si el grifo está activo) para la billetera conectada. */
+  fund(opts?: { usdc?: boolean }): Promise<FundResult>;
+  /** Cambia el nombre que la persona le puso a una cuenta (solo en este navegador). */
+  rename(direccion: string, nombre: string): void;
+  /** Escucha cambios (en devnet: suscripción a las cuentas del baúl). */
   subscribe(listener: () => void): () => void;
-
-  // --- Solo Modo práctica simulado ---
-  /** Carga el baúl de ejemplo de "Probar sin dinero". */
-  loadDemo(): Promise<VaultState>;
-  /** Simula que otra persona con tu llave pide un retiro grande. */
+  /** Modo práctica: alguien con tu llave pide un retiro grande (para practicar el freno). */
   simulateIntruder(): Promise<PendingWithdrawal>;
-  reset(): Promise<void>;
+  /** Cierra la sesión. Con `olvidarPractica`, borra también la llave de práctica de este navegador. */
+  reset(opts?: { olvidarPractica?: boolean }): Promise<void>;
 }
 
-/**
- * Espera de seguridad efectiva en segundos. En Modo práctica (mock y devnet) dura 60 s;
- * fuera de práctica sería la del preset. La implementación real debe leer `executable_at` de la cadena.
- */
-export function effectiveWaitSeconds(presetHoras: number, practica = true): number {
-  return practica ? PRACTICE_WAIT_SECONDS : presetHoras * 3600;
-}
-
-/** Lo que aún puede salir al instante hoy. */
+/** Lo que aún puede salir al toque hoy. */
 export function disponibleHoy(v: VaultState, now = Date.now()): number {
-  const limite = PRESETS[v.presetId].limiteDiario;
-  const ventanaVencida = now - new Date(v.ventanaInicio).getTime() > DAY_SECONDS * 1000;
-  const gastado = ventanaVencida ? 0 : v.gastadoHoy;
-  return Math.max(0, Math.min(limite - gastado, v.saldo));
+  const vencida = now - new Date(v.ventanaInicio).getTime() >= DAY_SECONDS * 1000;
+  const gastado = vencida ? 0 : v.gastadoHoy;
+  return Math.max(0, Math.min(v.limiteDiario - gastado, v.saldo - enEspera(v)));
 }
 
-/** Lo que ya está comprometido en retiros en espera. */
+/** Lo comprometido en retiros esperando. */
 export function enEspera(v: VaultState): number {
   return v.retiros.filter((r) => r.estado === "esperando").reduce((a, r) => a + r.monto, 0);
 }
 
-// ---------------------------------------------------------------------------
-// Implementación simulada (localStorage). Sin red, sin dinero real.
-// ---------------------------------------------------------------------------
-
-const STORAGE_KEY = "awanta:practica:v1";
-const WALLET_KEY = "awanta:practica:wallet";
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-function makeCode(tipo: ReceiptKind): string {
-  const alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-  let s = "";
-  for (let i = 0; i < 10; i++) s += alphabet[Math.floor(Math.random() * alphabet.length)];
-  return `AWT-${tipo.slice(0, 3).toUpperCase()}-${s}`;
+/** Lo que hoy podría perderse si alguien entra a tu cuenta: lo que todavía sale al toque. */
+export function riesgoHoy(v: VaultState, now = Date.now()): number {
+  const vencida = now - new Date(v.ventanaInicio).getTime() >= DAY_SECONDS * 1000;
+  return Math.max(0, Math.min(v.limiteDiario - (vencida ? 0 : v.gastadoHoy), v.saldo));
 }
 
-class MockVaultClient implements VaultClient {
-  readonly mode = "mock" as const;
-  private listeners = new Set<() => void>();
-  private latency = 700;
-
-  private read(): VaultState | null {
-    if (typeof window === "undefined") return null;
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as VaultState) : null;
-    } catch {
-      return null;
-    }
-  }
-
-  private write(v: VaultState | null) {
-    try {
-      if (v) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(v));
-      else window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      /* navegación privada: el estado vive solo en memoria de esta pestaña */
-    }
-    this.listeners.forEach((l) => l());
-  }
-
-  private require(): VaultState {
-    const v = this.read();
-    if (!v) throw new VaultError("not_found", "No hay baúl de práctica");
-    return this.rollWindow(v);
-  }
-
-  private rollWindow(v: VaultState): VaultState {
-    if (Date.now() - new Date(v.ventanaInicio).getTime() > DAY_SECONDS * 1000) {
-      return { ...v, gastadoHoy: 0, ventanaInicio: new Date().toISOString() };
-    }
-    return v;
-  }
-
-  private addReceipt(v: VaultState, r: Omit<Receipt, "id" | "creadoEl" | "simulado">): [VaultState, Receipt] {
-    const receipt: Receipt = { ...r, id: makeCode(r.tipo), creadoEl: new Date().toISOString(), simulado: true };
-    return [{ ...v, recibos: [receipt, ...v.recibos] }, receipt];
-  }
-
-  async connect(): Promise<WalletInfo> {
-    await sleep(900);
-    try {
-      window.localStorage.setItem(WALLET_KEY, "1");
-    } catch {}
-    return MOCK_WALLET;
-  }
-
-  async disconnect() {
-    try {
-      window.localStorage.removeItem(WALLET_KEY);
-    } catch {}
-  }
-
-  async getWallet(): Promise<WalletInfo | null> {
-    try {
-      return window.localStorage.getItem(WALLET_KEY) ? MOCK_WALLET : null;
-    } catch {
-      return null;
-    }
-  }
-
-  async getVault() {
-    const v = this.read();
-    return v ? this.rollWindow(v) : null;
-  }
-
-  async createVault(input: CreateVaultInput): Promise<VaultState> {
-    await sleep(1200);
-    const now = new Date().toISOString();
-    const v: VaultState = {
-      duena: { nombre: input.nombreDuena, direccion: MOCK_WALLET.direccion },
-      presetId: input.presetId,
-      saldo: 0,
-      gastadoHoy: 0,
-      ventanaInicio: now,
-      rescate: { ...input.rescate, registradaEl: now },
-      confianza: input.confianza ? { ...input.confianza, registradaEl: now } : undefined,
-      alertas: input.alertas,
-      retiros: [],
-      recibos: [],
-      creadoEl: now,
-    };
-    this.write(v);
-    return v;
-  }
-
-  async deposit(monto: number): Promise<Receipt> {
-    await sleep(this.latency);
-    const v = this.require();
-    const [next, r] = this.addReceipt({ ...v, saldo: v.saldo + monto }, {
-      tipo: "guardado",
-      monto,
-      quien: `Tú (${v.duena.nombre})`,
-    });
-    this.write(next);
-    return r;
-  }
-
-  async withdrawSmall(monto: number): Promise<Receipt> {
-    await sleep(this.latency);
-    const v = this.require();
-    if (monto > disponibleHoy(v)) throw new VaultError("over_daily_limit");
-    const [next, r] = this.addReceipt(
-      { ...v, saldo: v.saldo - monto, gastadoHoy: v.gastadoHoy + monto },
-      {
-        tipo: "enviado",
-        monto,
-        destino: { nombre: "Tu app de pagos", direccion: v.duena.direccion },
-        quien: `Tú (${v.duena.nombre})`,
-      },
-    );
-    this.write(next);
-    return r;
-  }
-
-  async requestWithdrawal(monto: number, destino: Omit<NamedAccount, "registradaEl">) {
-    await sleep(this.latency);
-    const v = this.require();
-    return this.pushWithdrawal(v, monto, destino, "duena");
-  }
-
-  private pushWithdrawal(
-    v: VaultState,
-    monto: number,
-    destino: Omit<NamedAccount, "registradaEl">,
-    pedidoPor: PendingWithdrawal["pedidoPor"],
-  ) {
-    if (monto > v.saldo - enEspera(v)) throw new VaultError("empty");
-    const now = Date.now();
-    const wd: PendingWithdrawal = {
-      id: `wd-${now.toString(36)}`,
-      monto,
-      destino: { ...destino, registradaEl: new Date(now).toISOString() },
-      pedidoEl: new Date(now).toISOString(),
-      saleEl: new Date(now + effectiveWaitSeconds(PRESETS[v.presetId].esperaHoras) * 1000).toISOString(),
-      estado: "esperando",
-      pedidoPor,
-    };
-    this.write({ ...v, retiros: [wd, ...v.retiros] });
-    return wd;
-  }
-
-  async simulateIntruder() {
-    await sleep(300);
-    const v = this.require();
-    const libre = v.saldo - enEspera(v);
-    const monto = Math.min(1500, Math.floor(libre));
-    if (monto <= 0) throw new VaultError("empty");
-    return this.pushWithdrawal(v, monto, { nombre: "Cuenta nueva", direccion: MOCK_ADDRESSES.desconocido }, "desconocido");
-  }
-
-  async executeWithdrawal(id: string): Promise<Receipt> {
-    await sleep(this.latency);
-    const v = this.require();
-    const wd = v.retiros.find((r) => r.id === id);
-    if (!wd) throw new VaultError("not_found");
-    if (wd.estado !== "esperando" || Date.now() < new Date(wd.saleEl).getTime()) throw new VaultError("not_ready");
-    const [withReceipt, r] = this.addReceipt(v, {
-      tipo: "enviado",
-      monto: wd.monto,
-      destino: { nombre: wd.destino.nombre, direccion: wd.destino.direccion },
-      pedidoEl: wd.pedidoEl,
-      quien: wd.pedidoPor === "duena" ? `Tú (${v.duena.nombre})` : "Otra persona con acceso a tu cuenta",
-    });
-    this.write({
-      ...withReceipt,
-      saldo: v.saldo - wd.monto,
-      retiros: v.retiros.map((x) =>
-        x.id === id ? { ...x, estado: "enviado", cerradoEl: r.creadoEl, reciboId: r.id } : x,
-      ),
-    });
-    return r;
-  }
-
-  async cancelWithdrawal(id: string): Promise<Receipt> {
-    await sleep(this.latency);
-    const v = this.require();
-    const wd = v.retiros.find((r) => r.id === id);
-    if (!wd) throw new VaultError("not_found");
-    if (wd.estado !== "esperando") throw new VaultError("not_ready");
-    const quien = `Tú (${v.duena.nombre})`;
-    const [withReceipt, r] = this.addReceipt(v, {
-      tipo: "frenado",
-      monto: wd.monto,
-      destino: { nombre: wd.destino.nombre, direccion: wd.destino.direccion },
-      pedidoEl: wd.pedidoEl,
-      quien,
-    });
-    this.write({
-      ...withReceipt,
-      retiros: v.retiros.map((x) =>
-        x.id === id ? { ...x, estado: "frenado", frenadoPor: "ti", cerradoEl: r.creadoEl, reciboId: r.id } : x,
-      ),
-    });
-    return r;
-  }
-
-  async secureAll(): Promise<Receipt> {
-    await sleep(1400);
-    const v = this.require();
-    if (v.saldo <= 0) throw new VaultError("empty");
-    const now = new Date().toISOString();
-    const [withReceipt, r] = this.addReceipt(v, {
-      tipo: "a_salvo",
-      monto: v.saldo,
-      destino: { nombre: v.rescate.nombre, direccion: v.rescate.direccion },
-      quien: `Tú (${v.duena.nombre})`,
-    });
-    this.write({
-      ...withReceipt,
-      saldo: 0,
-      // Poner todo a salvo deja sin efecto los retiros en espera: ya no hay plata que sacar.
-      retiros: v.retiros.map((x) =>
-        x.estado === "esperando" ? { ...x, estado: "frenado", frenadoPor: "ti", cerradoEl: now } : x,
-      ),
-    });
-    return r;
-  }
-
-  async getReceipt(id: string) {
-    const v = this.read();
-    return v?.recibos.find((r) => r.id === id) ?? null;
-  }
-
-  subscribe(listener: () => void) {
-    this.listeners.add(listener);
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) listener();
-    };
-    window.addEventListener("storage", onStorage);
-    return () => {
-      this.listeners.delete(listener);
-      window.removeEventListener("storage", onStorage);
-    };
-  }
-
-  async loadDemo() {
-    await sleep(400);
-    try {
-      window.localStorage.setItem(WALLET_KEY, "1");
-    } catch {}
-    const v = seedDemoVault();
-    this.write(v);
-    return v;
-  }
-
-  async reset() {
-    this.write(null);
-    await this.disconnect();
-  }
+export function pendingChanges(v: VaultState): ConfigChange[] {
+  return v.cambios.filter((c) => c.estado === "esperando");
 }
 
-let client: VaultClient | null = null;
+let client: Promise<VaultClient> | null = null;
 
-/** Punto único de entrada. Cambiar aquí cuando exista la implementación devnet. */
-export function getVaultClient(): VaultClient {
-  if (!client) client = new MockVaultClient();
+/** Punto único de entrada. El cliente de devnet se carga aparte para no pesar en la landing. */
+export function getVaultClient(): Promise<VaultClient> {
+  if (!client) {
+    client =
+      VAULT_MODE === "mock"
+        ? import("./mock-client").then((m) => new m.MockVaultClient())
+        : import("./anchor-client").then((m) => new m.AnchorVaultClient());
+  }
   return client;
 }

@@ -1,205 +1,138 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Countdown } from "@/components/countdown";
-import { HoldButton } from "@/components/hold-button";
-import { IconCheck, IconLock } from "@/components/icons";
-import { DestAvatar, InfoNote, Screen, Sheet, Skeleton, Spinner, TopBar } from "@/components/ui";
-import { Numero } from "@/components/wincha";
-import { AwantaSymbol } from "@/components/brand";
-import { t } from "@/copy/es-PE";
-import { formatFechaCorta, formatUSDC, ult4 } from "@/lib/format";
+import { HoldButton } from "@/components/app/hold";
+import { Rescue } from "@/components/app/icons";
+import { TopBar, useNeedVault } from "@/components/app/shell";
+import { EmptyState, ErrorNote, Money, Note, Skeleton, Success } from "@/components/app/ui";
+import { formatFechaCorta, money, shortAddress } from "@/lib/format";
 import { useVault } from "@/lib/store";
-import type { Receipt } from "@/lib/types";
+import { enEspera, pendingChanges } from "@/lib/vault";
+import type { Movement } from "@/lib/types";
 
 export default function SalvarPage() {
-  const { vault, loading, client } = useVault();
-  const router = useRouter();
-  const [phase, setPhase] = useState<"idle" | "enviando" | "ok" | "err">("idle");
-  const [receipt, setReceipt] = useState<Receipt | null>(null);
-  const [alt, setAlt] = useState(false);
-  const [otra, setOtra] = useState(false);
-  const [frenando, setFrenando] = useState(false);
+  const { ready } = useNeedVault();
+  const { vault, client } = useVault();
+  const [error, setError] = useState<unknown>(null);
+  const [done, setDone] = useState<Movement | null>(null);
 
-  const secure = async () => {
-    setAlt(false);
-    setPhase("enviando");
-    try {
-      const r = await client.secureAll();
-      setReceipt(r);
-      setPhase("ok");
-    } catch {
-      setPhase("err");
-    }
-  };
-
-  if (loading) {
+  if (done) {
     return (
       <>
-        <TopBar back={{ href: "/app/inicio", label: t.nav.inicio, historial: true }} />
-        <Screen>
-          <Skeleton className="mx-auto h-28 w-28 rounded-full" />
-          <Skeleton className="h-40" />
-        </Screen>
-      </>
-    );
-  }
-
-  // ----- Éxito -----
-  if (phase === "ok" && receipt) {
-    return (
-      <>
-        <TopBar back={{ href: "/app/inicio", label: t.nav.inicio, historial: true }} />
-        <Screen className="text-center">
-          <div role="status" className="mt-8 grid justify-items-center gap-3">
-            <span className="grid h-[88px] w-[88px] animate-pop place-items-center rounded-t-full rounded-b-xl bg-calma-700 text-white">
-              <IconCheck size={44} strokeWidth={2.6} />
-            </span>
-            <h1 className="titular titular-app">
-              {t.p5.ok(formatUSDC(receipt.monto), receipt.destino?.nombre ?? "")}
-            </h1>
-            <p className="text-md text-tinta-700">{t.p5.okSub}</p>
+        <TopBar width="task" title="Poner a salvo" close="/app/inicio" />
+        <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
+          <div className="ma-task">
+            <Success title="Listo. Tu plata está a salvo." tone="frenado">
+              {money(done.monto ?? 0)} llegaron a <b>{done.destino?.nombre}</b>. Tu plata sigue siendo tuya: solo cambió de lugar.
+            </Success>
+            <div className="ma-task__foot">
+              <Link href={`/app/recibo/${encodeURIComponent(done.id)}`} className="ma-btn ma-btn--primary ma-btn--lg ma-btn--block">
+                Ver recibo
+              </Link>
+              <Link href="/app/inicio" className="ma-btn ma-btn--ghost ma-btn--block">
+                Volver a mi baúl
+              </Link>
+            </div>
           </div>
-          <Link href={`/app/recibo/${receipt.id}`} className="btn btn-primary mt-6">
-            {t.p5.okRecibo}
-          </Link>
-          <section aria-labelledby="ahora" className="card mt-2 text-left">
-            <h2 id="ahora" className="font-semibold">
-              {t.p5.ahoraTitulo}
-            </h2>
-            <ol className="mt-2 grid gap-2">
-              {t.p5.ahora.map((a, i) => (
-                <li key={a} className="flex items-center gap-3">
-                  <Numero n={i + 1} tono="calma" size="sm" />
-                  {a}
-                </li>
-              ))}
-            </ol>
-          </section>
-        </Screen>
+        </main>
       </>
     );
   }
 
-  if (!vault) {
+  if (!ready || !vault) {
     return (
       <>
-        <TopBar back={{ href: "/app", label: t.nav.inicio }} />
-        <Screen>
-          <InfoNote>{t.p5.vacio}</InfoNote>
-        </Screen>
+        <TopBar width="task" title="Poner a salvo" close="/app/inicio" />
+        <main id="contenido" className="ma-content ma-content--task">
+          <div className="ma-task" aria-busy="true">
+            <Skeleton h={40} />
+            <Skeleton h={220} r={24} />
+          </div>
+        </main>
       </>
     );
   }
 
-  const pendiente = vault.retiros
-    .filter((r) => r.estado === "esperando")
-    .sort((a, b) => a.saleEl.localeCompare(b.saleEl))[0];
-  const fecha = formatFechaCorta(new Date(vault.rescate.registradaEl));
-  const u4 = ult4(vault.rescate.direccion);
+  const esperando = vault.retiros.filter((r) => r.estado === "esperando");
+  const cambios = pendingChanges(vault);
 
-  const frenarRetiro = async () => {
-    if (!pendiente) return;
-    setFrenando(true);
-    const r = await client.cancelWithdrawal(pendiente.id);
-    router.replace(`/app/recibo/${r.id}?tras=frenar`);
+  const salvar = async () => {
+    if (!client) return;
+    setError(null);
+    try {
+      setDone(await client.secureAll());
+    } catch (e) {
+      setError(e);
+      throw e;
+    }
   };
 
   return (
     <>
-      <TopBar back={{ href: "/app/inicio", label: t.nav.inicio, historial: true }} />
-      <Screen className="gap-5">
-        {/* La tapa con el «Respira»: lo primero es calma, no alarma */}
-        <div className="tapa tapa-cierra grid justify-items-center gap-3 px-6 pb-6 pt-8">
-          <span aria-hidden="true">
-            <AwantaSymbol size={52} />
-          </span>
-          <h1 className="titular titular-app text-center">{t.p5.titulo}</h1>
-        </div>
-
-        {vault.saldo <= 0 ? (
-          <InfoNote>{t.p5.vacio}</InfoNote>
-        ) : (
-          <>
-            {pendiente && (
-              <div className="card grid gap-2.5">
-                <p className="text-[17px] font-semibold">{t.p5.soloFrenar}</p>
-                <p className="num text-[15px] text-tinta-700">
-                  {formatUSDC(pendiente.monto)} USDC a {pendiente.destino.nombre} · {t.p4.saleEn.toLowerCase()}{" "}
-                  <Countdown pedidoEl={pendiente.pedidoEl} saleEl={pendiente.saleEl} size="sm" />
-                </p>
-                <button type="button" className="btn btn-stop-soft" onClick={frenarRetiro} disabled={frenando} aria-busy={frenando}>
-                  {frenando ? (
-                    <>
-                      <Spinner /> {t.p4.frenando}
-                    </>
-                  ) : (
-                    t.p5.soloFrenarCta
-                  )}
-                </button>
-              </div>
-            )}
-
-            {pendiente && (
-              <p className="flex items-center gap-3 text-xs text-tinta-500 before:h-px before:flex-1 before:bg-arena-200 after:h-px after:flex-1 after:bg-arena-200">
-                {t.p5.separador}
-              </p>
-            )}
-
-            <div className="tarjeta grid gap-3 rounded-card-sm p-5">
-              <div className="flex items-center gap-3">
-                <DestAvatar name={vault.rescate.nombre} />
-                <p className="text-lg font-bold">
-                  {vault.rescate.nombre} <span className="num font-medium text-tinta-700">(…{u4})</span>
-                </p>
-              </div>
-              <p>{t.p5.destinoTexto(vault.rescate.nombre, u4, fecha)}</p>
-              <p className="flex items-center gap-2 text-xs font-semibold text-tinta-900">
-                <IconLock size={16} />
-                <span className="num">{t.p5.monto(formatUSDC(vault.saldo))}</span>
-              </p>
-            </div>
-
-            {phase === "err" && <InfoNote>{t.p5.err}</InfoNote>}
-
-            <div className="mt-1">
-              {phase === "enviando" ? (
-                <div className="btn hold-tapa text-lg" role="status" aria-busy="true">
-                  <Spinner /> {t.p5.enviando}
-                </div>
-              ) : (
-                <HoldButton onComplete={secure} onAlternative={() => setAlt(true)} />
-              )}
-            </div>
-
-            <button type="button" className="btn-link justify-center" onClick={() => setOtra(true)}>
-              {t.p5.otraPersonaLink}
-            </button>
-          </>
-        )}
-
-        <Sheet open={otra} onClose={() => setOtra(false)} title={t.p5.otraPersonaLink}>
-          <p className="text-md text-tinta-700">{t.p5.otraPersonaTexto}</p>
-          <button type="button" className="btn btn-primary mt-5" onClick={() => setOtra(false)}>
-            {t.global.entendido}
-          </button>
-        </Sheet>
-
-        <Sheet open={alt} onClose={() => setAlt(false)} title={t.p5.altTitulo}>
-          <p className="text-md">{t.p5.destinoTexto(vault.rescate.nombre, u4, fecha)}</p>
-          <p className="mt-2 font-semibold text-calma-700">{t.p5.monto(formatUSDC(vault.saldo))}</p>
-          <div className="mt-5 grid gap-3">
-            <button type="button" className="btn btn-primary" onClick={secure}>
-              {t.p5.altSi}
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={() => setAlt(false)}>
-              {t.p4.confVolver}
-            </button>
+      <TopBar width="task" title="Poner a salvo" close="/app/inicio" />
+      <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
+        <div className="ma-task">
+          <div className="ma-stack ma-stack--sm">
+            <h1 className="ma-title">Respira. Tu plata sigue siendo tuya.</h1>
+            <p className="ma-lead">Si algo huele mal, manda todo a tu cuenta de rescate ahora mismo. Sin espera.</p>
           </div>
-        </Sheet>
-      </Screen>
+
+          {esperando.length > 0 && (
+            <Note
+              title="¿Solo quieres frenar un retiro?"
+              actions={
+                <Link className="ma-link" href={`/app/retiro?id=${encodeURIComponent(esperando[0].id)}`}>
+                  Frenar {money(esperando[0].monto)}
+                </Link>
+              }
+            >
+              Frenarlo deja el resto de tu plata donde está.
+            </Note>
+          )}
+
+          {vault.saldo <= 0 ? (
+            <div className="ma-card">
+              <EmptyState title="No hay nada que poner a salvo">Tu baúl está vacío. Lo que guardes aparecerá aquí.</EmptyState>
+            </div>
+          ) : (
+            <section className="ma-card ma-card--tinta ma-stack on-dark" aria-labelledby="salvo-t">
+              <p id="salvo-t" style={{ color: "var(--m-txt-on-tinta)" }}>
+                Todo lo de tu baúl
+              </p>
+              <Money value={vault.saldo} size="lg" />
+              <div className="ma-row" style={{ alignItems: "flex-start" }}>
+                <Rescue width={22} height={22} style={{ color: "var(--m-lima)", flex: "none", marginTop: 2 }} />
+                <p style={{ color: "var(--m-nube)" }}>
+                  Irá a <b>«{vault.rescate.nombre}»</b> ({shortAddress(vault.rescate.direccion)})
+                  {vault.rescate.registradaEl ? `, la cuenta que elegiste el ${formatFechaCorta(new Date(vault.rescate.registradaEl))}` : ", tu cuenta de rescate"}.
+                  Nadie puede cambiar este destino ahora.
+                </p>
+              </div>
+              {(esperando.length > 0 || cambios.length > 0) && (
+                <p className="ma-small" style={{ color: "var(--m-txt-on-tinta)" }}>
+                  {esperando.length === 1 && `El retiro esperando (${money(enEspera(vault))}) queda sin efecto. `}
+                  {esperando.length > 1 && `Los ${esperando.length} retiros esperando (${money(enEspera(vault))}) quedan sin efecto. `}
+                  {cambios.length > 0 && "Los cambios de reglas pendientes también."}
+                </p>
+              )}
+              <HoldButton
+                ms={3000}
+                label="Mantén 3 s para poner todo a salvo"
+                holdingLabel="Sigue manteniendo…"
+                doneLabel="Poniendo a salvo…"
+                hint="No se puede deshacer"
+                instructions="Mantén presionado tres segundos para mandar todo a tu cuenta de rescate. Si sueltas antes, no pasa nada."
+                onDone={salvar}
+              />
+            </section>
+          )}
+          <ErrorNote error={error} />
+          <p className="ma-small ma-muted">
+            Tu persona de confianza también puede hacerlo, pero el destino siempre es tu cuenta de rescate. Para cambiar esa cuenta hay espera.
+          </p>
+        </div>
+      </main>
     </>
   );
 }

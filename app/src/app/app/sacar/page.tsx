@@ -2,194 +2,251 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useBaul } from "@/components/app-shell";
-import { AccountField, validateAccount, type AccountValue } from "@/components/account-field";
-import { IconHourglass, IconInfo } from "@/components/icons";
-import { InfoNote, Screen, Skeleton, Spinner, TopBar } from "@/components/ui";
-import { t } from "@/copy/es-PE";
-import { formatHoraSalida, formatUSDC, ult4 } from "@/lib/format";
-import { PRESETS } from "@/lib/mock";
-import { useNow } from "@/lib/store";
-import { disponibleHoy, effectiveWaitSeconds, enEspera } from "@/lib/vault";
+import { AccountFields, addressError } from "@/components/app/account-fields";
+import { Check, Clock, Wallet, Rescue, Plus } from "@/components/app/icons";
+import { Sheet } from "@/components/app/sheet";
+import { TopBar, useNeedVault } from "@/components/app/shell";
+import { Button, ErrorNote, Note, Skeleton } from "@/components/app/ui";
+import { app } from "@/copy/app";
+import { formatEspera, money, parseMonto, shortAddress } from "@/lib/format";
+import { useNow, useVault } from "@/lib/store";
+import { disponibleHoy, enEspera } from "@/lib/vault";
+import type { NamedAccount } from "@/lib/types";
+
+type Dest = "billetera" | "rescate" | "otra";
 
 export default function SacarPage() {
-  const { vault, loading, client } = useBaul();
+  const { ready } = useNeedVault();
+  const { vault, wallet, client } = useVault();
   const router = useRouter();
-  const now = useNow(1000);
-  const [monto, setMonto] = useState("20");
-  const [destino, setDestino] = useState<"rescate" | "otra">("rescate");
-  const [otra, setOtra] = useState<AccountValue>({ nombre: "", direccion: "" });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const now = useNow(5000);
+  const [raw, setRaw] = useState("");
+  const [step, setStep] = useState<"monto" | "destino">("monto");
+  const [forzarEspera, setForzarEspera] = useState(false);
+  const [dest, setDest] = useState<Dest>("billetera");
+  const [otra, setOtra] = useState<NamedAccount>({ nombre: "", direccion: "" });
   const [showErrors, setShowErrors] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
 
-  if (loading || !vault) {
+  if (!ready || !vault || !wallet) {
     return (
       <>
-        <TopBar back={{ href: "/app/inicio", label: t.nav.inicio }} />
-        <Screen>
-          <Skeleton className="h-10 w-60" />
-          <Skeleton className="h-20" />
-        </Screen>
+        <TopBar width="task" title="Sacar" close="/app/inicio" />
+        <main id="contenido" className="ma-content ma-content--task">
+          <div className="ma-task" aria-busy="true">
+            <Skeleton h={120} r={24} />
+            <Skeleton h={56} r={16} />
+          </div>
+        </main>
       </>
     );
   }
 
-  const preset = PRESETS[vault.presetId];
-  const hoy = disponibleHoy(vault, now ?? new Date(vault.ventanaInicio).getTime());
+  const monto = parseMonto(raw);
+  const disp = now === null ? 0 : disponibleHoy(vault, now);
   const libre = Math.max(0, vault.saldo - enEspera(vault));
-  const n = Number(monto) || 0;
-  const instante = n > 0 && n <= hoy;
-  const grande = n > hoy;
-  const excede = n > libre;
-  const sale = new Date((now ?? new Date(vault.ventanaInicio).getTime()) + effectiveWaitSeconds(preset.esperaHoras) * 1000);
-  const otraErr = validateAccount(otra, vault.duena.direccion);
-  const otraOk = !otraErr.nombre && !otraErr.dir && otra.direccion.length > 0;
-  const destinoFinal =
-    destino === "rescate" ? { nombre: vault.rescate.nombre, direccion: vault.rescate.direccion } : otra;
+  const valido = Number.isFinite(monto) && monto > 0;
+  const noAlcanza = valido && monto > libre + 1e-9;
+  const alToque = valido && !noAlcanza && monto <= disp + 1e-9 && !forzarEspera;
+  const espera = formatEspera(vault.esperaSegundos);
 
-  const sacarInstante = async (amount: number) => {
+  const destino: NamedAccount =
+    dest === "billetera"
+      ? { nombre: "Tu billetera", direccion: wallet.direccion }
+      : dest === "rescate"
+        ? vault.rescate
+        : otra;
+
+  const seguir = () => {
+    setShowErrors(true);
+    if (!valido || noAlcanza) return;
+    setShowErrors(false);
+    if (alToque) setConfirm(true);
+    else setStep("destino");
+  };
+
+  const confirmarDestino = () => {
+    if (dest === "otra" && (addressError(otra.direccion, { notSameAs: vault.direccion, what: "El destino" }) || !otra.nombre.trim())) {
+      setShowErrors(true);
+      return;
+    }
+    setConfirm(true);
+  };
+
+  const enviar = async () => {
+    if (!client) return;
     setBusy(true);
-    setError(false);
+    setError(null);
     try {
-      const r = await client.withdrawSmall(amount);
-      router.replace(`/app/recibo/${r.id}`);
-    } catch {
-      setError(true);
+      if (alToque) {
+        const m = await client.withdrawSmall(monto);
+        router.push(`/app/recibo/${encodeURIComponent(m.id)}`);
+      } else {
+        const r = await client.requestWithdrawal(monto, destino);
+        router.push(`/app/retiro?id=${encodeURIComponent(r.id)}&nuevo=1`);
+      }
+    } catch (e) {
+      setError(e);
       setBusy(false);
     }
   };
 
-  const pedir = async () => {
-    if (destino === "otra" && !otraOk) return setShowErrors(true);
-    setBusy(true);
-    setError(false);
-    try {
-      const wd = await client.requestWithdrawal(n, { nombre: destinoFinal.nombre.trim(), direccion: destinoFinal.direccion });
-      router.replace(`/app/retiro?id=${wd.id}`);
-    } catch {
-      setError(true);
-      setBusy(false);
-    }
-  };
+  const chips = [10, disp > 0 ? disp : null, 100, libre].filter((x, i, a): x is number => x !== null && x > 0 && a.indexOf(x) === i);
 
   return (
     <>
-      <TopBar back={{ href: "/app/inicio", label: t.nav.inicio }} />
-      <Screen className="gap-5">
-        {/* La tapa: el monto se escribe bajo el arco del baúl */}
-        <div className="tapa px-5 pb-5 pt-10">
-          <h1 className="titular titular-app mb-4 text-center">{t.sacar.titulo}</h1>
-          <label htmlFor="monto" className="sr-only">
-            {t.sacar.montoLabel}
-          </label>
-          <div className="flex items-center gap-3 rounded-lg border-2 border-tinta-900 bg-white px-4">
-            <input
-              id="monto"
-              inputMode="decimal"
-              className="num min-h-[72px] w-full bg-transparent text-3xl font-bold outline-none"
-              style={{ boxShadow: "none" }}
-              value={monto}
-              onChange={(e) => setMonto(e.target.value.replace(/[^0-9.]/g, ""))}
-              aria-describedby="disp"
-            />
-            <span className="text-lg font-semibold text-tinta-700">USDC</span>
-          </div>
-          <p id="disp" className="mt-2 text-center font-bold">
-            {t.sacar.disponible(formatUSDC(hoy))}
-          </p>
-        </div>
-
-        <div aria-live="polite" className="grid gap-4">
-          {excede && <InfoNote>{t.sacar.sinSaldo(formatUSDC(libre))}</InfoNote>}
-
-          {instante && (
-            <p className="rounded-md bg-calma-50 p-3">{t.sacar.instante(ult4(vault.duena.direccion))}</p>
-          )}
-
-          {grande && !excede && (
-            <>
-              <fieldset className="grid gap-2">
-                <legend className="label">{t.sacar.destino}</legend>
-                {(
-                  [
-                    ["rescate", `${vault.rescate.nombre} (…${ult4(vault.rescate.direccion)})`],
-                    ["otra", t.sacar.otra],
-                  ] as const
-                ).map(([v, label]) => (
-                  <label
-                    key={v}
-                    className={`flex min-h-touch cursor-pointer items-center gap-3 rounded-md px-4 py-3 ${
-                      destino === v ? "border-2 border-calma-700 bg-calma-50" : "border border-arena-200 bg-white"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="destino"
-                      value={v}
-                      checked={destino === v}
-                      onChange={() => setDestino(v)}
-                      className="h-5 w-5 accent-calma-700"
-                    />
-                    <span className="num font-semibold">{label}</span>
-                  </label>
+      <TopBar width="task"
+        title={step === "monto" ? "Sacar" : "¿A dónde va?"}
+        close={step === "monto" ? "/app/inicio" : undefined}
+        onBack={step === "destino" ? () => setStep("monto") : undefined}
+      />
+      <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
+        {step === "monto" ? (
+          <div className="ma-task">
+            <div className="ma-card ma-stack" style={{ paddingBottom: 16 }}>
+              <label htmlFor="monto" className="ma-label" style={{ textAlign: "center" }}>
+                ¿Cuánto quieres sacar?
+              </label>
+              <div className="ma-amountin">
+                <span aria-hidden="true">$</span>
+                <input
+                  id="monto"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  placeholder="0"
+                  style={{ width: `${Math.max(1, raw.length) + 0.4}ch` }}
+                  value={raw}
+                  onChange={(e) => setRaw(e.target.value.replace(/[^\d.,]/g, ""))}
+                  aria-describedby="monto-info"
+                  aria-invalid={showErrors && (!valido || noAlcanza) ? true : undefined}
+                  onKeyDown={(e) => e.key === "Enter" && seguir()}
+                />
+              </div>
+              <div className="ma-chips" aria-label="Montos rápidos">
+                {chips.map((c) => (
+                  <button key={c} type="button" className="ma-chip" aria-pressed={valido && Math.abs(monto - c) < 0.005} onClick={() => setRaw(String(c))}>
+                    {c === libre ? `Todo (${money(c)})` : money(c)}
+                  </button>
                 ))}
-              </fieldset>
-              {destino === "otra" && (
-                <AccountField value={otra} onChange={setOtra} ownAddress={vault.duena.direccion} showErrors={showErrors} />
-              )}
-              <p className="flex items-start gap-2 rounded-md bg-espera-100 p-3 text-tinta-900">
-                <IconHourglass size={22} className="mt-0.5 shrink-0 text-espera-700" />
-                <span>
-                  {t.sacar.espera(`${preset.esperaHoras} h`, formatHoraSalida(sale))}{" "}
-                  <b className="text-practica-700">{t.global.practicaEspera}</b>
-                </span>
+              </div>
+              <p className="ma-small ma-muted" style={{ textAlign: "center" }}>
+                Disponible: {money(libre)} · al toque hoy: {money(disp)}
               </p>
-              <p className="flex items-start gap-2 text-tinta-700">
-                <IconInfo size={20} className="mt-0.5 shrink-0" />
-                {t.sacar.urgente}
-              </p>
-            </>
-          )}
-        </div>
+            </div>
 
-        <div className="mt-auto grid gap-2">
-          {error && <InfoNote>{t.p5.err}</InfoNote>}
-          {grande && !excede ? (
-            <button type="button" className="btn btn-primary" onClick={pedir} disabled={busy} aria-busy={busy}>
-              {busy ? (
-                <>
-                  <Spinner /> {t.sacar.pidiendo}
-                </>
-              ) : (
-                t.sacar.ctaPedir
+            <div id="monto-info" aria-live="polite">
+              {showErrors && !valido && <Note tone="error">Escribe un monto mayor a cero.</Note>}
+              {noAlcanza && (
+                <Note tone="error" title="No te alcanza.">
+                  En tu baúl hay {money(libre)} libres{enEspera(vault) > 0 ? ` (${money(enEspera(vault))} ya están esperando)` : ""}.
+                </Note>
               )}
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => sacarInstante(n)}
-              disabled={busy || !instante}
-              aria-busy={busy}
-            >
-              {busy ? (
-                <>
-                  <Spinner /> {t.sacar.enviando}
-                </>
-              ) : (
-                t.sacar.ctaInstante(formatUSDC(n))
+              {valido && !noAlcanza && alToque && (
+                <Note tone="ok" title="Sale al toque">
+                  a tu billetera ({shortAddress(wallet.direccion)}). Está dentro de tu límite de hoy.
+                </Note>
               )}
-            </button>
+              {valido && !noAlcanza && !alToque && (
+                <Note title={`Esperará ${espera}.`}>
+                  {forzarEspera
+                    ? "Va a otra cuenta, así que espera."
+                    : `Pasa lo que sale al toque hoy (${money(disp)}).`}{" "}
+                  Mientras espera, tú o tu persona de confianza pueden frenarlo.
+                </Note>
+              )}
+            </div>
+            {valido && !noAlcanza && monto <= disp && (
+              <button type="button" className="ma-link ma-small" style={{ justifySelf: "start" }} onClick={() => setForzarEspera((v) => !v)}>
+                {forzarEspera ? "Mejor a mi billetera, al toque" : "¿A otra cuenta? Eso espera"}
+              </button>
+            )}
+            <div className="ma-task__foot">
+              <Button size="lg" block onClick={seguir} disabled={!raw}>
+                Seguir
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="ma-task">
+            <p className="ma-lead">
+              {money(monto)} esperarán {espera}. El destino queda fijo: <b>nadie puede cambiarlo</b> después.
+            </p>
+            <div className="ma-options" role="radiogroup" aria-label="Destino">
+              <DestOption on={dest === "billetera"} onClick={() => setDest("billetera")} icon={<Wallet />} title="Tu billetera" sub={`${wallet.nombre} (${shortAddress(wallet.direccion)})`} />
+              <DestOption on={dest === "rescate"} onClick={() => setDest("rescate")} icon={<Rescue />} title={vault.rescate.nombre} sub={`Tu cuenta de rescate (${shortAddress(vault.rescate.direccion)})`} />
+              <DestOption on={dest === "otra"} onClick={() => setDest("otra")} icon={<Plus />} title="Otra cuenta" sub="Pega la dirección y ponle nombre" />
+            </div>
+            {dest === "otra" && (
+              <AccountFields value={otra} onChange={setOtra} showErrors={showErrors} namePlaceholder="Ej.: Mi exchange" addressLabel="Dirección de destino" notSameAs={vault.direccion} what="El destino" />
+            )}
+            <div className="ma-task__foot">
+              <Button size="lg" block onClick={confirmarDestino}>
+                Revisar
+              </Button>
+              <Button variant="ghost" block onClick={() => setStep("monto")}>
+                Cambiar el monto
+              </Button>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <Sheet open={confirm} onClose={() => !busy && setConfirm(false)} title={alToque ? "¿Sacas al toque?" : "¿Pides el retiro?"} dismissable={!busy}>
+        <div className="ma-stack">
+          <p className="ma-amount ma-amount--lg" style={{ textAlign: "center" }}>
+            {money(monto)}
+          </p>
+          <p className="ma-lead" style={{ textAlign: "center" }}>
+            {alToque ? (
+              <>
+                Va a <b>tu billetera</b> ({shortAddress(wallet.direccion)}) ahora mismo. Esto no espera ni se puede frenar.
+              </>
+            ) : (
+              <>
+                Va a <b>{destino.nombre}</b> ({shortAddress(destino.direccion)}). Sale en {espera}; hasta entonces puedes frenarlo con la palma.
+              </>
+            )}
+          </p>
+          {!alToque && (
+            <ul className="ma-stack ma-stack--sm ma-small">
+              <li className="ma-row">
+                <Clock width={18} height={18} /> Con plata real, esta espera sería de horas, no segundos.
+              </li>
+              <li className="ma-row">
+                <Check width={18} height={18} /> {app.hold.frenar.replace("Mantén", "Si cambias de idea: mantén")}.
+              </li>
+            </ul>
           )}
-          {grande && !excede && hoy > 0 && (
-            <button type="button" className="btn-link justify-center" onClick={() => sacarInstante(hoy)} disabled={busy}>
-              {t.sacar.dividirCta(formatUSDC(hoy))}
-            </button>
-          )}
-          <p className="text-center text-xs text-tinta-600">{t.global.costo}</p>
+          <ErrorNote error={error} onRetry={enviar} />
+          <Button size="lg" block onClick={enviar} busy={busy} busyLabel={client?.mode === "devnet" ? "Confirmando en devnet…" : "Enviando…"}>
+            {alToque ? `Sacar ${money(monto)}` : "Pedir retiro"}
+          </Button>
+          <Button variant="ghost" block onClick={() => setConfirm(false)} disabled={busy}>
+            Volver
+          </Button>
         </div>
-      </Screen>
+      </Sheet>
     </>
+  );
+}
+
+function DestOption({ on, onClick, icon, title, sub }: { on: boolean; onClick: () => void; icon: React.ReactNode; title: string; sub: string }) {
+  return (
+    <button type="button" role="radio" aria-checked={on} className="ma-option" onClick={onClick}>
+      <span className="ma-option__radio" aria-hidden="true" />
+      <span className="ma-option__body">
+        <span className="ma-option__title" style={{ display: "block" }}>
+          {title}
+        </span>
+        <span className="ma-option__sub" style={{ display: "block" }}>
+          {sub}
+        </span>
+      </span>
+      <span className="ma-item__icon" aria-hidden="true">
+        {icon}
+      </span>
+    </button>
   );
 }
