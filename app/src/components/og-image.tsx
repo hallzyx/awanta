@@ -11,7 +11,6 @@ export const OG_SIZE = { width: 1200, height: 630 };
 
 const AZUL = "#1E3CFF";
 const NUBE = "#F4F6FF";
-const TINTA = "#0A0E33";
 const LIMA = "#D8FF3C";
 
 function Palm({ w, color }: { w: number; color: string }) {
@@ -74,24 +73,6 @@ export async function renderOg(lang: Lang) {
           <span style={{ marginTop: 24, fontSize: 27, lineHeight: 1.35, color: "#DDE2FF", maxWidth: 700 }}>
             {t.ogBajada}
           </span>
-          <div style={{ display: "flex", marginTop: "auto" }}>
-            <span
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                background: LIMA,
-                color: TINTA,
-                fontWeight: 700,
-                fontSize: 22,
-                padding: "10px 18px",
-                borderRadius: 999,
-              }}
-            >
-              <span style={{ width: 10, height: 10, borderRadius: 999, background: TINTA }} />
-              {t.ogPill}
-            </span>
-          </div>
         </div>
         <div
           style={{

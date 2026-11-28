@@ -42,10 +42,6 @@ export function SiteFooter({ t, lang, appHref, langHrefs }: { t: LandingDict; la
           ))}
         </div>
         <div id="modo-practica" className="m-footer__legal" tabIndex={-1}>
-          <p className="m-footer__legal-t">
-            <span className="m-band__light" aria-hidden="true" />
-            {f.practicaTitulo}
-          </p>
           <p>{f.practica}</p>
         </div>
         <div className="m-footer__bottom">

@@ -55,7 +55,6 @@ export function Receipt({ m }: { m: Movement }) {
             {money(m.monto)}
           </p>
         )}
-        <span className="ma-pill ma-pill--on-azul">{m.red === "devnet" ? t.movs.pillDevnet : t.movs.pillMock}</span>
       </header>
       <div className="ma-receipt__cut" aria-hidden="true" />
       <dl className="ma-receipt__rows">

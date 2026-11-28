@@ -57,7 +57,7 @@ const errores: Record<VaultErrorCode, ErrorCopy> = {
 export const es = {
   meta: {
     titulo: "Mi baúl",
-    descripcion: "Tu baúl de Awanta en Modo práctica: plata de prueba en devnet.",
+    descripcion: "Tu baúl de dólares digitales: lo pequeño sale al toque, lo grande espera.",
     ayuda: "Ayuda",
   },
   comun: {
@@ -77,8 +77,8 @@ export const es = {
     ejemplo: "ejemplo",
   },
   practica: {
-    pill: "Modo práctica",
-    pillLargo: "Modo práctica · plata de prueba",
+    pill: "Awanta",
+    pillLargo: "Awanta",
     corto: "Plata de prueba en devnet. No es dinero real.",
     simulador: "Simulador local: nada sale de este navegador.",
   },
@@ -296,7 +296,7 @@ export const es = {
     titulo: "Cuenta",
     perfil: "Tu perfil",
     tuBaul: "Tu baúl",
-    modoT: "Modo práctica",
+    modoT: "Fondos",
     plataPrueba: "Plata de prueba",
     mock: "Estás en el simulador: nada sale de este navegador.",
     devnet: "Todo corre en devnet, la red de prueba de Solana. Nada de esto es dinero real. Es un prototipo sin auditoría: no lo uses con plata real.",
@@ -350,7 +350,7 @@ export const es = {
       { t: "Lo chico sale al toque", d: "Hasta tu límite del día sale al instante, solo a tu propia billetera." },
       {
         t: "Lo grande espera",
-        d: "Lo que pasa el límite espera unas horas (en Modo práctica el reloj va acelerado y pasa en 1 minuto). En ese rato, tú o tu persona de confianza lo frenan manteniendo la palma.",
+        d: "Lo que pasa el límite espera unas horas. En ese rato, tú o tu persona de confianza lo frenan manteniendo la palma.",
       },
     ],
     faqT: "Preguntas",
@@ -567,7 +567,7 @@ export const es = {
     sePidio: "Se pidió",
     fecha: "Fecha",
     codigo: "Código",
-    pillDevnet: "Modo práctica · devnet",
+    pillDevnet: "Devnet",
     pillMock: "Simulador · sin red",
     prueba: "Ver prueba pública",
     pruebaPie: "Esto queda en un registro público que nadie puede borrar. Se ve técnico; no tienes que entenderlo, es tu prueba.",
@@ -575,8 +575,8 @@ export const es = {
     compartir: "Compartir recibo",
     enlaceCopiado: "Enlace copiado",
     compartirTitulo: "Recibo de Awanta",
-    shareText: (titulo: string, monto: string) => `${titulo}: ${monto} · Awanta (Modo práctica, plata de prueba)`,
-    shareTextSin: (titulo: string) => `${titulo} · Awanta (Modo práctica, plata de prueba)`,
+    shareText: (titulo: string, monto: string) => `${titulo}: ${monto} · Awanta`,
+    shareTextSin: (titulo: string) => `${titulo} · Awanta`,
     copiarCodigo: "Copiar código",
     alToque: (monto: string) => `al toque por día: ${monto}`,
     alToqueCap: (monto: string) => `Al toque por día: ${monto}`,

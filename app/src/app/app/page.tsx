@@ -7,7 +7,7 @@ import { Wordmark } from "@/components/landing/wordmark";
 import { ConnectOptions } from "@/components/app/connect";
 import { PalmIcon, PalmLoader, Wallet } from "@/components/app/icons";
 import { Sheet } from "@/components/app/sheet";
-import { Button, ErrorNote, PracticePill } from "@/components/app/ui";
+import { Button, ErrorNote } from "@/components/app/ui";
 import { useAppDict } from "@/i18n/client";
 import { useVault } from "@/lib/store";
 import { useHasDraft } from "./crear/draft";
@@ -70,7 +70,6 @@ function Welcome() {
           <Link href="/" aria-label={t.comun.marcaInicio} style={{ color: "#fff" }}>
             <Wordmark className="ma-wm" title="" />
           </Link>
-          <PracticePill />
         </div>
         <PalmIcon className="ma-welcome__palm" />
         <div className="ma-stack" style={{ position: "relative" }}>

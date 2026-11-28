@@ -8,7 +8,7 @@ import { AccountFields, addressError } from "@/components/app/account-fields";
 import { ConnectOptions } from "@/components/app/connect";
 import { Back, Close, External, PalmIcon, PalmLoader, Rescue, Telegram, Users } from "@/components/app/icons";
 import { PresetDial } from "@/components/app/rules";
-import { Button, ErrorNote, Note, PracticePill, Steps, Success } from "@/components/app/ui";
+import { Button, ErrorNote, Note, Steps, Success } from "@/components/app/ui";
 import { VaultError } from "@/lib/vault";
 import { PRESETS } from "@/lib/presets";
 import { BOT_USERNAME, explorerTx, telegramLink } from "@/lib/solana/config";
@@ -470,9 +470,6 @@ function Frame({
           </Link>
         )}
         <div className="ma-row">
-          <span className="ma-only-desk">
-            <PracticePill />
-          </span>
           {onClose && (
             <button type="button" className="ma-btn ma-btn--ghost ma-btn--sm" onClick={onClose} aria-label={salir}>
               <Close />

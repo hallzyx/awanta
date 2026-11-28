@@ -56,7 +56,7 @@ const errores: Record<VaultErrorCode, { titulo: string; detalle: string }> = {
 export const en: AppDict = {
   meta: {
     titulo: "My vault",
-    descripcion: "Your Awanta vault in Practice mode: test money on devnet.",
+    descripcion: "Your vault for digital dollars: small amounts go out instantly, big ones wait.",
     ayuda: "Help",
   },
   comun: {
@@ -76,8 +76,8 @@ export const en: AppDict = {
     ejemplo: "example",
   },
   practica: {
-    pill: "Practice mode",
-    pillLargo: "Practice mode · test money",
+    pill: "Awanta",
+    pillLargo: "Awanta",
     corto: "Test money on devnet. It's not real money.",
     simulador: "Local simulator: nothing leaves this browser.",
   },
@@ -296,7 +296,7 @@ export const en: AppDict = {
     titulo: "Account",
     perfil: "Your profile",
     tuBaul: "Your vault",
-    modoT: "Practice mode",
+    modoT: "Funds",
     plataPrueba: "Test money",
     mock: "You're in the simulator: nothing leaves this browser.",
     devnet: "Everything runs on devnet, Solana's test network. None of this is real money. It's an unaudited prototype: don't use it with real money.",
@@ -350,7 +350,7 @@ export const en: AppDict = {
       { t: "Small amounts go out instantly", d: "Up to your daily limit goes out right away, only to your own wallet." },
       {
         t: "Big amounts wait",
-        d: "Anything over the limit waits a few hours (in Practice mode the clock runs fast and it takes 1 minute). In that time, you or your trusted person can stop it by holding the palm.",
+        d: "Anything over the limit waits a few hours. In that time, you or your trusted person can stop it by holding the palm.",
       },
     ],
     faqT: "Questions",
@@ -567,7 +567,7 @@ export const en: AppDict = {
     sePidio: "Requested",
     fecha: "Date",
     codigo: "Code",
-    pillDevnet: "Practice mode · devnet",
+    pillDevnet: "Devnet",
     pillMock: "Simulator · no network",
     prueba: "See the public record",
     pruebaPie: "This stays on a public record nobody can erase. It looks technical; you don't have to understand it, it's your proof.",
@@ -575,8 +575,8 @@ export const en: AppDict = {
     compartir: "Share receipt",
     enlaceCopiado: "Link copied",
     compartirTitulo: "Awanta receipt",
-    shareText: (titulo: string, monto: string) => `${titulo}: ${monto} · Awanta (Practice mode, test money)`,
-    shareTextSin: (titulo: string) => `${titulo} · Awanta (Practice mode, test money)`,
+    shareText: (titulo: string, monto: string) => `${titulo}: ${monto} · Awanta`,
+    shareTextSin: (titulo: string) => `${titulo} · Awanta`,
     copiarCodigo: "Copy code",
     alToque: (monto: string) => `instant per day: ${monto}`,
     alToqueCap: (monto: string) => `Instant per day: ${monto}`,

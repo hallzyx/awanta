@@ -14,7 +14,7 @@ export function RulesSection({ t }: { t: LandingDict }) {
             <b>{r.ojoTitulo}.</b> {r.ojo}
           </p>
           <p className="m-note">
-            {r.aflojar} {r.practica}
+            {r.aflojar}
           </p>
         </div>
       </div>

@@ -9,7 +9,7 @@ import { TopBar, useNeedVault } from "@/components/app/shell";
 import { Button, ErrorNote, Note, Skeleton } from "@/components/app/ui";
 import { useAppDict, useFmt, useLang } from "@/i18n/client";
 import { WALLET_DESTINO } from "@/i18n/display";
-import { avisoPractica, esperaCorta } from "@/lib/countdown";
+import { esperaCorta } from "@/lib/countdown";
 import { money, parseMonto, shortAddress } from "@/lib/format";
 import { esperaPresetSegundos } from "@/lib/presets";
 import { useNow, useVault } from "@/lib/store";
@@ -61,13 +61,7 @@ export default function SacarPage() {
   const esperaCadena = vault.esperaSegundos;
   const esperaModo = esperaPresetSegundos(vault.presetId, esperaCadena);
   const espera = esperaCorta(esperaModo);
-  const aviso = avisoPractica({ factor: esperaModo / esperaCadena, esperaMostradaSeg: esperaModo, esperaCadenaSeg: esperaCadena }, lang);
-  const salida =
-    now === null
-      ? null
-      : aviso
-        ? t.sacar.salidaRed(aviso.replace(/\.$/, ""), fmt.hora(new Date(now + esperaCadena * 1000)))
-        : t.sacar.saleEl(fmt.salida(new Date(now + esperaModo * 1000)));
+  const salida = now === null ? null : t.sacar.saleEl(fmt.salida(new Date(now + esperaModo * 1000)));
 
   const destino: NamedAccount =
     dest === "billetera"

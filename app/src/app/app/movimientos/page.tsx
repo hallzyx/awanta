@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MovementList, MovementSkeleton } from "@/components/app/movements";
 import { TopBar, useNeedVault } from "@/components/app/shell";
-import { EmptyState, ErrorNote, PracticePill } from "@/components/app/ui";
+import { EmptyState, ErrorNote } from "@/components/app/ui";
 import { WaitSummary } from "@/components/app/wait";
 import { useAppDict } from "@/i18n/client";
 import { useVault } from "@/lib/store";
@@ -34,7 +34,7 @@ export default function MovimientosPage() {
 
   return (
     <>
-      <TopBar width="narrow" title={t.movs.titulo} end={<span className="ma-only-mobile"><PracticePill /></span>} />
+      <TopBar width="narrow" title={t.movs.titulo} />
       <main id="contenido" className="ma-content ma-content--narrow" tabIndex={-1}>
         <div className="ma-stack ma-stack--lg">
           {esperando.length > 0 && (

@@ -1,11 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useAppDict } from "@/i18n/client";
 import { vaultErrorCode, vaultErrorTone } from "@/lib/vault";
 import { moneyParts } from "@/lib/format";
-import { useVault } from "@/lib/store";
 import { Alert, Check, Copy, Info, PalmIcon } from "./icons";
 
 export function Spinner({ label }: { label?: string }) {
@@ -68,19 +66,6 @@ export function Money({ value, size = "xl", className = "" }: { value: number; s
 
 export function Skeleton({ w = "100%", h = 16, r, className = "" }: { w?: number | string; h?: number | string; r?: number; className?: string }) {
   return <span className={`ma-skel ${className}`} style={{ width: w, height: h, borderRadius: r }} aria-hidden="true" />;
-}
-
-export function PracticePill({ long = false }: { long?: boolean }) {
-  const { client } = useVault();
-  const t = useAppDict();
-  const note = client?.mode === "mock" ? t.practica.simulador : t.practica.corto;
-  return (
-    <Link href="/app/cuenta#modo-practica" className="ma-pill ma-pill--practica" title={note}>
-      <span className="dot" aria-hidden="true" />
-      {long ? t.practica.pillLargo : t.practica.pill}
-      <span className="ma-sr">: {note}</span>
-    </Link>
-  );
 }
 
 export function Note({

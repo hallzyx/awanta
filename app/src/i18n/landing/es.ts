@@ -14,12 +14,12 @@ export const es = {
     name: "Awanta",
     title: "Awanta: tu plata sabe decir «espérate»",
     description:
-      "Un baúl para tus dólares digitales (USDC) en Solana. Lo pequeño sale al toque, lo grande espera unas horas y, si no fuiste tú, lo frenas manteniendo la palma. Prototipo en Modo práctica, con plata de prueba.",
+      "Un baúl para tus dólares digitales (USDC) en Solana. Lo pequeño sale al toque, lo grande espera unas horas y, si no fuiste tú, lo frenas manteniendo la palma.",
     ogAlt: "Awanta: tu plata sabe decir «espérate». Una palma blanca sobre azul eléctrico.",
     ogTitulo: "Tu plata sabe decir",
     ogAcento: "«espérate».",
     ogBajada: "Lo pequeño sale al toque. Lo grande espera, y tú decides si sale.",
-    ogPill: "Modo práctica · plata de prueba",
+    ogPill: "USDC en Solana",
     saltar: "Saltar al contenido",
   },
   idioma: {
@@ -31,7 +31,7 @@ export const es = {
     estricto: { nombre: "Estricto", para: "Para tu colchón de ahorro" },
   },
   banda: {
-    luz: "Modo práctica",
+    luz: "Awanta",
     texto: "Es un prototipo en devnet: todo lo que ves usa plata de prueba.",
     corto: "Solo plata de prueba",
     enlace: "Qué significa",
@@ -168,7 +168,7 @@ export const es = {
     ojoTitulo: "Ojo",
     ojo: "Lo que sale al toque no espera: si alguien entra a tu cuenta, eso sí podría salir. Por eso el tope es chico.",
     aflojar: "Hacer tus reglas más flojas también espera. Así nadie te sube el límite a escondidas.",
-    practica: "En Modo práctica la espera dura 1 minuto, para que la veas.",
+    practica: "",
   },
   confianza: {
     eyebrow: "Con honestidad",
@@ -237,7 +237,7 @@ export const es = {
       },
       {
         q: "¿Es plata real?",
-        a: "Todavía no. Awanta es un prototipo en Modo práctica: funciona en devnet de Solana con plata de prueba y aún no tiene auditoría externa. No guardes dinero real.",
+        a: "Todavía no. Funciona en la red de prueba de Solana y aún no tiene auditoría externa. No guardes dinero real.",
       },
     ],
   },
@@ -269,7 +269,7 @@ export const es = {
         ],
       },
     ],
-    practicaTitulo: "Modo práctica",
+    practicaTitulo: "Aviso",
     practica:
       "Awanta es un prototipo hecho para la Dev3Pack Global Hackathon 2026. Funciona en devnet de Solana con plata de prueba: nada de lo que ves aquí es dinero real. Las reglas aún no tienen auditoría externa. Awanta no es un banco ni un exchange, no cambia dinero y no da asesoría financiera.",
     derechos: "© 2026 Awanta contributors · Licencia MIT",

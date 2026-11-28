@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type Ref } from "react";
 import { useAppDict, useFmt, useLang } from "@/i18n/client";
 import { nombreVisible } from "@/i18n/display";
-import { avisoPractica, relojText, resumenEspera, scaledTick, scaledWait, type ScaledWait } from "@/lib/countdown";
+import { relojText, resumenEspera, scaledTick, scaledWait, type ScaledWait } from "@/lib/countdown";
 import { formatRemaining, money, shortAddress } from "@/lib/format";
 import { useNow, useVault } from "@/lib/store";
 import type { PendingWithdrawal, PresetId } from "@/lib/types";
@@ -187,7 +187,6 @@ export function Countdown({
     };
   }, [w, done]);
 
-  const aviso = avisoPractica(w, lang);
   return (
     <div className={`ma-count ma-count--${size}`} data-done={done || undefined}>
       <p className="ma-count__label" aria-hidden="true">
@@ -204,7 +203,6 @@ export function Countdown({
         {done ? t.reloj.yaPasoLive : ""}
       </p>
       <Cord ref={cordRef} live at={done ? 1 : 0} />
-      {aviso && !done && <p className="ma-count__note">{aviso}</p>}
     </div>
   );
 }

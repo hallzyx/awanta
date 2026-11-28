@@ -10,7 +10,7 @@ import { MovementList, MovementSkeleton } from "@/components/app/movements";
 import { KnobRow } from "@/components/app/rules";
 import { useNeedVault } from "@/components/app/shell";
 import { useToast } from "@/components/app/toast";
-import { Avatar, Button, EmptyState, ErrorNote, Money, Note, PracticePill, Skeleton } from "@/components/app/ui";
+import { Avatar, Button, EmptyState, ErrorNote, Money, Note, Skeleton } from "@/components/app/ui";
 import { useCountdown, useWaitDone, WaitSummary } from "@/components/app/wait";
 import { useAppDict } from "@/i18n/client";
 import { money } from "@/lib/format";
@@ -153,10 +153,7 @@ function HomeTop({ name }: { name?: string }) {
   const t = useAppDict();
   return (
     <header className="ma-top ma-top--home">
-      <span className="ma-only-mobile">
-        <PracticePill long />
-      </span>
-      <p className="ma-only-desk ma-top__title">{name ? t.inicio.hola(name) : t.inicio.tuBaul}</p>
+      <p className="ma-top__title">{name ? t.inicio.hola(name) : t.inicio.tuBaul}</p>
       <Link href="/app/cuenta" aria-label={t.chrome.tuCuenta} className="ma-only-mobile" style={{ borderRadius: "50%" }}>
         <Avatar name={name} />
       </Link>

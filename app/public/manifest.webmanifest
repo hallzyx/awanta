@@ -2,7 +2,7 @@
   "id": "/app",
   "name": "Awanta · tu baúl",
   "short_name": "Awanta",
-  "description": "Tu baúl de dólares digitales (USDC): lo pequeño sale al toque, lo grande espera. Prototipo en Modo práctica, con plata de prueba.",
+  "description": "Tu baúl de dólares digitales (USDC): lo pequeño sale al toque, lo grande espera.",
   "lang": "es-PE",
   "dir": "ltr",
   "start_url": "/app?fuente=pwa",

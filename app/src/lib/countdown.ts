@@ -82,24 +82,9 @@ export function esperaCorta(seconds: number): string {
   return `${Math.round(seconds / 3600)} h`;
 }
 
-/** Línea de honestidad cuando el reloj va acelerado. null si corre a velocidad normal. */
-export function avisoPractica(w: Pick<ScaledWait, "factor" | "esperaMostradaSeg" | "esperaCadenaSeg">, lang: Lang = "es"): string | null {
-  if (w.factor <= 1) return null;
-  const corta = esperaCorta(w.esperaMostradaSeg);
-  const real = esperaEnPalabras(w.esperaCadenaSeg, lang);
-  return lang === "en"
-    ? `Practice mode: the clock runs fast and ${corta} pass in ${real}.`
-    : `Modo práctica: el reloj va acelerado y ${corta} pasan en ${real}.`;
-}
-
 /** Resumen estático para lectores de pantalla (no se lee cada segundo). */
 export function resumenEspera(w: ScaledWait, lang: Lang = "es"): string {
   const mostrada = esperaEnPalabras(w.esperaMostradaSeg, lang);
-  const real = esperaEnPalabras(w.esperaCadenaSeg, lang);
-  if (lang === "en") {
-    const base = `Goes out in about ${mostrada}`;
-    return w.factor > 1 ? `${base}; in practice it passes in ${real}.` : `${base}.`;
-  }
-  const base = `Sale en unas ${mostrada}`;
-  return w.factor > 1 ? `${base}; en práctica pasa en ${real}.` : `${base}.`;
+  if (lang === "en") return `Goes out in about ${mostrada}.`;
+  return `Sale en unas ${mostrada}.`;
 }

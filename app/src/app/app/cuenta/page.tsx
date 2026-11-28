@@ -100,12 +100,9 @@ function CuentaInner() {
           </section>
 
           <section className="ma-card ma-stack" aria-labelledby="fondos-t" id="modo-practica">
-            <div className="ma-row ma-row--between">
-              <h2 id="fondos-t" className="ma-h2">
-                {c.modoT}
-              </h2>
-              <span className="ma-pill ma-pill--practica">{c.plataPrueba}</span>
-            </div>
+            <h2 id="fondos-t" className="ma-h2">
+              {c.modoT}
+            </h2>
             <p className="ma-small ma-muted">{isMock ? c.mock : c.devnet}</p>
             {!isMock && (
               <dl className="ma-receipt__rows" style={{ padding: 0 }}>

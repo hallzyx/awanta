@@ -2,7 +2,7 @@
   "id": "/app",
   "name": "Awanta · your vault",
   "short_name": "Awanta",
-  "description": "Your vault for digital dollars (USDC): small amounts go out instantly, big ones wait. Practice-mode prototype, with test money.",
+  "description": "Your vault for digital dollars (USDC): small amounts go out instantly, big ones wait.",
   "lang": "en-US",
   "dir": "ltr",
   "start_url": "/app?fuente=pwa&lang=en",

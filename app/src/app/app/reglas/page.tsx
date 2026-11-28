@@ -7,7 +7,7 @@ import { PresetDial } from "@/components/app/rules";
 import { Sheet } from "@/components/app/sheet";
 import { TopBar, useNeedVault } from "@/components/app/shell";
 import { useToast } from "@/components/app/toast";
-import { Button, ErrorNote, Note, PracticePill, Skeleton } from "@/components/app/ui";
+import { Button, ErrorNote, Note, Skeleton } from "@/components/app/ui";
 import { useCountdown } from "@/components/app/wait";
 import { useAppDict, useFmt } from "@/i18n/client";
 import { presetNombre } from "@/i18n/app";
@@ -92,7 +92,7 @@ export default function ReglasPage() {
 
   return (
     <>
-      <TopBar title={r.titulo} end={<span className="ma-only-mobile"><PracticePill /></span>} />
+      <TopBar title={r.titulo} />
       <main id="contenido" className="ma-content" tabIndex={-1}>
         <div className="ma-grid ma-grid--2">
           <section className="ma-card ma-card--pad-lg ma-stack" aria-labelledby="perilla-t">

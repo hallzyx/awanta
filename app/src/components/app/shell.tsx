@@ -10,7 +10,7 @@ import { shortAddress } from "@/lib/format";
 import { ArrowDown, ArrowUp, Back, Chest, Close, Cord, KnobIcon, PalmIcon, Person } from "./icons";
 import { Sheet } from "./sheet";
 import { ToastProvider } from "./toast";
-import { Avatar, PracticePill } from "./ui";
+import { Avatar } from "./ui";
 import { InstallSetup } from "./install";
 
 const TAB_HREFS = ["/app/inicio", "/app/movimientos", "/app/reglas", "/app/cuenta"] as const;
@@ -155,7 +155,6 @@ function SideNav({
         </ul>
       </nav>
       <div className="ma-side__foot">
-        <PracticePill />
         {walletLabel && (
           <Link href="/app/cuenta" className="ma-side__wallet">
             <Avatar name={name} size="sm" />

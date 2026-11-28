@@ -5,7 +5,6 @@ import { FinalCta } from "@/components/landing/final-cta";
 import { bricolage, inter } from "@/components/landing/fonts";
 import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
-import { PracticeBand } from "@/components/landing/practice-band";
 import { QuipuStrip } from "@/components/landing/quipu-strip";
 import { RevealObserver } from "@/components/landing/reveal-observer";
 import { RulesSection } from "@/components/landing/rules-section";
@@ -108,7 +107,6 @@ export default async function Home({ params }: Props) {
         // Contenido estático propio (sin datos de usuario).
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <PracticeBand t={t} />
       <SiteNav t={t} lang={lang} appHref={appHref} langHrefs={langHrefs} />
       <main id="contenido" tabIndex={-1}>
         <Hero t={t} appHref={appHref} />

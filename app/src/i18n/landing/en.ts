@@ -8,12 +8,12 @@ export const en: LandingDict = {
     name: "Awanta",
     title: "Awanta: your money knows how to say “hold on.”",
     description:
-      "A vault for your digital dollars (USDC) on Solana. Small amounts go out instantly, big ones wait a few hours and, if it wasn't you, you stop them by holding the palm. A prototype in Practice mode, with test money.",
+      "A vault for your digital dollars (USDC) on Solana. Small amounts go out instantly, big ones wait a few hours and, if it wasn't you, you stop them by holding the palm.",
     ogAlt: "Awanta: your money knows how to say “hold on.” A white palm on electric blue.",
     ogTitulo: "Your money knows how to say",
     ogAcento: "“hold on.”",
     ogBajada: "Small amounts go out instantly. Big ones wait, and you decide if they go.",
-    ogPill: "Practice mode · test money",
+    ogPill: "USDC on Solana",
     saltar: "Skip to content",
   },
   idioma: {
@@ -25,7 +25,7 @@ export const en: LandingDict = {
     estricto: { nombre: "Strict", para: "For your savings cushion" },
   },
   banda: {
-    luz: "Practice mode",
+    luz: "Awanta",
     texto: "This is a devnet prototype: everything you see uses test money.",
     corto: "Test money only",
     enlace: "What this means",
@@ -160,7 +160,7 @@ export const en: LandingDict = {
     ojoTitulo: "Heads-up",
     ojo: "What goes out instantly doesn't wait: if someone gets into your account, that part could go. That's why the cap is small.",
     aflojar: "Loosening your rules also waits. That way nobody can raise your limit behind your back.",
-    practica: "In Practice mode the wait lasts 1 minute, so you can watch it.",
+    practica: "",
   },
   confianza: {
     eyebrow: "Honestly",
@@ -229,7 +229,7 @@ export const en: LandingDict = {
       },
       {
         q: "Is it real money?",
-        a: "Not yet. Awanta is a prototype in Practice mode: it runs on Solana's devnet with test money and has no external audit yet. Don't keep real money in it.",
+        a: "Not yet. It runs on Solana's test network and has no external audit yet. Don't keep real money in it.",
       },
     ],
   },
@@ -261,7 +261,7 @@ export const en: LandingDict = {
         ],
       },
     ],
-    practicaTitulo: "Practice mode",
+    practicaTitulo: "Note",
     practica:
       "Awanta is a prototype built for the Dev3Pack Global Hackathon 2026. It runs on Solana's devnet with test money: nothing you see here is real money. The rules haven't had an external audit yet. Awanta isn't a bank or an exchange, doesn't exchange currency and doesn't give financial advice.",
     derechos: "© 2026 Awanta contributors · MIT License",
