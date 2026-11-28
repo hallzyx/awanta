@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awanta · Paleta B · Lomas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Figtree:wght@400..800&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tel-marco: #121212;
+  --page: #F4F5F1;
+  --paper: #F4F5F1;
+  --paper-2: #E6E8E3;
+  --surface: #FFFFFF;
+  --ink: #0E1A14;
+  --ink-2: #44524B;
+  --line: #DCDFD8;
+  --line-strong: #87918B;
+  --hero-bg: #00804F;
+  --hero-ink: #FFFFFF;
+  --hero-ink-2: #D2F0DE;
+  --acento: #0E1A14;
+  --acento-bg: #F2C46B;
+  --hero-ink-2b: #FFFFFF;
+  --word: #FFFFFF;
+  --kicker: #FFFFFF;
+  --btn-hero-bg: #0E1A14;
+  --btn-hero-ink: #FFFFFF;
+  --btn-hero-edge: #000;
+  --logo-band: #00804F;
+  --punto: #F2C46B;
+  --logo-ink: #006B45;
+  --nav-ink: #0E1A14;
+  --chip-on-bg: #006B45;
+  --chip-on-ink: #FFFFFF;
+  --wait-bg: #FBEBCB;
+  --wait-text: #7A4D06;
+  --wait-mark: #F2C46B;
+  --wincha-mark: #B07A1E;
+  --ok-bg: #DCF3E4;
+  --ok-text: #006B45;
+  --stop: #A3443A;
+  --on-stop: #FFFFFF;
+  --stop-edge: #6B2A23;
+  --sello: #A3443A;
+  --prac: #3346A0;
+  --prac-bg: #E6E9F8;
+  --home-bg: #00804F;
+  --home-ink: #FFFFFF;
+  --home-ink-2: #FFFFFF;
+  --home-card: #00573A;
+  --home-card-ink: #FFFFFF;
+  --home-card-ink-2: #CDEBD9;
+  --bar-bg: #00804F;
+  --bar-ink: #FFFFFF;
+  --acc-bg: #DCF3E4;
+  --acc-ink: #006B45;
+  --app-bg: #D7D9D4;
+  --recibo-bg: #FFFEFA;
+  --btn: #006B45;
+  --on-btn: #FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--page);color:var(--ink);font-family:Figtree,system-ui,sans-serif;font-size:16px;line-height:1.5;overflow-x:hidden}
+button{font:inherit;border:0;cursor:pointer}
+a{color:inherit;cursor:pointer}
+.contenedor{max-width:1200px;margin:0 auto;padding:0 16px;position:relative;z-index:2}
+@media(min-width:768px){.contenedor{padding:0 32px}}
+.banda-prac{background:var(--prac-bg);color:var(--prac);font-size:14px;font-weight:600;text-align:center;padding:7px 16px;position:relative;z-index:3}
+.banda-prac u{text-underline-offset:3px}
+
+/* ---------- Hero ---------- */
+.hero{background:var(--hero-bg);color:var(--hero-ink);position:relative;overflow:hidden;padding-bottom:64px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:18px}
+.logo{display:flex;align-items:center;gap:8px;font-family:"Bricolage Grotesque";font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--logo-ink,var(--hero-ink))}
+.nav nav{display:none;gap:28px;font-weight:500;color:var(--nav-ink,var(--hero-ink))}
+@media(min-width:900px){.nav nav{display:flex}}
+.btn-nav{background:var(--btn-hero-bg);color:var(--btn-hero-ink);font-weight:700;border-radius:999px;padding:12px 20px;text-decoration:none;font-size:15px;white-space:nowrap}
+.palabra{font-family:"Bricolage Grotesque";font-variation-settings:"opsz" 96,"wdth" 75;font-weight:800;font-size:clamp(76px,15vw,228px);line-height:.92;letter-spacing:-.035em;display:flex;align-items:baseline;white-space:nowrap;margin-top:clamp(12px,4vw,48px);overflow:hidden}
+.palabra .w{color:var(--word,var(--hero-ink));flex:none}
+.palabra .cola{flex:1 1 auto;overflow:hidden;font-size:.62em;letter-spacing:-.02em;display:flex;align-items:baseline;min-width:0;-webkit-mask:linear-gradient(90deg,#000 85%,transparent);mask:linear-gradient(90deg,#000 85%,transparent)}
+.palabra .cola span{flex:none;margin-right:-.035em}
+.palabra .punto{flex:none;width:.09em;height:.09em;border-radius:50%;background:var(--punto,var(--hero-ink));margin-left:.02em}
+.hero-grid{display:grid;gap:32px;margin-top:clamp(28px,5vw,72px);align-items:center}
+@media(min-width:980px){.hero-grid{grid-template-columns:1.05fr 1fr;gap:64px}}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:12px;color:var(--kicker,currentColor)}
+.titular{font-family:"Bricolage Grotesque";font-variation-settings:"opsz" 96,"wdth" 75;font-weight:800;font-size:clamp(44px,5vw,76px);line-height:1;letter-spacing:-.025em;margin-top:18px}
+.titular .t2{color:var(--hero-ink-2)}
+.titular .acento{color:var(--acento);background:var(--acento-bg,transparent);padding:0 .08em;border-radius:.08em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.bajada{font-size:20px;margin-top:18px;color:var(--hero-ink-2b,var(--hero-ink-2));max-width:32ch}
+.ctas{display:flex;align-items:center;gap:24px;margin-top:28px;flex-wrap:wrap}
+.btn-hero{background:var(--btn-hero-bg);color:var(--btn-hero-ink);font-weight:700;font-size:18px;border-radius:999px;padding:16px 30px;text-decoration:none;box-shadow:0 4px 0 var(--btn-hero-edge,rgba(0,0,0,.25))}
+.link-hero{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+
+.panel{background:var(--surface);color:var(--ink);border-radius:28px;padding:28px;box-shadow:0 30px 60px -30px rgba(0,0,0,.35),0 2px 4px rgba(0,0,0,.06)}
+.panel-h{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:17px}
+.pill-ej,.pill-prac{background:var(--prac-bg);color:var(--prac);font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.panel-k{font-size:14px;color:var(--ink-2);margin:18px 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line-strong);border-radius:999px;padding:10px 16px;font-weight:700;font-size:16px}
+.chip.on{background:var(--chip-on-bg);color:var(--chip-on-ink);border-color:var(--chip-on-bg)}
+.resultado{background:var(--wait-bg);border-radius:20px;padding:18px 20px;margin-top:22px}
+.res-t{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--wait-title,var(--ink))}
+.res-ic{width:32px;height:32px;border-radius:50%;background:var(--wait-mark);color:var(--wait-ic,var(--ink));display:grid;place-items:center}
+.res-s{font-size:15px;color:var(--wait-text);margin-top:6px}
+.wincha{display:flex;align-items:flex-end;gap:0;height:22px;margin-top:12px;border-bottom:2px solid var(--wincha-mark);justify-content:space-between}
+.wincha i{display:block;width:2px;height:8px;background:var(--wincha-mark)}
+.wincha i.alta{height:18px}
+.wincha.mini{display:inline-flex;width:64px;height:10px;margin:0;border-bottom-width:1.5px}
+.wincha.mini i{height:5px;width:1.5px}.wincha.mini i.alta{height:9px}
+
+/* ---------- App row ---------- */
+.app{background:var(--app-bg);padding:64px 0 72px}
+.k-app{color:var(--ink-2);margin-bottom:28px}
+.tels{display:grid;gap:28px;justify-items:center}
+@media(min-width:1100px){.tels{grid-template-columns:repeat(3,1fr)}}
+.tel{width:100%;max-width:358px;height:740px;background:var(--paper);border-radius:40px;overflow:hidden;box-shadow:0 0 0 8px var(--tel-marco,#111),0 40px 70px -30px rgba(0,0,0,.45);position:relative;display:flex;flex-direction:column}
+.tel-bar{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 8px;font-weight:700;font-size:15px}
+.pill-prac{font-size:12px}
+.home-top{background:var(--home-bg);color:var(--home-ink);margin:0 0 0;padding:16px 22px 22px;position:relative;overflow:hidden}
+.tel>.tel-bar:first-child{background:var(--bar-bg,transparent);color:var(--bar-ink,var(--ink))}
+.home-hola{font-weight:600;font-size:16px;color:var(--home-ink-2)}
+.home-lbl{font-size:14px;margin-top:14px;color:var(--home-ink-2)}
+.home-saldo{font-family:"Bricolage Grotesque";font-variation-settings:"opsz" 96,"wdth" 75;font-weight:800;font-size:64px;line-height:1;letter-spacing:-.02em;margin-top:4px}
+.home-saldo small{font-size:24px;letter-spacing:0}
+.home-sub{font-size:14px;color:var(--home-ink-2)}
+.home-hoy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;position:relative;z-index:1}
+.home-hoy div{background:var(--home-card);color:var(--home-card-ink);border-radius:16px;padding:10px 12px}
+.home-hoy .k{display:block;font-size:13px;line-height:1.25;color:var(--home-card-ink-2)}
+.home-hoy b{font-size:18px}
+.acciones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:18px 16px 6px}
+.acc{background:transparent;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--ink);line-height:1.2;text-align:center}
+.acc-ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--acc-bg);color:var(--acc-ink)}
+.filas{padding:10px 16px;display:grid;gap:8px}
+.fila{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:16px;padding:12px 14px;border:1px solid var(--line)}
+.fila b{display:block;font-size:15px}.fila span{font-size:13.5px;color:var(--ink-2)}
+.f-ic{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center}
+.fila.espera{background:var(--wait-bg);border-color:transparent}.fila.espera .f-ic{background:var(--wait-mark);color:var(--wait-ic,var(--ink))}.fila.espera span{color:var(--wait-text)}
+.fila.ok .f-ic{background:var(--ok-bg);color:var(--ok-text)}
+.fila.neutra .f-ic{background:var(--paper-2);color:var(--ink-2)}
+
+.esp-body{padding:8px 20px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;flex:1}
+.pill-espera{display:inline-flex;gap:6px;align-items:center;background:var(--wait-bg);color:var(--wait-text);font-weight:700;font-size:14px;border-radius:999px;padding:6px 12px;margin-top:6px}
+.esp-monto{font-family:"Bricolage Grotesque";font-variation-settings:"opsz" 96,"wdth" 75;font-weight:800;font-size:46px;line-height:1.05;margin-top:10px}
+.esp-dest{font-size:18px;color:var(--ink-2)}
+.esp-card{background:var(--surface);border-radius:20px;padding:16px;margin-top:14px;width:100%;box-shadow:0 10px 30px -14px rgba(0,0,0,.25);border:1px solid var(--line)}
+.esp-k{font-size:14px;color:var(--ink-2)}
+.esp-cuenta{font-family:"Bricolage Grotesque";font-variation-settings:"opsz" 96,"wdth" 75;font-weight:800;font-size:40px;line-height:1.05}
+.esp-aaa{font-family:"Bricolage Grotesque";font-variation-settings:"opsz" 96,"wdth" 75;font-weight:800;font-size:30px;line-height:1;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;margin:6px 0 4px;display:flex;justify-content:center;align-items:baseline}
+.esp-aaa .gast{color:var(--line-strong);opacity:.5;font-size:.55em}
+.esp-cuando{font-weight:700;color:var(--wait-text);font-size:15px}
+.esp-nota{display:flex;gap:8px;align-items:center;text-align:left;background:var(--ok-bg);color:var(--ok-text);border-radius:14px;padding:10px 12px;font-size:14.5px;margin-top:12px;width:100%;font-weight:600}
+.btn-frenar{margin-top:auto;width:100%;background:var(--stop);color:var(--on-stop);font-weight:800;font-size:18px;border-radius:16px;min-height:58px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 0 var(--stop-edge)}
+.btn-sec{width:100%;background:var(--surface);color:var(--ink);border:1.5px solid var(--line-strong);font-weight:700;font-size:17px;border-radius:16px;min-height:52px;margin-top:12px}
+.esp-link{font-weight:600;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;margin-top:14px;color:var(--link,var(--ink))}
+
+.rec-wrap{padding:8px 20px 22px;display:flex;flex-direction:column;align-items:center;flex:1}
+.recibo{background:var(--recibo-bg);width:100%;border-radius:14px 14px 0 0;padding:18px 18px 104px;position:relative;font-family:"IBM Plex Mono",monospace;box-shadow:0 14px 30px -16px rgba(0,0,0,.3);border:1px solid var(--line)}
+.rec-head{display:flex;gap:10px;align-items:center;font-family:Figtree;padding-bottom:12px;border-bottom:2px dashed var(--line-strong)}
+.rec-head b{display:block;font-size:20px}.rec-head span{font-size:14px;color:var(--ok-text);font-weight:600}
+.rec-check{width:40px;height:40px;border-radius:50%;background:var(--ok-bg);color:var(--ok-text);display:grid;place-items:center;flex:none}
+.recibo dl{margin-top:10px}
+.recibo dl div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.recibo dt{color:var(--ink-2)}.recibo dd{font-weight:600;text-align:right}
+.sello{position:absolute;right:22px;bottom:26px;transform:rotate(-12deg);border:3px solid var(--sello);color:var(--sello);font-family:"Bricolage Grotesque";font-variation-settings:"wdth" 75;font-weight:800;font-size:30px;letter-spacing:.06em;padding:2px 12px 4px;border-radius:8px;line-height:1;text-align:center;background:color-mix(in srgb,var(--recibo-bg) 70%,transparent);mix-blend-mode:multiply}
+.sello small{display:block;font-family:"IBM Plex Mono";font-size:10px;letter-spacing:.08em;font-weight:600}
+.rec-dientes{position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 8px -2px,transparent 9px,var(--recibo-bg) 9.5px) 0 0/16px 10px}
+.btn-prim{margin-top:auto;width:100%;background:var(--btn);color:var(--on-btn);font-weight:800;font-size:18px;border-radius:16px;min-height:56px}
+.tel-recibo .esp-link{margin-top:14px}
+
+/* ---------- Swatches ---------- */
+.paleta{background:var(--paper);padding:56px 0 72px;border-top:1px solid var(--line)}
+.concepto{font-family:"Bricolage Grotesque";font-variation-settings:"opsz" 48,"wdth" 85;font-weight:600;font-size:24px;line-height:1.25;max-width:56ch;margin-top:14px}
+.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:28px}
+.sw{background:var(--surface);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.sw-c{height:86px;display:flex;align-items:flex-end;padding:10px 12px;font-family:"Bricolage Grotesque";font-weight:800;font-size:22px}
+.sw-t{padding:10px 12px;font-size:13px;display:grid;gap:2px}
+.sw-t b{font-size:14px}.sw-t code{font-family:"IBM Plex Mono";font-weight:600}.sw-t span{color:var(--ink-2)}
+@media(max-width:600px){.titular{font-size:46px}.bajada{font-size:18px}.panel{padding:20px;border-radius:24px}}
+
+.esp-peor{font-size:14px;color:var(--ink-2);margin-top:10px}.esp-peor b{color:var(--ink)}
+
+
+.deco-b{position:absolute;left:0;right:0;top:0;width:100%;height:230px;z-index:1}
+@media(max-width:700px){.deco-b{height:150px}}
+.dir-b .hero{padding-bottom:80px}
+.dir-b .palabra{margin-top:clamp(70px,9vw,130px)}
+.dir-b .palabra .w{text-shadow:0 .03em 0 #00573A}
+.dir-b .btn-hero{background:#FFFFFF;color:#00573A;box-shadow:0 4px 0 #00402A}
+.dir-b .link-hero{color:#fff}
+.dir-b .titular .acento{padding:0 .12em .02em}
+.dir-b .btn-nav{background:#006B45;color:#fff}
+.dir-b .home-top::after{content:"";position:absolute;right:-40px;bottom:-60px;width:220px;height:140px;border-radius:50%;background:#00965C;opacity:.55}
+.dir-b .resultado{border:2px solid #F2C46B}
+
+</style>
+</head>
+<body class="dir-b">
+<div class="banda-prac">● Modo práctica · Hoy Awanta funciona solo con dinero de prueba. <u>Qué significa</u></div>
+<section class="hero">
+  <svg class="deco-b" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H1440 V150 C 1300 200 1180 120 1040 150 S 760 230 560 170 S 200 120 0 190 Z" fill="#D7D9D4"/><path d="M0 0 H1440 V110 C 1250 150 1150 90 980 120 S 700 170 520 130 S 180 90 0 140 Z" fill="#C9CCC6"/></svg>
+  <header class="nav contenedor">
+    <span class="logo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor"/><rect x="3" y="10" width="18" height="2.2" fill="var(--logo-band)"/><rect x="10" y="9" width="4" height="5" rx="1" fill="var(--logo-band)"/></svg><span>awanta</span></span>
+    <nav><a>Cómo funciona</a><a>Qué NO hace</a><a>Preguntas</a></nav>
+    <a class="btn-nav">Probar sin dinero</a>
+  </header>
+  <div class="contenedor">
+    <h1 class="palabra"><span class="w">Awanta</span><span class="cola" aria-hidden="true"><span style="color:rgb(242,196,107);font-size:1.000em">a</span><span style="color:rgb(243,198,111);font-size:0.983em">a</span><span style="color:rgb(243,200,115);font-size:0.966em">a</span><span style="color:rgb(244,201,119);font-size:0.950em">a</span><span style="color:rgb(244,203,123);font-size:0.933em">a</span><span style="color:rgb(245,205,127);font-size:0.916em">a</span><span style="color:rgb(245,207,131);font-size:0.899em">a</span><span style="color:rgb(246,209,135);font-size:0.882em">a</span><span style="color:rgb(246,210,139);font-size:0.866em">a</span><span style="color:rgb(247,212,143);font-size:0.849em">a</span><span style="color:rgb(247,214,147);font-size:0.832em">a</span><span style="color:rgb(248,216,151);font-size:0.815em">a</span><span style="color:rgb(248,218,155);font-size:0.798em">a</span><span style="color:rgb(249,219,159);font-size:0.782em">a</span><span style="color:rgb(249,221,163);font-size:0.765em">a</span><span style="color:rgb(250,223,167);font-size:0.748em">a</span><span style="color:rgb(250,225,171);font-size:0.731em">a</span><span style="color:rgb(251,227,175);font-size:0.714em">a</span><span style="color:rgb(251,228,179);font-size:0.698em">a</span><span style="color:rgb(252,230,183);font-size:0.681em">a</span><span style="color:rgb(252,232,187);font-size:0.664em">a</span><span style="color:rgb(253,234,191);font-size:0.647em">a</span><span style="color:rgb(253,236,195);font-size:0.630em">a</span><span style="color:rgb(254,237,199);font-size:0.614em">a</span><span style="color:rgb(254,239,203);font-size:0.597em">a</span><span style="color:rgb(255,241,207);font-size:0.580em">a</span></span><span class="punto" aria-hidden="true"></span></h1>
+    <div class="hero-grid">
+      <div class="copy">
+        <p class="kicker">Tu baúl de dólares digitales <span class="wincha mini" aria-hidden="true"><i class="alta"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="alta"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></p>
+        <h2 class="titular">Aguanta. <span class="t2">Espérate un</span> <span class="acento">toque.</span></h2>
+        <p class="bajada">Lo grande espera. Si no fuiste tú, lo frenas.</p>
+        <div class="ctas"><a class="btn-hero">Probar sin dinero</a><a class="link-hero">Crear mi baúl</a></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><b>Pruébalo: cada «a» es una hora</b><span class="pill-ej">● Ejemplo</span></div>
+        <p class="panel-k">¿Cuánto sacas?</p>
+        <div class="chips"><span class="chip">20 USDC</span><span class="chip">300 USDC</span><span class="chip on">1,500 USDC</span></div>
+        <p class="panel-k">Tu baúl</p>
+        <div class="chips"><span class="chip">Tranquilo</span><span class="chip on">Equilibrado</span><span class="chip">Estricto</span></div>
+        <div class="resultado"><p class="res-t"><span class="res-ic"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>1,500 USDC espera 24 h</p><span class="wincha " aria-hidden="true"><i class="alta"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="alta"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="alta"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="alta"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="alta"></i></span><p class="res-s">Mientras espera, lo frenas. Sale el sábado a las 6:00 p. m.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="app">
+  <div class="contenedor">
+    <p class="kicker k-app">La app en esta paleta</p>
+    <div class="tels">
+<figure class="tel" aria-label="Inicio con saldo">
+  <div class="tel-bar"><span>9:41</span><span class="pill-prac">● Modo práctica</span></div>
+  <div class="home-top">
+    <p class="home-hola">Hola, Camila</p>
+    <p class="home-lbl">En tu baúl</p>
+    <p class="home-saldo">2,480 <small>USDC</small></p>
+    <p class="home-sub">dólares digitales</p>
+    <div class="home-hoy">
+      <div><span class="k">Puedes sacar hoy</span><b>30 USDC</b></div>
+      <div><span class="k">Si alguien entra hoy, arriesga</span><b>máx. 30 USDC</b></div>
+    </div>
+    
+  </div>
+  <div class="acciones">
+    <button class="acc"><span class="acc-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Recibir</button>
+    <button class="acc"><span class="acc-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20V8m0 0l-5 5m5-5l5 5M5 4h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Sacar</button>
+    <button class="acc"><span class="acc-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Llevar a soles</button>
+  </div>
+  <div class="filas">
+    <div class="fila espera"><span class="f-ic"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div><b>1,500 USDC a Mi Binance</b><span>Espera · sale en 23 h 41 min</span></div></div>
+    <div class="fila ok"><span class="f-ic"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Alertas activas</b><span>Te avisamos por Telegram</span></div></div>
+    <div class="fila neutra"><span class="f-ic"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 20a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div><b>Rosa, tu contadora</b><span>Solo puede frenar, nunca sacar</span></div></div>
+  </div>
+</figure>
+<figure class="tel tel-espera" aria-label="Retiro en espera">
+  <div class="tel-bar"><span>‹ Mi baúl</span><span class="pill-prac">● Modo práctica</span></div>
+  <div class="esp-body">
+    <span class="pill-espera"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Retiro en espera</span>
+    <p class="esp-monto">1,500 USDC</p>
+    <p class="esp-dest">a <b>Mi Binance</b> (…7Kq2)</p>
+    <div class="esp-card">
+      <span class="esp-k">Sale en</span>
+      <p class="esp-cuenta">23 h 41 min</p>
+      <p class="esp-aaa" aria-hidden="true"><span style="color:rgb(242,196,107);font-size:1.000em">a</span><span style="color:rgb(243,199,114);font-size:0.972em">a</span><span style="color:rgb(244,202,120);font-size:0.944em">a</span><span style="color:rgb(245,205,127);font-size:0.916em">a</span><span style="color:rgb(245,208,134);font-size:0.888em">a</span><span style="color:rgb(246,211,140);font-size:0.860em">a</span><span style="color:rgb(247,214,147);font-size:0.832em">a</span><span style="color:rgb(248,217,154);font-size:0.804em">a</span><span style="color:rgb(249,220,160);font-size:0.776em">a</span><span style="color:rgb(250,223,167);font-size:0.748em">a</span><span style="color:rgb(251,226,174);font-size:0.720em">a</span><span style="color:rgb(252,229,180);font-size:0.692em">a</span><span style="color:rgb(252,232,187);font-size:0.664em">a</span><span style="color:rgb(253,235,194);font-size:0.636em">a</span><span style="color:rgb(254,238,200);font-size:0.608em">a</span><span style="color:rgb(255,241,207);font-size:0.580em">a</span><span class="gast">aaaa</span></p>
+      <p class="esp-cuando">Mañana sábado, 6:00 p. m.</p>
+    </div>
+    <p class="esp-nota"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="2"/></svg> Mientras espera, tu plata sigue en tu baúl.</p>
+    <p class="esp-peor">Lo peor que puede pasar hoy: <b>máx. 30 USDC</b></p>
+    <button class="btn-frenar"><span class="frenar-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0v7.5m0-4a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L3.6 15.5a1.6 1.6 0 0 1 2.5-2L8 15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>No fui yo, frenar</button>
+    <button class="btn-sec">Fui yo, todo bien</button>
+    <a class="esp-link">¿Algo más raro? Poner todo a salvo</a>
+  </div>
+</figure>
+<figure class="tel tel-recibo" aria-label="Recibo con sello FRENADO">
+  <div class="tel-bar"><span>‹ Recibos</span><span class="pill-prac">● Modo práctica</span></div>
+  <div class="rec-wrap">
+    <div class="recibo">
+      <div class="rec-head"><span class="rec-check"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Retiro frenado</b><span>Tu plata sigue en tu baúl</span></div></div>
+      <dl>
+        <div><dt>Monto</dt><dd>1,500.00 USDC</dd></div>
+        <div><dt>Iba a</dt><dd>Mi Binance (…7Kq2)</dd></div>
+        <div><dt>Frenado</dt><dd>27 nov 2026 · 9:41 p. m.</dd></div>
+        <div><dt>Por</dt><dd>Camila (desde Telegram)</dd></div>
+        <div><dt>Código</dt><dd>4xK9…q2Lm</dd></div>
+      </dl>
+      <div class="sello" aria-label="Sello: frenado">FRENADO<small>awanta · 27 nov</small></div>
+      <div class="rec-dientes" aria-hidden="true"></div>
+    </div>
+    <button class="btn-prim">Compartir recibo</button>
+    <a class="esp-link">Ver prueba pública</a>
+  </div>
+</figure></div>
+  </div>
+</section>
+<section class="paleta">
+  <div class="contenedor">
+    <p class="kicker">Paleta B · Lomas</p>
+    <p class="concepto">En invierno, el cielo panza de burro de Lima no da sol, pero su garúa hace florecer las lomas: el cerro gris se vuelve verde. Eso es Awanta: lo que aguanta, florece. Gris de neblina arriba, verde de loma abajo; la espera, en ámbar.</p>
+    <div class="sws">
+    <div class="sw"><div class="sw-c" style="background:#00804F;color:#FFFFFF">Aa</div>
+    <div class="sw-t"><b>Verde loma (dominante)</b><code>#00804F</code><span>Fondo de marca, saldo. Blanco 5.0:1</span></div></div>
+    <div class="sw"><div class="sw-c" style="background:#006B45;color:#FFFFFF">Aa</div>
+    <div class="sw-t"><b>Loma honda</b><code>#006B45</code><span>Botón principal, palabra. Blanco 6.59:1</span></div></div>
+    <div class="sw"><div class="sw-c" style="background:#D7D9D4;color:#0E1A14">Aa</div>
+    <div class="sw-t"><b>Neblina (panza de burro)</b><code>#D7D9D4</code><span>Cielo del hero, fondos. Tinta 12.55:1</span></div></div>
+    <div class="sw"><div class="sw-c" style="background:#0E1A14;color:#FFFFFF">Aa</div>
+    <div class="sw-t"><b>Tinta</b><code>#0E1A14</code><span>Texto principal</span></div></div>
+    <div class="sw"><div class="sw-c" style="background:#7A4D06;color:#FFFFFF">Aa</div>
+    <div class="sw-t"><b>Ámbar espera</b><code>#7A4D06</code><span>Texto de espera. 6.17:1 sobre su fondo</span></div></div>
+    <div class="sw"><div class="sw-c" style="background:#F2C46B;color:#0E1A14">Aa</div>
+    <div class="sw-t"><b>Espera marca</b><code>#F2C46B</code><span>Marcas de hora (decorativo)</span></div></div>
+    <div class="sw"><div class="sw-c" style="background:#A3443A;color:#FFFFFF">Aa</div>
+    <div class="sw-t"><b>Ladrillo (solo frenar)</b><code>#A3443A</code><span>Frenar y sello. Blanco 6.10:1</span></div></div>
+    <div class="sw"><div class="sw-c" style="background:#3346A0;color:#FFFFFF">Aa</div>
+    <div class="sw-t"><b>Añil cuaderno (práctica)</b><code>#3346A0</code><span>Solo Modo práctica</span></div></div></div>
+  </div>
+</section>
+</body>
+</html>
