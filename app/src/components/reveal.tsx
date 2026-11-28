@@ -26,7 +26,7 @@ export function Reveal({
     }
     const rect = el.getBoundingClientRect();
     if (rect.top < window.innerHeight) return; // ya visible al cargar: no lo escondemos
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setArmed(true);
     const io = new IntersectionObserver(
       (entries) => {

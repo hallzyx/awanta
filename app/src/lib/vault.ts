@@ -311,7 +311,7 @@ class MockVaultClient implements VaultClient {
     this.write({
       ...withReceipt,
       retiros: v.retiros.map((x) =>
-        x.id === id ? { ...x, estado: "frenado", frenadoPor: quien, cerradoEl: r.creadoEl, reciboId: r.id } : x,
+        x.id === id ? { ...x, estado: "frenado", frenadoPor: "ti", cerradoEl: r.creadoEl, reciboId: r.id } : x,
       ),
     });
     return r;
@@ -333,7 +333,7 @@ class MockVaultClient implements VaultClient {
       saldo: 0,
       // Poner todo a salvo deja sin efecto los retiros en espera: ya no hay plata que sacar.
       retiros: v.retiros.map((x) =>
-        x.estado === "esperando" ? { ...x, estado: "frenado", frenadoPor: "Poner todo a salvo", cerradoEl: now } : x,
+        x.estado === "esperando" ? { ...x, estado: "frenado", frenadoPor: "ti", cerradoEl: now } : x,
       ),
     });
     return r;

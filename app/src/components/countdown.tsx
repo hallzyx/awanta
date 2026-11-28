@@ -37,7 +37,7 @@ export function Countdown({
     if (now - lastAnnounce.current >= 10_000) {
       lastAnnounce.current = now;
       // Anuncio espaciado para lectores de pantalla (no en cada segundo).
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+       
       setAnnounce(`${t.p4.saleEn} ${r.spoken}`);
     }
   }, [now, r.spoken]);
