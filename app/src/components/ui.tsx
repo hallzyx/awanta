@@ -103,7 +103,7 @@ export function TopBar({ back, title }: { back?: { href: string; label: string }
       ) : (
         <Link href="/" className="-ml-1 inline-flex min-h-touch items-center gap-2 rounded-md px-1">
           <AwantaSymbol size={30} />
-          <span className="font-display text-xl font-semibold tracking-[-0.01em]">{title ?? "awanta"}</span>
+          <span className="wordmark text-[22px]">{title ?? "awanta"}</span>
         </Link>
       )}
       <PracticeChip />

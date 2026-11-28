@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { AwantaLogo } from "@/components/brand";
 import { IconCheck, IconCopy, IconExternal, IconInfo, IconShare } from "@/components/icons";
+import { quienSello, Recibo, ReciboBarras, ReciboFila, ReciboRegla, Sello } from "@/components/recibo";
 import { Screen, Skeleton, TopBar } from "@/components/ui";
 import { t } from "@/copy/es-PE";
-import { formatFechaHora, formatUSDC, ult4 } from "@/lib/format";
+import { formatFechaCorta, formatFechaHora, formatHora, formatUSDC, ult4 } from "@/lib/format";
 import { useVault } from "@/lib/store";
 import type { Receipt, ReceiptRow } from "@/lib/types";
 
@@ -110,85 +110,97 @@ function ReceiptView() {
     } catch {}
   };
 
+  const creado = new Date(r.creadoEl);
+  const sello = r.tipo === "frenado" ? { hora: formatHora(creado).toUpperCase(), quien: quienSello(r.quien), cae: true } : undefined;
+
   return (
     <Screen>
-      <article aria-labelledby="recibo-titulo" className="animate-rise">
-        <div className="overflow-hidden rounded-t-lg bg-white shadow-2">
-          <p className="bg-practica-100 px-4 py-2 text-center text-xs font-semibold text-practica-700">{t.p6.sello}</p>
-          <div className="grid justify-items-center gap-2 px-5 pb-4 pt-6 text-center">
-            <span className="grid h-[88px] w-[88px] animate-pop place-items-center rounded-full bg-calma-700 text-white">
-              <IconCheck size={44} strokeWidth={2.6} />
+      <Recibo
+        encabezado={t.p6.encabezado}
+        meta={[`${t.p6.codigoCorto} …${r.id.slice(-6).toUpperCase()}`, formatFechaCorta(creado).toUpperCase()]}
+        labelledBy="recibo-titulo"
+        className="animate-rise"
+      >
+        <div className="flex items-center gap-3">
+          {r.tipo !== "frenado" && (
+            <span className="grid h-11 w-11 shrink-0 animate-pop place-items-center rounded-full bg-calma-700 text-white" aria-hidden="true">
+              <IconCheck size={24} strokeWidth={2.8} />
             </span>
-            <h1 id="recibo-titulo" className="font-display text-2xl font-semibold">
-              {t.p6.tipo[r.tipo]}
-            </h1>
-            <p className="num text-3xl font-bold tracking-[-0.02em]">{formatUSDC(r.monto)} USDC</p>
-          </div>
-          <dl className="mx-5 grid gap-2.5 border-t border-dashed border-arena-200 py-4">
-            {rowsFor(r).map((row) => (
-              <div key={row.label} className="flex justify-between gap-4">
-                <dt className="text-tinta-700">{row.label}</dt>
-                <dd className="num text-right font-semibold">{row.value}</dd>
-              </div>
-            ))}
-            <div className="flex items-center justify-between gap-4">
-              <dt className="text-tinta-700">{t.p6.codigo}</dt>
-              <dd className="flex items-center gap-1">
-                <span className="num whitespace-nowrap font-mono text-sm font-semibold">
-                  …{r.id.slice(-6)}
-                </span>
-                {!publico && (
-                  <button
-                    type="button"
-                    className="inline-flex min-h-touch items-center gap-1 rounded-md px-2 font-semibold text-calma-700 hover:bg-calma-50"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(r.id);
-                        setCopied("codigo");
-                      } catch {}
-                    }}
-                  >
-                    <IconCopy size={16} />
-                    {copied === "codigo" ? t.p6.copiado : t.p6.copiar}
-                  </button>
-                )}
-              </dd>
-            </div>
-          </dl>
-
-          {!publico && (
-            <div className="grid gap-3 border-t border-dashed border-arena-200 px-5 py-4">
-              <button type="button" className="btn btn-primary" onClick={share}>
-                <IconShare size={20} />
-                {copied === "enlace" ? t.p6.enlaceCopiado : canShare ? t.p6.compartir : t.p6.copiarEnlace}
-              </button>
-              {r.firma ? (
-                <a
-                  className="btn-link justify-center"
-                  href={`https://explorer.solana.com/tx/${r.firma}?cluster=devnet`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t.p6.prueba} <IconExternal size={16} />
-                </a>
-              ) : (
-                <p className="flex items-start gap-2 rounded-md bg-practica-100 p-3 text-xs text-practica-700">
-                  <IconInfo size={18} className="shrink-0" />
-                  {t.p6.pruebaSimulada}
-                </p>
-              )}
-              <p className="text-xs text-tinta-500">{t.p6.pruebaNota}</p>
-            </div>
           )}
-          {publico && (
-            <div className="grid justify-items-center gap-1 border-t border-dashed border-arena-200 px-5 py-4 text-center">
-              <AwantaLogo size={24} />
-              <p className="text-xs text-tinta-500">{t.p6.publicoPie}</p>
-            </div>
-          )}
+          <h1 id="recibo-titulo" className={`font-display text-[1.875rem] font-bold leading-[1.05] ${r.tipo === "frenado" ? "text-tinta-900" : "text-calma-700"}`}>
+            {t.p6.tipo[r.tipo]}
+          </h1>
         </div>
-        <div className="receipt-edge" aria-hidden="true" />
-      </article>
+        <p className="num mt-2 font-recibo text-[2.25rem] font-bold leading-none tracking-[-0.03em]">
+          {formatUSDC(r.monto, { decimals: true })}
+          <small className="ml-1.5 text-[15px] tracking-normal">USDC</small>
+        </p>
+
+        {sello ? <Sello {...sello} /> : <ReciboRegla />}
+        <dl>
+          {rowsFor(r).map((row) => (
+            <ReciboFila key={row.label} as="div" label={row.label} value={row.value} />
+          ))}
+          <div className="flex flex-wrap items-center justify-between gap-x-2 py-1 font-recibo text-[15px] sm:text-[16px]">
+            <dt>{t.p6.codigo}</dt>
+            <dd className="flex items-center gap-1">
+              <span className="num whitespace-nowrap font-bold">…{r.id.slice(-6)}</span>
+              {!publico && (
+                <button
+                  type="button"
+                  className="inline-flex min-h-touch items-center gap-1 rounded-md px-2 font-ui font-semibold text-calma-700 hover:bg-calma-50"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(r.id);
+                      setCopied("codigo");
+                    } catch {}
+                  }}
+                >
+                  <IconCopy size={16} />
+                  {copied === "codigo" ? t.p6.copiado : t.p6.copiar}
+                </button>
+              )}
+            </dd>
+          </div>
+        </dl>
+
+        {/* El rótulo de Modo práctica se imprime como una línea del recibo (y va como píldora arriba) */}
+        <hr className="recibo-regla-doble mb-2.5 mt-4" />
+        <p className="text-center font-recibo text-[13px] font-semibold tracking-[0.05em] text-practica-700">
+          {t.p6.sello.toUpperCase()}
+        </p>
+        <hr className="recibo-regla-doble mb-4 mt-2.5" />
+
+        {!publico && (
+          <div className="grid gap-3">
+            <button type="button" className="btn btn-tinta" onClick={share}>
+              <IconShare size={20} />
+              {copied === "enlace" ? t.p6.enlaceCopiado : canShare ? t.p6.compartir : t.p6.copiarEnlace}
+            </button>
+            {r.firma ? (
+              <a
+                className="btn btn-linea"
+                href={`https://explorer.solana.com/tx/${r.firma}?cluster=devnet`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t.p6.prueba} <IconExternal size={16} />
+                <span className="sr-only">(se abre en otra pestaña)</span>
+              </a>
+            ) : (
+              <p className="flex items-start gap-2 rounded-md bg-practica-100 p-3 text-xs text-practica-700">
+                <IconInfo size={18} className="shrink-0" />
+                {t.p6.pruebaSimulada}
+              </p>
+            )}
+            <p className="text-xs text-recibo-gris">{t.p6.pruebaNota}</p>
+          </div>
+        )}
+        <p className="mt-5 text-center font-recibo text-[12px] leading-relaxed tracking-[0.05em] text-recibo-gris">
+          {t.p6.pie}
+        </p>
+        <ReciboBarras />
+      </Recibo>
 
       {!publico && trasFrenar && (
         <div className="grid gap-2 rounded-lg border border-arena-200 bg-arena-100 p-4">

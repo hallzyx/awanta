@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Fraunces } from "next/font/google";
+import { Bricolage_Grotesque, Figtree, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
 const ui = Figtree({
@@ -8,11 +8,19 @@ const ui = Figtree({
   variable: "--font-figtree",
   display: "swap",
 });
-const display = Fraunces({
+// Voz (dirección C): Bricolage Grotesque variable con ejes de ancho y tamaño óptico.
+// La palabra estirada usa wdth 75 + opsz 96; los titulares, wdth 80–90.
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-fraunces",
+  axes: ["opsz", "wdth"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+// Prueba (dirección B): solo recibos, códigos y montos de recibo.
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-plex-mono",
   display: "swap",
 });
 
@@ -48,7 +56,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FAF6EF",
+  themeColor: "#DCDDD9",
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
@@ -56,11 +64,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-PE" className={`${ui.variable} ${display.variable}`}>
-      <body className="bg-arena-50 font-ui text-tinta-900 antialiased">
+    <html lang="es-PE" className={`${ui.variable} ${display.variable} ${mono.variable}`}>
+      <body className="bg-bg font-ui text-tinta-900 antialiased">
         <a
           href="#contenido"
-          className="sr-only z-50 rounded-md bg-calma-700 px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-50 rounded-md bg-tinta-900 px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Saltar al contenido
         </a>

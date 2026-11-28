@@ -1,6 +1,26 @@
-// Logo y símbolo de Awanta (docs/design/logo). Inline para que hereden la fuente Fraunces cargada.
+// Logo y símbolo de Awanta (docs/design/logo): el baúl con el reloj de arena en el broche.
+// Rediseño v2: el wordmark pasa de Fraunces a Bricolage Grotesque 800 y el símbolo se usa
+// en tinta (calma queda disponible). Inline para que herede la fuente cargada con next/font.
 
-export function AwantaSymbol({ size = 32, title }: { size?: number; title?: string }) {
+const TONOS = {
+  tinta: { cuerpo: "#111413", ventana: "#F6F5F1" },
+  calma: { cuerpo: "#1F5C55", ventana: "#FAF6EF" },
+} as const;
+
+export function AwantaSymbol({
+  size = 32,
+  title,
+  tone = "tinta",
+  ventana,
+}: {
+  size?: number;
+  title?: string;
+  tone?: keyof typeof TONOS;
+  /** Color del hueco del broche (el fondo sobre el que va). */
+  ventana?: string;
+}) {
+  const c = TONOS[tone];
+  const v = ventana ?? c.ventana;
   return (
     <svg
       width={size}
@@ -11,26 +31,22 @@ export function AwantaSymbol({ size = 32, title }: { size?: number; title?: stri
       aria-label={title}
       focusable="false"
     >
-      <path d="M10 28V24C10 15 19.5 10 32 10S54 15 54 24V28Z" fill="#1F5C55" />
-      <rect x="10" y="31" width="44" height="23" rx="5" fill="#1F5C55" />
-      <rect x="24.5" y="22" width="15" height="20" rx="4.5" fill="#FAF6EF" />
-      <path d="M28.5 25.5h7L32 31.5Z" fill="#1F5C55" opacity=".35" />
+      <path d="M10 28V24C10 15 19.5 10 32 10S54 15 54 24V28Z" fill={c.cuerpo} />
+      <rect x="10" y="31" width="44" height="23" rx="5" fill={c.cuerpo} />
+      <rect x="24.5" y="22" width="15" height="20" rx="4.5" fill={v} />
+      <path d="M28.5 25.5h7L32 31.5Z" fill={c.cuerpo} opacity=".35" />
       <path d="M32 32.5l3.5 6h-7Z" fill="#D9A03F" />
-      <path d="M28 25h8M28 39h8" stroke="#1F5C55" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M28 25h8M28 39h8" stroke={c.cuerpo} strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
 }
 
-/** Logo horizontal: símbolo + «awanta» (Fraunces 600, minúsculas). */
-export function AwantaLogo({ size = 32, mono = false }: { size?: number; mono?: boolean }) {
+/** Logo horizontal: símbolo + «awanta» (Bricolage Grotesque 800, minúsculas). */
+export function AwantaLogo({ size = 32, mono = false, ventana }: { size?: number; mono?: boolean; ventana?: string }) {
   return (
     <span className="inline-flex items-center gap-2" aria-label="Awanta" role="img">
-      {mono ? <MonoSymbol size={size} /> : <AwantaSymbol size={size} />}
-      <span
-        aria-hidden="true"
-        className="font-display font-semibold tracking-[-0.02em]"
-        style={{ fontSize: size * 0.72, lineHeight: 1 }}
-      >
+      {mono ? <MonoSymbol size={size} /> : <AwantaSymbol size={size} ventana={ventana} />}
+      <span aria-hidden="true" className="wordmark" style={{ fontSize: size * 0.74, lineHeight: 1 }}>
         awanta
       </span>
     </span>

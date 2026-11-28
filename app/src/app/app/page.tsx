@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { AwantaSymbol } from "@/components/brand";
+import { Estiron } from "@/components/estiron";
 import { Screen, Spinner, TopBar } from "@/components/ui";
 import { t } from "@/copy/es-PE";
 import { useVault } from "@/lib/store";
@@ -21,6 +21,14 @@ function Welcome() {
     router.push("/app/panel");
   };
 
+  // P1 va sobre el cielo «panza de burro» (como la landing); P2–P6 van sobre papel.
+  useEffect(() => {
+    document.documentElement.dataset.cielo = "true";
+    return () => {
+      delete document.documentElement.dataset.cielo;
+    };
+  }, []);
+
   useEffect(() => {
     if (params.get("probar") === "1" && !auto.current) {
       auto.current = true;
@@ -32,55 +40,56 @@ function Welcome() {
 
   return (
     <>
+      {/* P1 va sobre el cielo «panza de burro», como la landing; P2–P6 van sobre papel */}
       <TopBar />
-      <Screen className="gap-6">
-        <div className="mt-4 grid place-items-center" aria-hidden="true">
-          <div className="grid h-44 w-44 place-items-center rounded-full bg-[radial-gradient(circle_at_50%_45%,#DDEDE8,#FAF6EF_70%)]">
-            <AwantaSymbol size={108} />
-          </div>
+      <Screen className="gap-5">
+        <div className="mt-2">
+          <Estiron
+            horas={24}
+            estirarAlEntrar
+            label={t.p1.palabraLabel}
+            style={{ ["--estiron-size" as string]: "clamp(84px, 26vw, 128px)" }}
+          />
+          <p className="mt-2 text-[15px] font-semibold text-tinta-700">{t.p1.palabraNota}</p>
         </div>
         <div className="grid gap-3">
-          <h1 className="font-display text-[2rem] font-semibold leading-[1.12] tracking-[-0.015em]">{t.p1.titulo}</h1>
+          <h1 className="t-oral text-[34px]">{t.p1.titulo}</h1>
           <p className="text-md text-tinta-700">{t.p1.sub}</p>
         </div>
-        <ol className="grid gap-3" aria-label={t.p1.pasosLabel}>
+        <ol className="grid gap-2.5 border-t-2 border-tinta-900 pt-4" aria-label={t.p1.pasosLabel}>
           {t.p1.pasos.map((p, i) => (
-            <li
-              key={p}
-              className="flex animate-rise items-start gap-3"
-              style={{ animationDelay: `${i * 150}ms` }}
-            >
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-calma-100 text-xs font-bold text-calma-700">
-                {i + 1}
+            <li key={p} className="flex items-baseline gap-3">
+              <span className="font-recibo text-sm font-bold text-tinta-700" aria-hidden="true">
+                0{i + 1}
               </span>
               <span>{p}</span>
             </li>
           ))}
         </ol>
 
-        <div className="mt-auto grid gap-3">
+        <div className="mt-auto grid gap-3 pt-2">
           {loading ? (
-            <div className="btn btn-secondary" aria-busy="true">
+            <div className="btn btn-pill btn-linea" aria-busy="true">
               <Spinner /> {t.global.cargando}
             </div>
           ) : vault ? (
-            <Link href="/app/panel" className="btn btn-primary">
+            <Link href="/app/panel" className="btn btn-pill btn-tinta">
               {t.p1.ctaEntrar}
             </Link>
           ) : (
-            <Link href="/app/crear" className="btn btn-primary">
+            <Link href="/app/crear" className="btn btn-pill btn-tinta">
               {t.p1.ctaCrear}
             </Link>
           )}
-          <button type="button" className="btn btn-secondary" onClick={probar} disabled={trying} aria-busy={trying}>
+          <button type="button" className="btn btn-pill btn-linea" onClick={probar} disabled={trying} aria-busy={trying}>
             {trying ? <Spinner /> : null}
             {t.p1.ctaProbar}
           </button>
-          <p className="text-center text-xs text-tinta-500">{t.p1.ctaProbarNota}</p>
+          <p className="text-center text-xs text-tinta-700">{t.p1.ctaProbarNota}</p>
         </div>
         <div className="grid justify-items-center gap-1 text-center">
-          <p className="text-xs text-tinta-500">{t.p1.pie}</p>
-          <Link href="/#que-puede" className="btn-link text-sm">
+          <p className="text-xs font-semibold text-tinta-700">{t.p1.pie}</p>
+          <Link href="/#que-no-hace" className="btn-link text-sm text-tinta-900 hover:text-black">
             {t.global.queNoHaceLink}
           </Link>
         </div>

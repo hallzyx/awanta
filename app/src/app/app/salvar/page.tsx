@@ -55,7 +55,7 @@ export default function SalvarPage() {
             <span className="grid h-[88px] w-[88px] animate-pop place-items-center rounded-full bg-calma-700 text-white">
               <IconCheck size={44} strokeWidth={2.6} />
             </span>
-            <h1 className="font-display text-[1.875rem] font-semibold leading-tight">
+            <h1 className="font-display text-[1.875rem] font-bold leading-tight">
               {t.p5.ok(formatUSDC(receipt.monto), receipt.destino?.nombre ?? "")}
             </h1>
             <p className="text-md text-tinta-700">{t.p5.okSub}</p>
@@ -114,7 +114,7 @@ export default function SalvarPage() {
         <div className="grid h-[120px] place-items-center" aria-hidden="true">
           <span className="block h-[88px] w-[88px] animate-breathe rounded-full bg-calma-100 shadow-[0_0_0_14px_rgba(31,92,85,0.07)]" />
         </div>
-        <h1 className="text-center font-display text-[1.875rem] font-semibold leading-[1.15] tracking-[-0.01em]">
+        <h1 className="text-center font-display text-[2.125rem] font-bold leading-[1.08]">
           {t.p5.titulo}
         </h1>
 

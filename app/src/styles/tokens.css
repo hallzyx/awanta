@@ -1,8 +1,10 @@
 /* ==========================================================================
-   Awanta · Design tokens v1 (solo modo claro)
-   Dirección: "Vecino sereno" · ver 01-brand.md y 02-tokens.md
-   Fuentes (Google Fonts), pegar en <head> o usar next/font/google:
-   https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap
+   Awanta · Design tokens v2 (solo modo claro)
+   v1 «Vecino sereno» (01-brand.md, 02-tokens.md) + rediseño «Awantaaa» (C, la voz)
+   con el comprobante (B, la prueba): docs/design/redesign/01-recommendation.md
+   Fuentes con next/font/google (app/src/app/layout.tsx):
+   Figtree 400–700 (interfaz) · Bricolage Grotesque opsz 12–96, wdth 75–100 (titulares y la palabra)
+   · IBM Plex Mono 400/600/700 (solo recibos, códigos y montos de recibo). Fraunces ya no se usa.
    ========================================================================== */
 
 :root {
@@ -14,7 +16,7 @@
   --arena-400: #8E8676;  /* borde de campos: 3.61:1 sobre blanco (UI ≥ 3:1) */
 
   /* Tinta: textos */
-  --tinta-900: #1C2826;  /* texto principal: 14.12:1 sobre arena-50 */
+  --tinta-900: #111413;  /* texto principal (v2, antes #1C2826): 17.0:1 sobre papel, 13.6:1 sobre cielo */
   --tinta-700: #3D4A47;  /* texto secundario: 8.59:1 sobre arena-50 */
   --tinta-500: #5E6966;  /* texto de apoyo: 5.29:1 sobre arena-50 */
 
@@ -42,8 +44,23 @@
 
   --blanco: #FFFFFF;
 
+  /* ---------- Rediseño v2 · Voz (C «Awantaaa») ---------- */
+  --cielo:        #DCDDD9;  /* fondo landing y P1: «panza de burro». Tinta encima 13.6:1 */
+  --cielo-2:      #CDCFCA;  /* bordes de controles sobre papel; «a» apagadas (decorativo) */
+  --papel:        #F6F5F1;  /* fondo de app P2–P6 (más claro y neutro que arena-50) */
+  --tinta-600:    #4C5250;  /* texto secundario sobre cielo: 5.85:1 (tinta-500 da 4.17:1: NO usarlo sobre cielo) */
+  --espera-a-ini: #8A5A10;  /* primera «a» del estirón (4.33:1 sobre cielo, ≥ 3:1 texto grande) */
+  --espera-a-fin: #D9A03F;  /* última «a» (1.7:1: SOLO decorativa, aria-hidden; el dato va en texto) */
+  --espera-txt:   #704708;  /* texto ámbar: 7.4:1 sobre papel, 5.9:1 sobre cielo */
+
+  /* ---------- Rediseño v2 · Prueba (B «El comprobante») ---------- */
+  --recibo-bg:    #FFFDF7;
+  --recibo-raya:  #B9B6AE;  /* reglas discontinuas (decorativas) */
+  --recibo-gris:  #4F5452;  /* texto secundario del recibo: 7.58:1 */
+  --sello:        var(--frenar-600); /* sello FRENADO: 5.99:1 sobre recibo-bg */
+
   /* ---------- Alias semánticos (usar estos en componentes) ---------- */
-  --bg:             var(--arena-50);
+  --bg:             var(--papel);
   --surface:        var(--blanco);
   --surface-sunken: var(--arena-100);
   --text:           var(--tinta-900);
@@ -68,7 +85,8 @@
   --focus:          var(--calma-700);
 
   /* ---------- Tipografía ---------- */
-  --font-display: var(--font-fraunces, "Fraunces"), Georgia, "Times New Roman", serif; /* títulos emocionales */
+  --font-display: var(--font-bricolage, "Bricolage Grotesque"), var(--font-figtree, "Figtree"), system-ui, sans-serif; /* titulares y la palabra (opsz 96, wdth 75, wght 700–800) */
+  --font-recibo: var(--font-plex-mono, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", Menlo, monospace; /* solo recibos, códigos y montos de recibo */
   --font-ui: var(--font-figtree, "Figtree"), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* todo lo demás, números incluidos */
 
   --text-xs:   0.875rem;  /* 14 px · solo rótulos/metadatos, nunca instrucciones */
@@ -79,6 +97,9 @@
   --text-2xl:  1.875rem;  /* 30 px · títulos de pantalla */
   --text-3xl:  2.5rem;    /* 40 px · saldo */
   --text-4xl:  3.25rem;   /* 52 px · cuenta regresiva */
+  --display-xxl: clamp(84px, 15vw, 228px); /* la palabra (landing) */
+  --display-xl:  clamp(40px, 4.6vw, 72px); /* titulares orales */
+  --tracking-display: -0.01em;
 
   --leading-tight: 1.15;
   --leading-snug:  1.3;
@@ -107,6 +128,7 @@
   --radius-lg: 16px;   /* tarjetas */
   --radius-xl: 24px;   /* hojas, modales */
   --radius-full: 999px;
+  --radius-pill: 999px;  /* botones de la landing y P1 */
 
   /* ---------- Sombras (tinte cálido, nunca negro puro) ---------- */
   --shadow-1: 0 1px 2px rgba(60, 45, 20, .06), 0 1px 1px rgba(60, 45, 20, .04);

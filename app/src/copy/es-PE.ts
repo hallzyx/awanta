@@ -43,6 +43,8 @@ export const t = {
     ctaProbarNota: "Entra a un baúl de ejemplo con 2,480 USDC de prueba.",
     ctaEntrar: "Entrar a mi baúl",
     pie: "Código abierto · Awanta nunca puede mover tu plata.",
+    palabraLabel: "Awanta: un retiro grande espera 24 horas",
+    palabraNota: "Cada «a» es una hora: un retiro grande espera 24 h.",
   },
   onb: {
     progreso: (n: number) => `Paso ${n} de 6`,
@@ -163,6 +165,7 @@ export const t = {
     esperaPractica: "60 s en práctica",
     peorCaso: (limite: string) =>
       `Si alguien entra a tu cuenta, arriesga como máx. ${limite} USDC hoy. Lo demás espera y lo puedes frenar.`,
+    peorLinea: "LO PEOR QUE PUEDE PASAR HOY",
     pendiente: (monto: string) => `${monto} USDC en espera`,
     pendienteSale: (r: string) => `Sale en ${r}`,
     pendienteLista: "Ya puede salir",
@@ -285,6 +288,9 @@ export const t = {
   },
   p6: {
     sello: "Modo práctica · dinero de prueba",
+    encabezado: "RECIBO DE TU BAÚL",
+    codigoCorto: "RECIBO",
+    pie: "*** CÓDIGO ABIERTO · REGLAS PÚBLICAS ***",
     tipo: {
       frenado: "Retiro frenado",
       enviado: "Enviado",

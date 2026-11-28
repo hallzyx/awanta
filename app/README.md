@@ -1,6 +1,16 @@
 # Awanta · web (landing + app)
 
-Next.js 16 (App Router) + TypeScript + Tailwind 3. Diseño «Vecino sereno» según `docs/design/` (tokens, componentes, pantallas y copy). Solo modo claro.
+Next.js 16 (App Router) + TypeScript + Tailwind 3. Solo modo claro.
+
+**Diseño v2 «Awantaaa»** (`docs/design/redesign/01-recommendation.md`): el nombre es la interfaz. Cada «a» después de «Awanta» es una hora de espera (20 USDC → «Awanta.»; 1,500 USDC en Equilibrado → 24 «a»; Estricto → 72). La voz (C) grita en la bienvenida y susurra en la emergencia; la prueba es un **comprobante** (B) con sello FRENADO. Base de la v1 «Vecino sereno» en `docs/design/` (componentes, pantallas y copy).
+
+| Pieza | Dónde |
+|---|---|
+| Tokens v2 (`--cielo`, `--papel`, `--tinta-900 #111413`, `--espera-a-ini/fin`, `--espera-txt`, `--recibo-*`, `--sello`, `--display-xxl/xl`, `--radius-pill`) | `src/styles/tokens.css`, `tailwind.config.ts` |
+| Fuentes (`next/font`): Figtree (interfaz), Bricolage Grotesque opsz+wdth (titulares, wordmark, la palabra), IBM Plex Mono (solo recibos). Fraunces ya no se usa | `src/app/layout.tsx` |
+| `<Estiron horas size="hero"\|"inline">`: la palabra estirada. Ajuste al ancho por CSS (`100cqw ÷ ancho natural`), estimación en el servidor y medida real cuando carga la fuente; nunca se parte ni desborda; `role="img"` + `aria-label` con el dato real; las «a» son `aria-hidden`; sin bucles; `prefers-reduced-motion` sin estirón ni transición | `src/components/estiron.tsx` |
+| `<Recibo>`, `<ReciboFila>`, `<ReciboTotal>`, `<Sello>`: comprobante compartido por P6 y la landing | `src/components/recibo.tsx` |
+| Fondo «panza de burro» con grano | landing y P1 (`.bg-cielo-grano`, `html[data-cielo]`) |
 
 > **Modo práctica.** La app de hoy es una **simulación en el navegador**: no se conecta a Phantom ni a ninguna red, y no mueve dinero real. Todo se rotula así en la interfaz.
 
@@ -38,20 +48,20 @@ npm run build && npx next start -p 3100 &
 NODE_PATH=$(npm root -g) node scripts/screenshots.cjs http://localhost:3100   # requiere Playwright global
 ```
 
-Se guardan en `docs-screenshots/` (390 px y 1440 px: landing, P3, P4, P5 y extras).
+Hace scroll por toda la página antes de cada captura. Se guardan en `docs-screenshots/` a 390 y 1440 px: `landing` (completa), `landing-hero`, `landing-chico` («Awanta.»), `landing-estricto` (72 «a»), `landing-frenado` (diálogo + recibo con sello), `p1-bienvenida`, `p3-panel`, `p4-retiro`, `p5-salvar`, `p6-recibo`; y a 390 px `p2-reglas`, `p5-listo`, `p7-soles`.
 
 ## Rutas
 
 | Ruta | Pantalla |
 |---|---|
-| `/` | Landing: hero, cómo funciona en 30 s (con demo interactiva de «Frenar»), historia de Camila, presets, qué puede y qué NO puede, confianza, preguntas, aviso de Modo práctica, CTA |
-| `/app` | P1 Bienvenida. `/app?probar=1` carga el baúl de ejemplo y entra al panel |
-| `/app/crear` | Onboarding O2–O8: conectar (simulado) → reglas → cuenta de rescate → persona de confianza → alertas → confirmar → listo → guardar |
-| `/app/panel` | P3 Panel: saldo, «puedes sacar hoy», peor caso, retiros en espera, estado, Recibir/Sacar/Llevar a soles, Poner todo a salvo, simulador de «retiro que no hiciste» |
+| `/` | Landing en cinco momentos: 1) la palabra + «Pruébalo: cada "a" es una hora de espera» (monto × preset), 2) el diálogo del sábado (botón «No fui yo, frenar» que funciona en Modo práctica y deja un recibo con sello), 3) «Lo que queda escrito»: el comprobante con partidas, «LO PEOR QUE PUEDE PASAR HOY 30.00», «NO INCLUYE» (`#que-no-hace`), 4) preguntas como conversación, 5) cierre «Awanta.» + aviso de Modo práctica (`#modo-practica`) |
+| `/app` | P1 Bienvenida sobre cielo: la palabra se estira una vez (24 «a», 1.2 s). `/app?probar=1` carga el baúl de ejemplo y entra al panel |
+| `/app/crear` | Onboarding O2–O8: conectar (simulado) → reglas (cada preset con su línea de «a»: 12/24/72) → cuenta de rescate → persona de confianza → alertas → confirmar → listo → guardar |
+| `/app/panel` | P3 Panel: saldo en Bricolage 800, «LO PEOR QUE PUEDE PASAR HOY» como línea de comprobante, retiros en espera, estado, Recibir/Sacar/Llevar a soles, Poner todo a salvo, simulador de «retiro que no hiciste» |
 | `/app/sacar` | Flujo Sacar: instantáneo dentro del límite o retiro con espera anunciado antes de confirmar |
-| `/app/retiro?id=…` | P4 Retiro en espera: cuenta regresiva real, «No fui yo, frenar» con confirmación ligera, «Fui yo», «Ya puede salir / Enviar ahora» |
+| `/app/retiro?id=…` | P4 Retiro en espera: monto y destino primero (sin círculo ni píldora), cuenta regresiva real con las «a» que quedan a 32 px (decorativas; en Modo práctica se apaga una cada 2.5 s), «No fui yo, frenar» con confirmación ligera, «Fui yo», «Ya puede salir / Enviar ahora» |
 | `/app/salvar` | P5 Poner todo a salvo: «Respira», frenar primero, destino fijo, mantener presionado 3 s (teclado y alternativa en dos pasos) |
-| `/app/recibo/[id]` | P6 Recibo; `?ver=publico` muestra la versión sin acciones |
+| `/app/recibo/[id]` | P6 Recibo como comprobante: Plex Mono, reglas discontinuas, borde dentado, sello «FRENADO · hora · POR quién» que cae una vez (0.35 s), Modo práctica impreso como línea y como píldora; `?ver=publico` muestra la versión sin acciones |
 | `/app/soles` | P7 Llevar a soles: banda fija «VISTA PREVIA · No conectado a ningún exchange» arriba y abajo, tipo de cambio «(ejemplo)» |
 
 ## Estructura
@@ -59,7 +69,7 @@ Se guardan en `docs-screenshots/` (390 px y 1440 px: landing, P3, P4, P5 y extra
 ```
 src/
   app/            rutas (landing en page.tsx, app en app/…), layout, OG image, robots, sitemap
-  components/     ui (TopBar, PracticeChip, Sheet…), countdown, hold-button, presets, account-field, brand, landing-demo
+  components/     ui (TopBar, PracticeChip, Sheet…), estiron, recibo, countdown, hold-button, presets, account-field, brand, landing-hero, landing-sabado
   copy/           es-PE.ts (app) y landing.ts: todo el texto de UI, para revisar vocabulario en un solo lugar
   lib/
     types.ts      tipos de dominio (baúl, retiro en espera, recibo…)
@@ -67,7 +77,7 @@ src/
     vault.ts      interfaz VaultClient + implementación simulada (localStorage)
     store.tsx     VaultProvider / useVault / useNow
     format.ts     formatUSDC, ult4, formatHoraSalida, formatRemaining…
-  styles/tokens.css  copia de docs/design/tokens.css
+  styles/tokens.css  tokens v1 (docs/design/tokens.css) + v2 del rediseño (fuente de verdad)
 ```
 
 ## Conectar el programa (siguiente paso)

@@ -63,6 +63,16 @@
   .btn-secondary {
     @apply border-[1.5px] border-arena-400 bg-white text-tinta-900 hover:bg-arena-100;
   }
+  /* v2: píldora (landing y P1) y primario en tinta (la voz de la marca) */
+  .btn-pill {
+    @apply rounded-pill px-6 font-bold;
+  }
+  .btn-tinta {
+    @apply border-2 border-tinta-900 bg-tinta-900 text-papel hover:bg-black;
+  }
+  .btn-linea {
+    @apply border-2 border-tinta-900 bg-transparent text-tinta-900 hover:bg-tinta-900/5;
+  }
   .btn-auto {
     @apply w-auto;
   }
@@ -183,12 +193,238 @@
   transform: none;
 }
 
-/* Borde dentado del recibo */
-.receipt-edge {
-  height: 12px;
-  background:
-    linear-gradient(135deg, #fff 6px, transparent 0) 0 0 / 12px 12px repeat-x,
-    linear-gradient(-135deg, #fff 6px, transparent 0) 0 0 / 12px 12px repeat-x;
+/* ==========================================================================
+   Rediseño v2 · La voz (C «Awantaaa»)
+   ========================================================================== */
+
+/* Titulares en Bricolage: un poco condensados, tamaño óptico automático */
+.font-display {
+  font-stretch: 88%;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.02em;
+}
+/* Wordmark «awanta»: Bricolage 800, un poco condensado */
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 85%;
+  font-variation-settings: "wdth" 85;
+  letter-spacing: -0.03em;
+}
+/* Saldo (P3) y cuenta regresiva (P4): Bricolage 800 */
+.saldo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 85%;
+  font-variation-settings: "wdth" 85;
+  letter-spacing: -0.03em;
+}
+/* Titulares orales grandes (landing, P1): más condensados y apretados */
+.t-oral {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 80%;
+  font-variation-settings: "wdth" 80;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+/* Líneas del diálogo del sábado (landing) */
+.dialogo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 82%;
+  font-variation-settings: "wdth" 82;
+  font-size: clamp(28px, 3.6vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  max-width: 22ch;
+}
+/* Cielo «panza de burro» con grano de neblina (landing y P1) */
+.bg-cielo-grano {
+  background-color: var(--cielo);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.012' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 720px;
+}
+
+/* ---------- La palabra estirada: <Estiron> (components/estiron.tsx) ----------
+   El ajuste al ancho es CSS puro: 100cqw (ancho del contenedor) dividido por el ancho
+   natural de las «a» en em (--w) y de la raíz «Awanta» (--root). El servidor pone una
+   estimación; el cliente la reemplaza por la medida real cuando la fuente carga. Si la
+   estimación falla, la fila nunca se parte (nowrap) ni desborda la página (overflow). */
+.estiron-box {
+  display: block;
+  container-type: inline-size;
+  container-name: estiron;
+  width: 100%;
+  max-width: 100%;
+}
+.estiron {
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  font-variation-settings: "wdth" 75, "opsz" 96;
+  letter-spacing: var(--tracking-display);
+  line-height: 0.86;
+  color: var(--tinta-900);
+}
+.estiron-hero {
+  font-size: var(--estiron-size, var(--display-xxl));
+  height: 1.02em;
+  padding-top: 0.04em;
+}
+.estiron-root {
+  flex: none;
+}
+.estiron-as {
+  flex: none;
+  font-size: max(0px, min(1em, calc((100cqw - var(--root, 0) * 1em - 6px) / var(--w-m, var(--w, 1)))));
+  transition: font-size 420ms var(--ease-out);
+}
+.estiron-run {
+  display: inline-flex;
+  align-items: baseline;
+  letter-spacing: -0.04em;
+}
+.estiron-a {
+  display: inline-block;
+}
+.estiron-dot {
+  color: var(--tinta-900);
+  letter-spacing: 0;
+}
+.estiron-a--in {
+  animation: estiron-in 380ms var(--ease-out) both;
+}
+@keyframes estiron-in {
+  from {
+    opacity: 0;
+    transform: translateX(-0.35em) scaleX(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Pantallas angostas: las «a» bajan a su propia línea (controlado, nunca un salto del navegador) */
+@container estiron (max-width: 760px) {
+  .estiron-hero {
+    flex-wrap: wrap;
+    height: 1.56em;
+    align-content: flex-start;
+  }
+  .estiron-hero[data-espera="true"] .estiron-as {
+    flex-basis: 100%;
+    height: 0.66em;
+    margin-top: 0.04em;
+    display: flex;
+    align-items: flex-end;
+    font-size: max(0px, min(0.82em, calc((100cqw - 6px) / var(--w-m, var(--w, 1)))));
+  }
+  .estiron-hero[data-espera="true"] .estiron-run {
+    line-height: 0.8;
+  }
+}
+html[data-cielo="true"] body {
+  background-color: var(--cielo);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.012' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 720px;
+}
+.estiron-centro .estiron {
+  justify-content: center;
+}
+/* Landing en móvil: la palabra más grande que el mínimo de --display-xxl (como la maqueta C) */
+@media (max-width: 900px) {
+  .estiron-landing {
+    --estiron-size: clamp(84px, 27vw, 160px);
+  }
+}
+/* Tamaño inline (P2, P4): solo las «a», volumen bajo; la primera mide 32 px */
+.estiron-inline {
+  font-size: 40px;
+  height: 36px;
+  align-items: flex-end;
+}
+.estiron-inline .estiron-as {
+  font-size: max(0px, min(1em, calc((100cqw - 2px) / var(--w-m, var(--w, 1)))));
+}
+
+/* ==========================================================================
+   Rediseño v2 · La prueba (B «El comprobante»): <Recibo> (components/recibo.tsx)
+   ========================================================================== */
+.recibo-wrap {
+  filter: drop-shadow(0 18px 22px rgba(20, 30, 28, 0.16)) drop-shadow(0 1px 1px rgba(20, 30, 28, 0.08));
+}
+.recibo {
+  position: relative;
+  background: var(--recibo-bg);
+  color: var(--tinta-900);
+  /* Borde dentado abajo (papel térmico cortado) */
+  -webkit-mask:
+    linear-gradient(#000, #000) top / 100% calc(100% - 13px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 22px 13px repeat-x;
+  mask:
+    linear-gradient(#000, #000) top / 100% calc(100% - 13px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 22px 13px repeat-x;
+}
+.recibo-regla {
+  border: 0;
+  border-top: 2px dashed var(--recibo-raya);
+}
+.recibo-regla-doble {
+  border: 0;
+  border-top: 3px double var(--tinta-900);
+}
+.recibo-puntos {
+  flex: 1 1 16px;
+  min-width: 16px;
+  border-bottom: 2px dotted #9e9a90;
+  transform: translateY(-0.3em);
+}
+.recibo-barras {
+  height: 40px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--tinta-900) 0 2px,
+    transparent 2px 4px,
+    var(--tinta-900) 4px 7px,
+    transparent 7px 9px,
+    var(--tinta-900) 9px 10px,
+    transparent 10px 14px
+  );
+}
+/* Sello de jebe FRENADO: cae una sola vez (0.35 s). Textura de tinta con máscara de ruido. */
+.sello {
+  position: relative;
+  pointer-events: none;
+  border: 5px solid var(--sello);
+  color: var(--sello);
+  font-family: var(--font-recibo);
+  font-weight: 700;
+  text-align: center;
+  padding: 6px 14px 7px;
+  border-radius: 8px;
+  line-height: 1.1;
+  opacity: 0.92;
+  transform: rotate(-7deg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.7'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.7'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.sello-cae {
+  animation: sello-cae 350ms cubic-bezier(0.3, 1.6, 0.5, 1) 250ms both;
+}
+@keyframes sello-cae {
+  from {
+    opacity: 0;
+    transform: rotate(-7deg) scale(1.6);
+  }
+  to {
+    opacity: 0.92;
+    transform: rotate(-7deg) scale(1);
+  }
 }
 
 /* Hojas (dialog nativo) */
@@ -246,6 +482,10 @@ dialog.sheet[open] {
   .sand-bottom { animation: none !important; transform: scaleY(0.45); }
   .sand-stream, .hourglass-turn { animation: none !important; }
   .reveal { opacity: 1; transform: none; }
+  /* La palabra no se estira ni cambia de tamaño animada; el sello aparece ya puesto */
+  .estiron-a--in { animation: none !important; }
+  .estiron-as { transition: none !important; }
+  .sello-cae { animation: none !important; opacity: 0.92; transform: rotate(-7deg); }
   /* La barra del hold no anima: el progreso se muestra con números 3, 2, 1 */
   .hold[data-holding="true"] .hold-fill {
     transform: scaleX(0);

@@ -80,9 +80,9 @@ export default function PanelPage() {
           <h1 id="saldo" className="font-medium text-tinta-700">
             {t.p3.saldoLabel}
           </h1>
-          <p className="num text-[2.75rem] font-bold leading-[1.1] tracking-[-0.02em]">
+          <p className="num saldo text-[3.25rem] leading-[1] sm:text-[3.5rem]">
             {formatUSDC(vault.saldo, { decimals: true })}{" "}
-            <span className="text-lg font-semibold tracking-normal text-tinta-700">USDC</span>
+            <span className="font-ui text-lg font-semibold tracking-normal text-tinta-700">USDC</span>
           </p>
           <p className="text-xs text-tinta-500">{t.p3.saldoSub(preset.nombre)}</p>
         </section>
@@ -128,10 +128,24 @@ export default function PanelPage() {
               </div>
             </div>
 
-            <div className="flex items-start gap-3 rounded-lg border border-calma-100 bg-calma-50 px-4 py-3.5">
-              <IconLock className="mt-0.5 shrink-0 text-calma-700" />
-              <p>{t.p3.peorCaso(formatUSDC(Math.min(preset.limiteDiario, vault.saldo)))}</p>
-            </div>
+            {/* «Lo peor que puede pasar hoy» como línea de comprobante (B) */}
+            <section aria-labelledby="peor" className="rounded-lg bg-recibo-bg px-4 py-1 shadow-1">
+              <hr className="recibo-regla-doble mt-3" />
+              <div className="flex items-baseline justify-between gap-3 py-2 font-recibo">
+                <h2 id="peor" className="max-w-[17ch] text-[13px] font-bold leading-snug tracking-[0.05em]">
+                  {t.p3.peorLinea}
+                </h2>
+                <p className="num whitespace-nowrap text-[30px] font-bold leading-none tracking-[-0.03em]">
+                  {formatUSDC(Math.min(preset.limiteDiario, vault.saldo), { decimals: true })}
+                  <small className="ml-1 text-[13px] tracking-normal">USDC</small>
+                </p>
+              </div>
+              <hr className="recibo-regla-doble" />
+              <p className="flex items-start gap-2 py-3 text-[15px] text-tinta-700">
+                <IconLock size={18} className="mt-0.5 shrink-0 text-calma-700" />
+                {t.p3.peorCaso(formatUSDC(Math.min(preset.limiteDiario, vault.saldo)))}
+              </p>
+            </section>
             {limiteUsado && <InfoNote>{t.p3.limiteUsado(formatUSDC(preset.limiteDiario), `${preset.esperaHoras} h`)}</InfoNote>}
           </>
         )}

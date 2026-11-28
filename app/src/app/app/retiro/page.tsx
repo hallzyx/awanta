@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Countdown } from "@/components/countdown";
-import { Hourglass } from "@/components/brand";
 import { IconCheck, IconHand, IconLock } from "@/components/icons";
 import { InfoNote, Screen, Sheet, Skeleton, Spinner, TopBar } from "@/components/ui";
 import { t } from "@/copy/es-PE";
 import { formatHora, formatRemaining, formatUSDC, ult4 } from "@/lib/format";
+import { PRESETS } from "@/lib/mock";
 import { useNow, useVault } from "@/lib/store";
 import type { PendingWithdrawal } from "@/lib/types";
 
@@ -87,7 +87,7 @@ function RetiroView() {
 }
 
 function Withdrawal({ wd }: { wd: PendingWithdrawal }) {
-  const { client } = useVault();
+  const { client, vault } = useVault();
   const router = useRouter();
   const now = useNow(1000);
   const [confirm, setConfirm] = useState(false);
@@ -123,40 +123,34 @@ function Withdrawal({ wd }: { wd: PendingWithdrawal }) {
 
   return (
     <Screen>
-      <div className="grid justify-items-center gap-2 text-center">
-        <span className="grid h-[72px] w-[72px] place-items-center rounded-full bg-espera-100">
-          {wd.estado === "esperando" && !lista ? (
-            <Hourglass size={44} duration={6} />
-          ) : (
-            <IconCheck size={32} className="text-calma-700" />
-          )}
-        </span>
+      {/* Sin círculo ni píldora: el monto y el destino primero (rediseño v2) */}
+      <div className="grid gap-1.5 pt-2 text-center">
         {wd.estado === "esperando" ? (
-          <span className={`chip ${lista ? "chip-safe" : "chip-wait"}`}>{lista ? t.p4.listoSalir : t.p4.chip}</span>
-        ) : wd.estado === "frenado" ? (
-          <span className="chip chip-safe">
-            <IconCheck size={14} strokeWidth={3} />
-            {t.p4.frenado(wd.frenadoPor ?? "ti", wd.cerradoEl ? formatHora(new Date(wd.cerradoEl)) : "")}
-          </span>
+          <p className={`font-semibold ${lista ? "text-calma-700" : "text-espera-txt"}`}>
+            {lista ? t.p4.listoSalir : t.p4.chip}
+          </p>
         ) : (
-          <span className="chip chip-safe">
+          <p className="chip chip-safe justify-self-center">
             <IconCheck size={14} strokeWidth={3} />
-            {t.p4.enviado}
-          </span>
+            {wd.estado === "frenado"
+              ? t.p4.frenado(wd.frenadoPor ?? "ti", wd.cerradoEl ? formatHora(new Date(wd.cerradoEl)) : "")
+              : t.p4.enviado}
+          </p>
         )}
-        <h1 className="num text-3xl font-bold tracking-[-0.02em]">{formatUSDC(wd.monto)} USDC</h1>
-        <p className="text-lg text-tinta-700">
-          a <b className="text-tinta-900">{wd.destino.nombre}</b>{" "}
-          <span className="num">(…{ult4(wd.destino.direccion)})</span>
-        </p>
+        <h1>
+          <span className="num saldo block text-[2.75rem] leading-[1.05]">{formatUSDC(wd.monto)} USDC</span>
+          <span className="mt-1 block text-xl font-medium text-tinta-700">
+            a <b className="text-tinta-900">{wd.destino.nombre}</b> <span className="num">(…{ult4(wd.destino.direccion)})</span>
+          </span>
+        </h1>
         {wd.pedidoPor === "desconocido" && wd.estado === "esperando" && (
-          <p className="chip chip-wait">{t.p4.pedidoPorOtro}</p>
+          <p className="chip chip-wait justify-self-center">{t.p4.pedidoPorOtro}</p>
         )}
       </div>
 
       {wd.estado === "esperando" && !lista && (
         <>
-          <Countdown pedidoEl={wd.pedidoEl} saleEl={wd.saleEl} />
+          <Countdown pedidoEl={wd.pedidoEl} saleEl={wd.saleEl} aes={vault ? PRESETS[vault.presetId].esperaHoras : 24} />
           <p className="flex items-start gap-2.5 rounded-md bg-calma-50 px-3.5 py-3">
             <IconLock size={22} className="mt-0.5 shrink-0 text-calma-700" />
             {t.p4.calma}

@@ -1,15 +1,19 @@
 import type { Config } from "tailwindcss";
 
-// Tokens: docs/design/02-tokens.md §8 (fuente de verdad: src/styles/tokens.css)
+// Tokens: docs/design/02-tokens.md §8 + rediseño v2 (fuente de verdad: src/styles/tokens.css)
 export default {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
         arena: { 50: "#FAF6EF", 100: "#F3ECDF", 200: "#E2D9C8", 400: "#8E8676" },
-        tinta: { 500: "#5E6966", 700: "#3D4A47", 900: "#1C2826" },
+        tinta: { 500: "#5E6966", 600: "#4C5250", 700: "#3D4A47", 900: "#111413" },
+        // Rediseño v2 (docs/design/redesign/01-recommendation.md)
+        cielo: { DEFAULT: "#DCDDD9", 2: "#CDCFCA" },
+        papel: "#F6F5F1",
+        recibo: { bg: "#FFFDF7", raya: "#B9B6AE", gris: "#4F5452" },
         calma: { 50: "#EEF6F3", 100: "#DDEDE8", 700: "#1F5C55", 800: "#174640" },
-        espera: { 100: "#F7EBD3", 300: "#F2C46B", 400: "#D9A03F", 700: "#8A5A10" },
+        espera: { 100: "#F7EBD3", 300: "#F2C46B", 400: "#D9A03F", 700: "#8A5A10", txt: "#704708" },
         frenar: { 50: "#F8E9E6", 100: "#F0D3CE", 600: "#A3443A", 700: "#86352D" },
         practica: { 100: "#E6ECF5", 700: "#2F4C7A" },
         bg: "var(--bg)",
@@ -18,7 +22,8 @@ export default {
         stop: { DEFAULT: "var(--stop)", hover: "var(--stop-hover)", bg: "var(--stop-bg)", text: "var(--stop-text)" },
       },
       fontFamily: {
-        display: ["var(--font-display)", "Georgia", "serif"],
+        display: ["var(--font-display)"],
+        recibo: ["var(--font-recibo)"],
         ui: ["var(--font-ui)", "system-ui", "sans-serif"],
       },
       fontSize: {
@@ -32,8 +37,10 @@ export default {
         "3xl": ["var(--text-3xl)", { lineHeight: "1.1" }],
         "4xl": ["var(--text-4xl)", { lineHeight: "1.05" }],
         "5xl": ["clamp(2.5rem, 6vw + 1rem, 4.5rem)", { lineHeight: "1.04" }],
+        "display-xl": ["var(--display-xl)", { lineHeight: "0.98" }],
+        "display-xxl": ["var(--display-xxl)", { lineHeight: "0.86" }],
       },
-      borderRadius: { sm: "8px", md: "12px", lg: "16px", xl: "24px" },
+      borderRadius: { sm: "8px", md: "12px", lg: "16px", xl: "24px", pill: "999px" },
       boxShadow: {
         1: "var(--shadow-1)",
         2: "var(--shadow-2)",
