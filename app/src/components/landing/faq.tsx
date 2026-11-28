@@ -1,9 +1,9 @@
-import { mano, REPO_URL } from "@/copy/landing-mano";
+import { REPO_URL, type LandingDict } from "@/i18n/landing";
 import { SectionHead } from "./section-head";
 
 /** Acordeón nativo (<details>/<summary>): accesible con teclado y lector sin JavaScript. */
-export function Faq() {
-  const f = mano.faq;
+export function Faq({ t }: { t: LandingDict }) {
+  const f = t.faq;
   return (
     <section id="preguntas" className="m-section m-section--nube" aria-labelledby="preguntas-titulo">
       <div className="m-wrap m-faq">
@@ -11,7 +11,7 @@ export function Faq() {
           <SectionHead id="preguntas-titulo" eyebrow={f.eyebrow} title={f.titulo} />
           <a className="m-faq__more" href={`${REPO_URL}/issues`} target="_blank" rel="noopener noreferrer">
             {f.otra}
-            <span className="m-sr"> {mano.footer.externo}</span>
+            <span className="m-sr"> {t.footer.externo}</span>
           </a>
         </div>
         <div className="m-faq__list" data-reveal>

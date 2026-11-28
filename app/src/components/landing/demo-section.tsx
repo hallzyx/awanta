@@ -1,9 +1,9 @@
-import { mano } from "@/copy/landing-mano";
+import type { LandingDict } from "@/i18n/landing";
 import { HoldDemo } from "./hold-demo";
 import { SectionHead } from "./section-head";
 
-export function DemoSection() {
-  const d = mano.demo;
+export function DemoSection({ t }: { t: LandingDict }) {
+  const d = t.demo;
   return (
     <section id="prueba" className="m-section m-section--azul m-demo-sec" aria-labelledby="prueba-titulo">
       <div className="m-wrap m-split">
@@ -16,7 +16,7 @@ export function DemoSection() {
           </ul>
         </div>
         <div className="m-split__media" data-reveal>
-          <HoldDemo />
+          <HoldDemo d={d} />
         </div>
       </div>
     </section>

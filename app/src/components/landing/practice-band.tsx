@@ -1,8 +1,8 @@
-import { mano } from "@/copy/landing-mano";
+import type { LandingDict } from "@/i18n/landing";
 
 /** Banda superior: Modo práctica siempre visible, con la luz lima (lo activo ahora). */
-export function PracticeBand() {
-  const b = mano.banda;
+export function PracticeBand({ t }: { t: LandingDict }) {
+  const b = t.banda;
   return (
     <div className="m-band" role="note" aria-label={b.luz}>
       <div className="m-wrap m-band__in">

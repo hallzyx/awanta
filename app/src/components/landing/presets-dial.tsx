@@ -1,15 +1,25 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { mano, PRESET_ORDER, PRESETS, type PresetKey } from "@/copy/landing-mano";
+import type { LandingDict } from "@/i18n/landing";
+import { tpl } from "@/i18n/tpl";
+
+type PresetKey = "tranquilo" | "equilibrado" | "estricto";
+
+// Valores reales de la app (src/lib/presets.ts · PRD §8.2); los nombres vienen del diccionario.
+const PRESETS: Record<PresetKey, { limite: number; horas: number; giro: number }> = {
+  tranquilo: { limite: 100, horas: 12, giro: -60 },
+  equilibrado: { limite: 30, horas: 24, giro: 0 },
+  estricto: { limite: 10, horas: 72, giro: 60 },
+};
+const PRESET_ORDER: PresetKey[] = ["tranquilo", "equilibrado", "estricto"];
 import { Knob } from "./palm";
 
 /**
  * Perilla de reglas: Tranquilo · Equilibrado · Estricto. Un radiogroup accesible (flechas,
  * Inicio y Fin) que gira la perilla y muestra qué cambia, con montos de ejemplo.
  */
-export function PresetsDial() {
-  const r = mano.reglas;
+export function PresetsDial({ r, presets }: { r: LandingDict["reglas"]; presets: LandingDict["presets"] }) {
   const [sel, setSel] = useState<PresetKey>("equilibrado");
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
   const p = PRESETS[sel];
@@ -56,22 +66,22 @@ export function PresetsDial() {
               className="m-dial__opt"
               onClick={() => choose(k)}
             >
-              {PRESETS[k].nombre}
+              {presets[k].nombre}
             </button>
           ))}
         </div>
-        <p className="m-dial__para">{p.para}</p>
+        <p className="m-dial__para">{presets[sel].para}</p>
       </div>
 
       <div className="m-dial__out" aria-live="polite">
         <dl className="m-dial__stats">
           <div className="m-dial__stat">
             <dt>{r.alToque}</dt>
-            <dd>{r.alToqueValor(p.limite)}</dd>
+            <dd>{tpl(r.alToqueValor, { n: p.limite })}</dd>
           </div>
           <div className="m-dial__stat">
             <dt>{r.espera}</dt>
-            <dd>{r.esperaValor(p.horas)}</dd>
+            <dd>{tpl(r.esperaValor, { h: p.horas })}</dd>
           </div>
         </dl>
         <div className="m-dial__ex">
@@ -83,7 +93,7 @@ export function PresetsDial() {
                 <li key={ex.que} className={toque ? "is-toque" : "is-espera"}>
                   <span className="m-dial__ex-que">{ex.que}</span>
                   <span className="m-dial__ex-monto">${ex.monto}</span>
-                  <span className="m-dial__ex-res">{toque ? r.resultadoToque : r.resultadoEspera(p.horas)}</span>
+                  <span className="m-dial__ex-res">{toque ? r.resultadoToque : tpl(r.resultadoEspera, { h: p.horas })}</span>
                 </li>
               );
             })}

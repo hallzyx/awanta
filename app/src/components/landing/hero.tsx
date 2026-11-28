@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { mano } from "@/copy/landing-mano";
+import type { LandingDict } from "@/i18n/landing";
 import { Palm } from "./palm";
 import { PhoneMock } from "./phone-mock";
 
-export function Hero() {
-  const h = mano.hero;
+export function Hero({ t, appHref }: { t: LandingDict; appHref: string }) {
+  const h = t.hero;
   return (
     <section className="m-hero" aria-labelledby="hero-titulo">
       <div className="m-wrap m-hero__grid">
@@ -19,7 +19,7 @@ export function Hero() {
             {h.bajada}
           </p>
           <div className="m-hero__ctas m-enter" style={{ ["--d" as string]: "180ms" }}>
-            <Link href="/app" prefetch={false} className="m-btn m-btn--light">
+            <Link href={appHref} prefetch={false} className="m-btn m-btn--light">
               {h.cta1}
               <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
                 <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -43,7 +43,7 @@ export function Hero() {
         <div className="m-hero__visual">
           <Palm className="m-hero__palm" />
           <div className="m-hero__phone m-enter m-enter--rise" style={{ ["--d" as string]: "120ms" }}>
-            <PhoneMock label={h.phoneLabel} />
+            <PhoneMock label={h.phoneLabel} p={t.phone} />
           </div>
         </div>
       </div>

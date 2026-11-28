@@ -1,8 +1,8 @@
-import { mano } from "@/copy/landing-mano";
+import type { LandingDict } from "@/i18n/landing";
 
 /** Guiño: una franja con una cuerda y tres nudos. Una frase, nada más. */
-export function QuipuStrip() {
-  const q = mano.quipu;
+export function QuipuStrip({ t }: { t: LandingDict }) {
+  const q = t.quipu;
   return (
     <aside className="m-quipu" aria-label={q.etiqueta}>
       <svg className="m-quipu__cord" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">

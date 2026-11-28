@@ -1,4 +1,4 @@
-import { mano } from "@/copy/landing-mano";
+import type { LandingDict } from "@/i18n/landing";
 import { Cord, Knob, Palm } from "./palm";
 
 function Arrow({ up = false }: { up?: boolean }) {
@@ -21,8 +21,7 @@ function Arrow({ up = false }: { up?: boolean }) {
  * un retiro esperando con la cuerda y el botón «Mantén la palma». Es una imagen: para lectores
  * de pantalla se resume en `label`.
  */
-export function PhoneMock({ label }: { label: string }) {
-  const p = mano.phone;
+export function PhoneMock({ label, p }: { label: string; p: LandingDict["phone"] }) {
   return (
     <div className="m-phone" role="img" aria-label={label}>
       <div className="m-phone__screen">

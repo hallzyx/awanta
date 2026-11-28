@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { mano } from "@/copy/landing-mano";
+import type { Lang } from "@/i18n/config";
+import type { LandingDict } from "@/i18n/landing";
+import { LangLinks } from "../lang-switch";
 import { Wordmark } from "./wordmark";
 
-export function SiteNav() {
-  const n = mano.nav;
+export function SiteNav({ t, lang, appHref, langHrefs }: { t: LandingDict; lang: Lang; appHref: string; langHrefs: Record<Lang, string> }) {
+  const n = t.nav;
   return (
     <header className="m-nav">
       <div className="m-wrap m-nav__in">
@@ -19,7 +21,8 @@ export function SiteNav() {
             ))}
           </ul>
         </nav>
-        <Link href="/app" prefetch={false} className="m-btn m-btn--light m-btn--sm m-nav__cta">
+        <LangLinks lang={lang} hrefs={langHrefs} label={t.idioma.grupo} className="m-nav__lang" />
+        <Link href={appHref} prefetch={false} className="m-btn m-btn--light m-btn--sm m-nav__cta">
           <span className="m-only-sm">{n.cta}</span>
           <span className="m-only-lg">{n.ctaLargo}</span>
         </Link>

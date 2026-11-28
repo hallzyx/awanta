@@ -8,7 +8,9 @@ import { Sheet } from "@/components/app/sheet";
 import { TopBar, useNeedVault } from "@/components/app/shell";
 import { Button, ErrorNote, Note, Skeleton } from "@/components/app/ui";
 import { app } from "@/copy/app";
-import { formatEspera, money, parseMonto, shortAddress } from "@/lib/format";
+import { avisoPractica, esperaCorta } from "@/lib/countdown";
+import { formatHora, formatSalida, money, parseMonto, shortAddress } from "@/lib/format";
+import { esperaPresetSegundos } from "@/lib/presets";
 import { useNow, useVault } from "@/lib/store";
 import { disponibleHoy, enEspera } from "@/lib/vault";
 import type { NamedAccount } from "@/lib/types";
@@ -50,7 +52,18 @@ export default function SacarPage() {
   const valido = Number.isFinite(monto) && monto > 0;
   const noAlcanza = valido && monto > libre + 1e-9;
   const alToque = valido && !noAlcanza && monto <= disp + 1e-9 && !forzarEspera;
-  const espera = formatEspera(vault.esperaSegundos);
+  // La espera que se muestra es la del modo; en Modo práctica la cadena espera menos (60 s) y el
+  // reloj va acelerado (ver src/lib/countdown.ts). Con espera real, las dos son iguales.
+  const esperaCadena = vault.esperaSegundos;
+  const esperaModo = esperaPresetSegundos(vault.presetId, esperaCadena);
+  const espera = esperaCorta(esperaModo);
+  const aviso = avisoPractica({ factor: esperaModo / esperaCadena, esperaMostradaSeg: esperaModo, esperaCadenaSeg: esperaCadena });
+  const salida =
+    now === null
+      ? null
+      : aviso
+        ? `${aviso.replace(/\.$/, "")}; en la red sale a las ${formatHora(new Date(now + esperaCadena * 1000))}`
+        : `Sale el ${formatSalida(new Date(now + esperaModo * 1000))}`;
 
   const destino: NamedAccount =
     dest === "billetera"
@@ -154,6 +167,11 @@ export default function SacarPage() {
                     ? "Va a otra cuenta, así que espera."
                     : `Pasa lo que sale al toque hoy (${money(disp)}).`}{" "}
                   Mientras espera, tú o tu persona de confianza pueden frenarlo.
+                  {salida && (
+                    <span className="ma-small ma-muted" style={{ display: "block", marginTop: 6 }}>
+                      {salida}
+                    </span>
+                  )}
                 </Note>
               )}
             </div>
@@ -212,10 +230,10 @@ export default function SacarPage() {
           {!alToque && (
             <ul className="ma-stack ma-stack--sm ma-small">
               <li className="ma-row">
-                <Clock width={18} height={18} /> Con plata real, esta espera sería de horas, no segundos.
+                <Clock width={18} height={18} style={{ flex: "none" }} /> {salida ?? `Espera ${espera}.`}
               </li>
               <li className="ma-row">
-                <Check width={18} height={18} /> {app.hold.frenar.replace("Mantén", "Si cambias de idea: mantén")}.
+                <Check width={18} height={18} style={{ flex: "none" }} /> {app.hold.frenar.replace("Mantén", "Si cambias de idea: mantén")}.
               </li>
             </ul>
           )}

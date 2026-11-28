@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Ayuda" };
 const PASOS = [
   { t: "Guardas", d: "Pasas USDC de prueba de tu billetera a tu baúl. Tu baúl tiene reglas públicas que nadie puede saltarse, ni nosotros." },
   { t: "Lo chico sale al toque", d: "Hasta tu límite del día sale al instante, solo a tu propia billetera." },
-  { t: "Lo grande espera", d: "Lo que pasa el límite espera unas horas (60 s en Modo práctica). En ese rato, tú o tu persona de confianza lo frenan manteniendo la palma." },
+  { t: "Lo grande espera", d: "Lo que pasa el límite espera unas horas (en Modo práctica el reloj va acelerado y pasa en 1 minuto). En ese rato, tú o tu persona de confianza lo frenan manteniendo la palma." },
 ];
 
 const FAQ = [

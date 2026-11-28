@@ -1,10 +1,11 @@
-import { mano } from "@/copy/landing-mano";
+import type { LandingDict } from "@/i18n/landing";
 import { Cord, Palm } from "./palm";
 import { SectionHead } from "./section-head";
 
 /** Mini-pantallas decorativas: el dato ya está en el texto de cada paso. */
-function IlusGuardas() {
-  const i = mano.como.ilus;
+type Ilus = LandingDict["como"]["ilus"];
+
+function IlusGuardas({ i }: { i: Ilus }) {
   return (
     <div className="m-ilus m-ilus--guardas" aria-hidden="true">
       <span className="m-ilus__pill m-ilus__pill--app">{i.app}</span>
@@ -22,8 +23,7 @@ function IlusGuardas() {
   );
 }
 
-function IlusEspera() {
-  const i = mano.como.ilus;
+function IlusEspera({ i }: { i: Ilus }) {
   return (
     <div className="m-ilus m-ilus--espera" aria-hidden="true">
       <div className="m-ilus__wait">
@@ -35,8 +35,7 @@ function IlusEspera() {
   );
 }
 
-function IlusFrena() {
-  const i = mano.como.ilus;
+function IlusFrena({ i }: { i: Ilus }) {
   return (
     <div className="m-ilus m-ilus--frena" aria-hidden="true">
       <span className="m-ilus__ring">
@@ -52,8 +51,8 @@ function IlusFrena() {
 
 const ILUS = [IlusGuardas, IlusEspera, IlusFrena];
 
-export function HowItWorks() {
-  const c = mano.como;
+export function HowItWorks({ t }: { t: LandingDict }) {
+  const c = t.como;
   return (
     <section id="como" className="m-section m-section--nube" aria-labelledby="como-titulo">
       <div className="m-wrap">
@@ -63,7 +62,7 @@ export function HowItWorks() {
             const Ilus = ILUS[n];
             return (
               <li key={p.titulo} className="m-step" data-reveal style={{ ["--d" as string]: `${n * 90}ms` }}>
-                <Ilus />
+                <Ilus i={c.ilus} />
                 <div className="m-step__body">
                   <span className="m-step__n" aria-hidden="true">
                     {n + 1}

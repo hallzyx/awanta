@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { mano } from "@/copy/landing-mano";
+import type { LandingDict } from "@/i18n/landing";
 import { Cord, Palm } from "./palm";
 import { useHold } from "./use-hold";
 
@@ -10,8 +10,7 @@ import { useHold } from "./use-hold";
  * Puntero y teclado (Espacio o Enter mantenidos), vibración si existe y anuncios para lector
  * de pantalla. Soltar antes cancela sin hacer nada.
  */
-export function HoldDemo() {
-  const d = mano.demo;
+export function HoldDemo({ d }: { d: LandingDict["demo"] }) {
   const t = d.tarjeta;
   const { phase, fillRef, bind, reset } = useHold();
   const retryRef = useRef<HTMLButtonElement>(null);

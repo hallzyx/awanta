@@ -1,9 +1,8 @@
-import { mano } from "@/copy/landing-mano";
+import type { LandingDict } from "@/i18n/landing";
 import { Cord, Palm } from "./palm";
 import { SectionHead } from "./section-head";
 
-function Receipt() {
-  const r = mano.confianza.recibo;
+function Receipt({ r }: { r: LandingDict["confianza"]["recibo"] }) {
   return (
     <figure className="m-receipt" data-reveal>
       <div className="m-receipt__head">
@@ -31,8 +30,8 @@ function Receipt() {
   );
 }
 
-export function TrustSection() {
-  const c = mano.confianza;
+export function TrustSection({ t }: { t: LandingDict }) {
+  const c = t.confianza;
   return (
     <section id="confianza" className="m-section m-section--tinta" aria-labelledby="confianza-titulo">
       <div className="m-wrap">
@@ -51,7 +50,7 @@ export function TrustSection() {
               </li>
             ))}
           </ul>
-          <Receipt />
+          <Receipt r={c.recibo} />
         </div>
       </div>
     </section>

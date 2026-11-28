@@ -1,13 +1,13 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
-import { SITE } from "@/copy/landing-mano";
+import type { Lang } from "@/i18n/config";
+import { landingDict } from "@/i18n/landing";
 
-// Imagen para compartir · La Mano: azul eléctrico, la palma blanca protagonista y el titular.
-// Se genera en el build (estática). Fuentes OFL locales (Bricolage Grotesque e Inter, .woff).
-export const alt = SITE.ogAlt;
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+// Imagen para compartir · La Mano: azul eléctrico, la palma blanca protagonista y el titular en
+// el idioma de la página. Se genera en el build (estática). Fuentes OFL locales (Bricolage
+// Grotesque e Inter, .woff) en src/app/[lang]/_fonts.
+export const OG_SIZE = { width: 1200, height: 630 };
 
 const AZUL = "#1E3CFF";
 const NUBE = "#F4F6FF";
@@ -28,8 +28,9 @@ function Palm({ w, color }: { w: number; color: string }) {
   );
 }
 
-export default async function OpengraphImage() {
-  const dir = path.join(process.cwd(), "src/app/(inicio)/_fonts");
+export async function renderOg(lang: Lang) {
+  const t = landingDict(lang).site;
+  const dir = path.join(process.cwd(), "src/app/[lang]/_fonts");
   const [brico, inter5, inter7] = await Promise.all([
     readFile(path.join(dir, "bricolage-grotesque-latin-800-normal.woff")),
     readFile(path.join(dir, "inter-latin-500-normal.woff")),
@@ -67,11 +68,11 @@ export default async function OpengraphImage() {
               letterSpacing: -4.5,
             }}
           >
-            <span>Tu plata sabe decir&nbsp;</span>
-            <span style={{ color: LIMA }}>«espérate».</span>
+            <span>{t.ogTitulo}&nbsp;</span>
+            <span style={{ color: LIMA }}>{t.ogAcento}</span>
           </div>
           <span style={{ marginTop: 24, fontSize: 27, lineHeight: 1.35, color: "#DDE2FF", maxWidth: 700 }}>
-            Lo pequeño sale al toque. Lo grande espera, y tú decides si sale.
+            {t.ogBajada}
           </span>
           <div style={{ display: "flex", marginTop: "auto" }}>
             <span
@@ -88,7 +89,7 @@ export default async function OpengraphImage() {
               }}
             >
               <span style={{ width: 10, height: 10, borderRadius: 999, background: TINTA }} />
-              Modo práctica · plata de prueba
+              {t.ogPill}
             </span>
           </div>
         </div>
@@ -106,7 +107,7 @@ export default async function OpengraphImage() {
       </div>
     ),
     {
-      ...size,
+      ...OG_SIZE,
       fonts: [
         { name: "Bricolage", data: brico, weight: 800, style: "normal" },
         { name: "Inter", data: inter5, weight: 500, style: "normal" },

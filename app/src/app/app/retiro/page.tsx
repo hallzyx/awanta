@@ -8,7 +8,7 @@ import { HoldButton } from "@/components/app/hold";
 import { PalmLoader } from "@/components/app/icons";
 import { TopBar } from "@/components/app/shell";
 import { Button, ErrorNote, Note, Skeleton } from "@/components/app/ui";
-import { Cord, labelEstado, useCountdown } from "@/components/app/wait";
+import { Cord, Countdown, labelEstado, useWaitDone } from "@/components/app/wait";
 import { formatFechaHora, money, shortAddress } from "@/lib/format";
 import { useVault } from "@/lib/store";
 import type { PendingWithdrawal, VaultState } from "@/lib/types";
@@ -83,7 +83,7 @@ function RetiroInner() {
 function Detalle({ r, vault, nuevo }: { r: PendingWithdrawal; vault: VaultState; nuevo: boolean }) {
   const { client } = useVault();
   const router = useRouter();
-  const c = useCountdown(r.pedidoEl, r.saleEl);
+  const listo = useWaitDone(r.saleEl);
   const [error, setError] = useState<unknown>(null);
   const [sending, setSending] = useState(false);
   const esperando = r.estado === "esperando";
@@ -135,30 +135,26 @@ function Detalle({ r, vault, nuevo }: { r: PendingWithdrawal; vault: VaultState;
         <p className="ma-wait__dest">
           Hacia <b>{r.destino.nombre}</b> ({shortAddress(r.destino.direccion)})
         </p>
-        {esperando && (
-          <div className="ma-stack ma-stack--sm" style={{ margin: "8px 0 4px" }}>
-            <p className="ma-small" style={{ color: "var(--m-txt-on-azul)" }}>
-              {c.vencido ? "La espera terminó" : "Sale en"}
-            </p>
-            <p className="ma-amount ma-amount--xl ma-num" aria-live="off" role="timer" aria-label={c.vencido ? "La espera terminó" : `Sale en ${c.restante?.spoken ?? ""}`}>
-              {c.vencido ? "0 s" : (c.restante?.short ?? "…")}
-            </p>
+        {esperando ? (
+          <div style={{ margin: "8px 0 4px" }}>
+            <Countdown r={r} presetId={vault.presetId} size="xl" />
           </div>
+        ) : (
+          <Cord at={1} tied={r.estado === "frenado" || r.estado === "anulado"} closed={r.estado === "enviado"} tone="on-nube" />
         )}
-        <Cord at={esperando ? c.at : 1} tied={r.estado === "frenado" || r.estado === "anulado"} closed={r.estado === "enviado"} tone={esperando ? "on-azul" : "on-nube"} />
-        {esperando && puede && <HoldButton onDone={frenar} hint={r.simulado ? "No fui yo" : undefined} />}
-        {esperando && c.vencido && (
+        {esperando && listo && (
           <Button variant="light" block onClick={enviar} busy={sending} busyLabel="Enviando…">
             Enviar ahora
           </Button>
         )}
+        {esperando && puede && <HoldButton onDone={frenar} hint={r.simulado ? "No fui yo" : undefined} />}
         {error ? (
           <div className="ma-note ma-note--on-azul">
             <ErrorInline error={error} />
           </div>
         ) : null}
       </section>
-      {esperando && !c.vencido && (
+      {esperando && !listo && (
         <p className="ma-small ma-muted">
           Cuando termine la espera, el retiro no sale solo: alguien tiene que enviarlo (tú, o cualquiera, porque el destino ya está fijo).
         </p>

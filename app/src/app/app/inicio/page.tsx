@@ -11,7 +11,7 @@ import { KnobRow } from "@/components/app/rules";
 import { useNeedVault } from "@/components/app/shell";
 import { useToast } from "@/components/app/toast";
 import { Avatar, Button, EmptyState, ErrorNote, Money, Note, PracticePill, Skeleton } from "@/components/app/ui";
-import { useCountdown, WaitSummary } from "@/components/app/wait";
+import { useCountdown, useWaitDone, WaitSummary } from "@/components/app/wait";
 import { app } from "@/copy/app";
 import { money } from "@/lib/format";
 import { useNow, useVault } from "@/lib/store";
@@ -194,7 +194,7 @@ function FeaturedWait({ r }: { r: PendingWithdrawal }) {
   const router = useRouter();
   const [error, setError] = useState<unknown>(null);
   const [sending, setSending] = useState(false);
-  const c = useCountdown(r.pedidoEl, r.saleEl);
+  const listo = useWaitDone(r.saleEl);
   const puedeFrenar = vault?.rol !== "visita";
 
   const frenar = async () => {
@@ -222,20 +222,20 @@ function FeaturedWait({ r }: { r: PendingWithdrawal }) {
   };
 
   return (
-    <WaitSummary r={r}>
-      {c.vencido ? (
+    <WaitSummary r={r} presetId={vault?.presetId}>
+      {listo ? (
         <div className="ma-stack ma-stack--sm">
           <Button variant="light" block onClick={enviar} busy={sending} busyLabel="Enviando…">
             Enviar ahora
           </Button>
-          {puedeFrenar && <p className="ma-small" style={{ color: "var(--m-txt-on-azul)" }}>Ya terminó la espera. Si no lo reconoces, todavía puedes frenarlo mientras no se envíe.</p>}
+          {puedeFrenar && <p className="ma-small" style={{ color: "var(--m-txt-on-azul)" }}>Si no lo reconoces, todavía puedes frenarlo mientras no se envíe.</p>}
           {puedeFrenar && <HoldButton onDone={frenar} />}
         </div>
       ) : (
         puedeFrenar && <HoldButton onDone={frenar} hint={r.simulado ? "No fui yo" : undefined} />
       )}
       <div className="ma-row ma-row--between">
-        <Link href={`/app/retiro?id=${encodeURIComponent(r.id)}`} className="ma-link ma-small" style={{ color: "#fff" }}>
+        <Link href={`/app/retiro?id=${encodeURIComponent(r.id)}`} className="ma-link ma-small" style={{ color: "#fff", minHeight: 44, display: "inline-flex", alignItems: "center" }}>
           Ver detalle
         </Link>
       </div>
@@ -302,7 +302,7 @@ function PracticeIntruder() {
           setError(null);
           try {
             await client.simulateIntruder();
-            toast({ msg: "Alguien pidió un retiro. Mira arriba: tienes 60 s para frenarlo." });
+            toast({ msg: "Alguien pidió un retiro. Mira arriba y frénalo con la palma antes de que el reloj llegue a cero." });
           } catch (e) {
             setError(e);
           } finally {

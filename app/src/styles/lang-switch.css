@@ -1,0 +1,97 @@
+/* Selector de idioma ES | EN (src/components/lang-switch.tsx). Discreto: una cápsula fina con
+   dos opciones; la actual va rellena. Objetivo táctil de 44 px de alto. */
+.lsw {
+  --lsw-fg: var(--m-nube, #f4f6ff);
+  --lsw-line: rgba(255, 255, 255, 0.32);
+  --lsw-on-bg: var(--m-nube, #f4f6ff);
+  --lsw-on-fg: var(--m-azul, #1e3cff);
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 44px;
+}
+.lsw--tinta {
+  --lsw-on-fg: var(--m-tinta, #0a0e33);
+  --lsw-line: rgba(255, 255, 255, 0.24);
+}
+.lsw--claro {
+  --lsw-fg: var(--m-tinta, #0a0e33);
+  --lsw-line: var(--m-linea-2, #c3c9ee);
+  --lsw-on-bg: var(--m-tinta, #0a0e33);
+  --lsw-on-fg: var(--m-nube, #f4f6ff);
+}
+.lsw__opt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--lsw-line);
+  color: var(--lsw-fg);
+  font: 650 13px/1 var(--m-ui, system-ui, sans-serif);
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+/* Área táctil de 44 px sin agrandar la cápsula. */
+.lsw__opt::after {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+.lsw__opt:first-child {
+  border-radius: 999px 0 0 999px;
+  border-right-width: 0;
+}
+.lsw__opt:last-child {
+  border-radius: 0 999px 999px 0;
+}
+.lsw__opt:hover {
+  background: color-mix(in srgb, var(--lsw-fg) 12%, transparent);
+}
+.lsw__opt[aria-current="true"] {
+  background: var(--lsw-on-bg);
+  border-color: var(--lsw-on-bg);
+  color: var(--lsw-on-fg);
+}
+.lsw__opt:focus-visible {
+  outline: none;
+  z-index: 1;
+  box-shadow:
+    0 0 0 3px var(--m-tinta, #0a0e33),
+    0 0 0 6px var(--m-lima, #d8ff3c);
+}
+.lsw__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lsw__opt {
+    transition: none;
+  }
+}
+
+/* Landing: en la barra va entre los enlaces y «Probar»; en el pie, entre los créditos. */
+.m-nav .m-nav__lang {
+  margin-left: auto;
+}
+.m-nav .m-nav__lang ~ .m-nav__cta {
+  margin-left: -12px;
+}
+@media (min-width: 1080px) {
+  .m-nav .m-nav__lang {
+    margin-left: 0;
+  }
+  .m-nav .m-nav__lang ~ .m-nav__cta {
+    margin-left: -8px;
+  }
+}

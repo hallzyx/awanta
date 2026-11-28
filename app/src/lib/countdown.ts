@@ -9,7 +9,6 @@
 //
 // Si la espera on-chain ya es la del modo (baúl con espera real), el factor es 1.
 
-import { formatEspera } from "./format";
 import { esperaPresetSegundos } from "./presets";
 import type { PresetId } from "./types";
 
@@ -49,7 +48,8 @@ export function scaledWait(
 }
 
 export function scaledTick(w: ScaledWait, now: number): ScaledTick {
-  const faltaCadenaMs = Math.max(0, w.fin - now);
+  // Acotado a [0, espera]: un reloj local algo adelantado a la cadena no muestra más que el modo.
+  const faltaCadenaMs = Math.min(w.esperaCadenaSeg * 1000, Math.max(0, w.fin - now));
   const mostradoMs = w.esperaMostradaSeg * 1000 * (faltaCadenaMs / (w.esperaCadenaSeg * 1000));
   const avance = Math.min(1, Math.max(0, 1 - faltaCadenaMs / (w.esperaCadenaSeg * 1000)));
   return { faltaCadenaMs, mostradoMs, avance, listo: faltaCadenaMs === 0 };
@@ -62,7 +62,7 @@ export function relojText(ms: number): string {
   return `${p2(Math.floor(total / 3600))}:${p2(Math.floor((total % 3600) / 60))}:${p2(total % 60)}`;
 }
 
-/** «1 minuto», «12 horas», «3 días»: esperas en frases. */
+/** «1 minuto», «12 horas», «72 horas»: esperas en frases (en horas, como la perilla de reglas). */
 export function esperaEnPalabras(seconds: number): string {
   if (seconds < 60) return `${seconds} ${seconds === 1 ? "segundo" : "segundos"}`;
   if (seconds < 3600) {
@@ -70,14 +70,14 @@ export function esperaEnPalabras(seconds: number): string {
     return `${m} ${m === 1 ? "minuto" : "minutos"}`;
   }
   const h = Math.round(seconds / 3600);
-  if (h < 48) return `${h} ${h === 1 ? "hora" : "horas"}`;
-  return `${Math.round(h / 24)} días`;
+  return `${h} ${h === 1 ? "hora" : "horas"}`;
 }
 
-/** «24 h», «1 min»: esperas en títulos cortos. */
+/** «24 h», «72 h», «1 min», «45 s»: esperas en títulos cortos. */
 export function esperaCorta(seconds: number): string {
-  if (seconds >= 60 && seconds < 3600 && seconds % 60 === 0) return `${seconds / 60} min`;
-  return formatEspera(seconds);
+  if (seconds < 60) return `${seconds} s`;
+  if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
+  return `${Math.round(seconds / 3600)} h`;
 }
 
 /** Línea de honestidad cuando el reloj va acelerado. null si corre a velocidad normal. */
