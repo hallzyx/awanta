@@ -31,6 +31,8 @@ export const t = {
   },
   p1: {
     titulo: "Tu app de pagos es para gastar. Awanta es para guardar.",
+    /** Palabra de acento del titular (subrayada con la wincha). Debe ser el final de `titulo`. */
+    tituloAcento: "guardar.",
     sub: "Los retiros grandes esperan. Si no fuiste tú, los frenas.",
     pasos: [
       "Guardas tus dólares digitales (USDC) en tu baúl.",

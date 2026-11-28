@@ -46,10 +46,10 @@ export function PresetPicker({ value, onChange }: { value: PresetId; onChange: (
             aria-checked={selected}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(id)}
-            className={`flex min-h-[72px] w-full items-start gap-3 rounded-lg p-4 text-left transition-colors duration-base ${
+            className={`tarjeta-toque flex min-h-[72px] w-full items-start gap-3 rounded-card-sm p-5 text-left transition-colors duration-base ${
               selected
-                ? "border-2 border-calma-700 bg-calma-50"
-                : "border border-arena-200 bg-white hover:border-arena-400"
+                ? "border-2 border-calma-700 bg-calma-50 shadow-soft"
+                : "border border-arena-200 bg-white shadow-1 hover:border-arena-400"
             }`}
           >
             <span

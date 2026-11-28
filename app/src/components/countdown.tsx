@@ -63,7 +63,7 @@ export function Countdown({
 
   return (
     <div
-      className="rounded-lg border border-arena-200 bg-white p-4 text-center shadow-1"
+      className="tarjeta p-6 text-center"
       role="timer"
       aria-label={`${t.p4.saleEn} ${r.spoken}, el ${hora}`}
     >

@@ -18,6 +18,7 @@ import {
   IconUser,
 } from "@/components/icons";
 import { InfoNote, Screen, Sheet, Skeleton, Spinner, TopBar } from "@/components/ui";
+import { Wincha } from "@/components/wincha";
 import { t } from "@/copy/es-PE";
 import { formatFechaHora, formatHoraSalida, formatUSDC, ult4 } from "@/lib/format";
 import { MOCK_ADDRESSES, PRESETS } from "@/lib/mock";
@@ -75,8 +76,8 @@ export default function PanelPage() {
   return (
     <>
       <TopBar title={t.global.miBaul} />
-      <Screen>
-        <section aria-labelledby="saldo">
+      <Screen className="gap-5">
+        <section aria-labelledby="saldo" className="pt-2">
           <h1 id="saldo" className="font-medium text-tinta-700">
             {t.p3.saldoLabel}
           </h1>
@@ -89,7 +90,7 @@ export default function PanelPage() {
 
         {/* Alerta de retiro pedido por otra persona: role=alert solo aquí */}
         {intruso && (
-          <div role="alert" className="grid gap-3 rounded-lg border border-espera-400/40 bg-espera-100 p-4">
+          <div role="alert" className="grid gap-3 rounded-card-sm border border-espera-400/40 bg-espera-100 p-5">
             <p className="flex items-start gap-2 text-tinta-900">
               <IconHourglass size={22} className="mt-0.5 shrink-0 text-espera-700" />
               <span>
@@ -116,20 +117,25 @@ export default function PanelPage() {
           </div>
         ) : (
           <>
+            {/* Tarjetas de dato: la cifra grande lleva el color de su significado (calma = sale, ámbar = espera) */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="card p-3.5">
+              <div className="card p-4">
                 <p className="text-xs text-tinta-700">{t.p3.hoyLabel}</p>
-                <p className="num text-[22px] font-bold">{formatUSDC(hoy)} USDC</p>
+                <p className="num saldo mt-1 text-[30px] leading-none text-calma-700">
+                  {formatUSDC(hoy)} <span className="font-ui text-[15px] font-semibold tracking-normal">USDC</span>
+                </p>
+                <span aria-hidden="true" className="mt-3 block h-[10px] w-1/3 rounded-full bg-calma-700" />
               </div>
-              <div className="card p-3.5">
+              <div className="card p-4">
                 <p className="text-xs text-tinta-700">{t.p3.esperaLabel}</p>
-                <p className="num text-[22px] font-bold">{preset.esperaHoras} h</p>
-                <p className="text-xs text-practica-700">{t.p3.esperaPractica}</p>
+                <p className="num saldo mt-1 text-[30px] leading-none text-espera-700">{preset.esperaHoras} h</p>
+                <Wincha horas={preset.esperaHoras} className="mt-1" />
+                <p className="mt-1 text-xs text-practica-700">{t.p3.esperaPractica}</p>
               </div>
             </div>
 
             {/* «Lo peor que puede pasar hoy» como línea de comprobante (B) */}
-            <section aria-labelledby="peor" className="rounded-lg bg-recibo-bg px-4 py-1 shadow-1">
+            <section aria-labelledby="peor" className="rounded-card-sm bg-recibo-bg px-5 py-1 shadow-soft">
               <hr className="recibo-regla-doble mt-3" />
               <div className="flex items-baseline justify-between gap-3 py-2 font-recibo">
                 <h2 id="peor" className="max-w-[17ch] text-[13px] font-bold leading-snug tracking-[0.05em]">
@@ -158,9 +164,11 @@ export default function PanelPage() {
                 <li key={r.id}>
                   <Link
                     href={`/app/retiro?id=${r.id}`}
-                    className="flex min-h-touch items-center gap-3 rounded-lg bg-espera-100 px-3.5 py-3 text-tinta-900"
+                    className="tarjeta-toque flex min-h-touch items-center gap-3 rounded-card-sm bg-espera-100 px-4 py-4 text-tinta-900"
                   >
-                    <IconHourglass size={26} className="shrink-0 text-espera-700" />
+                    <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-espera-300 text-tinta-900">
+                      <IconHourglass size={20} />
+                    </span>
                     <span className="flex-1">
                       <b className="num block">{t.p3.pendiente(formatUSDC(r.monto))}</b>
                       <span className="text-sm">
@@ -186,7 +194,7 @@ export default function PanelPage() {
           </ul>
         )}
 
-        <ul className="card grid gap-0 py-1">
+        <ul className="card grid gap-0 py-2">
           <StatusRow
             icon={vault.alertas.telegram ? <IconCheck size={18} strokeWidth={2.4} /> : <IconBell size={18} />}
             tone={vault.alertas.telegram ? "safe" : "wait"}
@@ -218,7 +226,7 @@ export default function PanelPage() {
 
         {/* Herramienta de Modo práctica: simular al "ladrón" */}
         {vault.saldo > 0 && !intruso && (
-          <section aria-labelledby="sim" className="grid gap-2 rounded-lg border border-dashed border-practica-700/40 bg-practica-100/60 p-4">
+          <section aria-labelledby="sim" className="grid gap-3 rounded-card-sm border border-dashed border-practica-700/40 bg-practica-100/60 p-5">
             <p className="chip chip-practica self-start">
               <span className="chip-dot" aria-hidden="true" />
               {t.global.practicaChip}
@@ -292,7 +300,7 @@ function StatusRow({
     tone === "safe" ? "bg-calma-100 text-calma-700" : tone === "wait" ? "bg-espera-100 text-espera-700" : "bg-arena-100 text-tinta-700";
   return (
     <li className="flex items-center gap-3 border-t border-arena-200 py-2.5 first:border-t-0">
-      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] ${toneCls}`}>{icon}</span>
+      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${toneCls}`}>{icon}</span>
       <p className="text-[15px] text-tinta-700">
         <b className="block text-base text-tinta-900">{title}</b>
         {sub}
@@ -315,10 +323,10 @@ function ActionButton({
   badge?: string;
 }) {
   const cls =
-    "flex min-h-[84px] flex-col items-center justify-center gap-1 rounded-lg border border-arena-200 bg-white px-1 py-2 text-center text-[15px] font-semibold leading-tight shadow-1 hover:border-arena-400";
+    "tarjeta-toque flex min-h-[92px] flex-col items-center justify-center gap-1.5 rounded-card-sm border border-arena-200/70 bg-white px-1 py-3 text-center text-[15px] font-semibold leading-tight shadow-soft";
   const inner = (
     <>
-      <span className="text-calma-700">{icon}</span>
+      <span className="grid h-9 w-9 place-items-center rounded-full bg-calma-50 text-calma-700">{icon}</span>
       {label}
       {badge && (
         <span className="rounded-[6px] bg-practica-100 px-1.5 py-px text-[12px] font-bold text-practica-700">{badge}</span>

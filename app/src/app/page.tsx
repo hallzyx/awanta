@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { AwantaLogo } from "@/components/brand";
 import { Estiron } from "@/components/estiron";
-import { IconExternal } from "@/components/icons";
+import { IconCheck, IconChevron, IconExternal, IconMinus } from "@/components/icons";
+import { LandingComo } from "@/components/landing-como";
 import { LandingHero } from "@/components/landing-hero";
 import { LandingSabado } from "@/components/landing-sabado";
 import { Mas } from "@/components/mas";
-import { Recibo, ReciboBarras, ReciboFila, ReciboRegla, ReciboTotal } from "@/components/recibo";
 import { Reveal } from "@/components/reveal";
+import { Acento, Etiqueta, Wincha } from "@/components/wincha";
 import { landing as L, REPO_URL } from "@/copy/landing";
 
 const jsonLd = {
@@ -16,25 +17,29 @@ const jsonLd = {
   applicationCategory: "FinanceApplication",
   operatingSystem: "Web",
   inLanguage: "es-PE",
-  description: L.hero.lead,
+  description: "Tu baúl de dólares digitales (USDC): lo grande espera y, si no fuiste tú, lo frenas.",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
 
+const DATO_COLOR = { espera: "text-espera-700", calma: "text-calma-700", tinta: "text-tinta-900" } as const;
+
 /**
- * Landing v2 (docs/design/redesign/01-recommendation.md): cinco momentos, no ocho secciones.
- * 1 Hero: la palabra + «Pruébalo» · 2 El diálogo del sábado · 3 Lo que queda escrito (comprobante)
- * · 4 Preguntas como conversación · 5 Cierre «Awanta.»
+ * Landing v3 «La wincha de horas» (docs/design/redesign/04-visual-didactico.md).
+ * Una secuencia didáctica unida por la wincha (cada marca = una hora):
+ * Hero (cielo) → 01 Cómo funciona (papel) → 02 Míralo en acción (cielo) → 03 Lo peor tiene tope
+ * (papel) → 04 Por qué confiar (arena) → 05 Lo que no hace (noche) → 06 Preguntas (papel) → Cierre (cielo).
  */
 export default function Landing() {
-  const E = L.escrito;
-  const R = E.recibo;
+  const P = L.peor;
+  const T = L.pruebas;
+  const N = L.noHace;
   return (
     <div className="bg-cielo-grano text-tinta-900">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* Rótulo de honestidad, siempre visible arriba */}
       <div role="note" className="bg-practica-100 text-practica-700">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-center gap-x-2 px-4 py-0 sm:py-1.5 text-center text-xs font-semibold">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-x-2 px-4 py-0 text-center text-xs font-semibold sm:py-1.5">
           <span>
             <span className="chip-dot mr-2 align-middle" aria-hidden="true" />
             <span className="sm:hidden">{L.ribbonCorto}</span>
@@ -47,7 +52,7 @@ export default function Landing() {
       </div>
 
       <header>
-        <nav aria-label="Principal" className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 py-2 sm:px-8 lg:px-10">
+        <nav aria-label="Principal" className="contenedor flex items-center justify-between gap-4 py-3">
           <Link href="/" className="inline-flex min-h-touch items-center rounded-md" aria-label="Awanta, inicio">
             <AwantaLogo size={30} ventana="#DCDDD9" />
           </Link>
@@ -67,116 +72,168 @@ export default function Landing() {
       </header>
 
       <main id="contenido">
-        {/* 1 · La palabra es el reloj */}
         <LandingHero />
-
-        {/* 2 · El diálogo del sábado */}
+        <LandingComo />
         <LandingSabado />
 
-        {/* 3 · Lo que queda escrito: el comprobante */}
-        <section id="que-no-hace" aria-labelledby="escrito-title" className="scroll-mt-16 border-t-2 border-tinta-900">
-          <div className="mx-auto grid max-w-[1240px] gap-12 px-4 py-16 sm:px-8 md:py-24 lg:grid-cols-[1fr_minmax(0,600px)] lg:gap-16">
-            <div className="lg:sticky lg:top-10 lg:self-start">
-              <h2 id="escrito-title" className="t-oral text-[40px] sm:text-display-xl">
-                {E.titulo}
-              </h2>
-              <p className="mt-4 max-w-[40ch] text-lg text-tinta-700 sm:text-xl">{E.lead}</p>
-              <div className="mt-10 border-t-2 border-tinta-900 pt-4">
-                <p className="flex items-baseline gap-3" aria-label={`${E.peorNumero} ${E.peorUnidad}`}>
-                  <span className="num t-oral text-[132px] leading-[0.8] tracking-[-0.05em] sm:text-[200px] xl:text-[240px]">
-                    {E.peorNumero}
-                  </span>
-                  <span className="t-oral text-[32px] sm:text-[44px]">{E.peorUnidad}</span>
-                </p>
-                <p className="mt-4 max-w-[34ch] text-lg font-semibold">{E.peorLabel}</p>
-              </div>
-            </div>
-
-            <Reveal>
-              <Recibo encabezado={R.encabezado} meta={R.meta} labelledBy="comprobante-title" className="mx-auto max-w-[600px]">
-                <h3 id="comprobante-title" className="sr-only">
-                  Comprobante de ejemplo: cómo funciona Awanta
-                </h3>
-                <p className="font-display text-[30px] font-bold leading-[1.05] sm:text-[40px]">
-                  Tu app de pagos es para gastar. Awanta es para{" "}
-                  <span className="bg-tinta-900 px-[0.14em] text-papel">guardar.</span>
-                </p>
-                <ReciboRegla />
-                <ul aria-label="Partidas">
-                  {R.partidas.map((p) => (
-                    <ReciboFila key={p.label} label={p.label} value={p.value} tono={"tono" in p ? p.tono : undefined} />
-                  ))}
-                </ul>
-                <ReciboTotal label={R.total} monto={R.totalMonto} />
-
-                <p className="font-recibo text-[14px] font-bold tracking-[0.06em]">{R.noIncluyeTitulo}</p>
-                <ul className="mt-2 grid gap-1.5">
-                  {R.noIncluye.map((n) => (
-                    <NoIncluye key={n}>{n}</NoIncluye>
-                  ))}
-                </ul>
-                <Mas resumen={R.noIncluyeMasLabel(R.noIncluyeMas.length)} className="mt-1" resumenClassName="text-[15px] text-tinta-700">
-                  <ul className="grid gap-1.5 pb-1">
-                    {R.noIncluyeMas.map((n) => (
-                      <NoIncluye key={n}>{n}</NoIncluye>
-                    ))}
+        {/* 03 · Lo peor tiene tope: tarjeta de dato grande + la wincha como barra */}
+        <section aria-labelledby="peor-title" className="seccion bg-papel">
+          <div className="contenedor">
+            <Etiqueta n={3} tono="calma">
+              {P.etiqueta}
+            </Etiqueta>
+            <h2 id="peor-title" className="titular mt-6">
+              {P.titulo} <Acento tono="calma">{P.acento}</Acento>
+            </h2>
+            <Reveal className="mt-[var(--gap-bloque)]">
+              <div className="tarjeta grid gap-10 rounded-[28px] p-6 sm:p-10 lg:grid-cols-[auto_1fr] lg:items-center lg:gap-16 lg:p-14">
+                <div>
+                  <p className="flex items-baseline gap-3 text-calma-700" aria-label={`${P.numero} ${P.unidad}`}>
+                    <span className="num t-oral text-[120px] leading-[0.8] tracking-[-0.05em] sm:text-[176px]">{P.numero}</span>
+                    <span className="t-oral text-[32px] sm:text-[44px]">{P.unidad}</span>
+                  </p>
+                  <p className="mt-6 max-w-[32ch] text-lg font-semibold leading-snug">{P.linea}</p>
+                </div>
+                {/* El baúl como una barra: un trocito calma sale hoy, todo lo demás espera */}
+                <div>
+                  <p className="font-semibold text-tinta-700">{P.total}</p>
+                  <div className="mt-4 flex h-16 overflow-hidden rounded-2xl" aria-hidden="true">
+                    <span className="dibuja h-full w-[10%] min-w-[28px] bg-calma-700" />
+                    <span
+                      className="dibuja h-full flex-1 bg-espera-100"
+                      style={{
+                        ["--i" as string]: 3,
+                        backgroundImage:
+                          "repeating-linear-gradient(90deg, var(--wincha-tick) 0 2px, transparent 2px 14px)",
+                        backgroundSize: "100% 40%",
+                        backgroundPosition: "bottom",
+                        backgroundRepeat: "no-repeat",
+                      }}
+                    />
+                  </div>
+                  <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+                    <li className="flex items-center gap-2 font-semibold">
+                      <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-full bg-calma-700" />
+                      {P.sale}
+                    </li>
+                    <li className="flex items-center gap-2 font-semibold text-espera-txt">
+                      <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-full bg-espera-400" />
+                      {P.espera}
+                    </li>
                   </ul>
-                </Mas>
-
-                <ReciboRegla />
-                <p className="text-center font-recibo text-[13px] font-semibold tracking-[0.04em] text-practica-700">{R.practica}</p>
-                <ReciboRegla />
-
-                <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="btn btn-tinta font-recibo text-[16px]">
-                  {R.verCodigo}
-                  <IconExternal size={16} />
-                  <span className="sr-only">(se abre en otra pestaña)</span>
-                </a>
-                <p className="mt-2.5 text-center text-[15px] leading-snug text-recibo-gris">{R.pruebaNota}</p>
-                <p className="mt-5 text-center font-recibo text-[13px] leading-relaxed tracking-[0.04em] text-recibo-gris">
-                  {R.pie}
-                  <br />
-                  {R.pie2}
-                </p>
-                <ReciboBarras />
-              </Recibo>
+                </div>
+              </div>
             </Reveal>
           </div>
         </section>
 
-        {/* 4 · Preguntas como conversación */}
-        <section id="preguntas" aria-labelledby="faq-title" className="scroll-mt-16 border-t-2 border-tinta-900 bg-papel">
-          <div className="mx-auto max-w-[1240px] px-4 py-16 sm:px-8 md:py-24">
-            <h2 id="faq-title" className="t-oral text-[40px] sm:text-display-xl">
-              {L.faq.titulo}
+        {/* 04 · Por qué confiar: tres tarjetas de dato */}
+        <section aria-labelledby="pruebas-title" className="seccion bg-arena25">
+          <div className="contenedor">
+            <Etiqueta n={4}>{T.etiqueta}</Etiqueta>
+            <h2 id="pruebas-title" className="titular mt-6">
+              {T.titulo} <Acento>{T.acento}</Acento>
             </h2>
-            <dl className="mt-10 grid gap-x-16 gap-y-8 md:grid-cols-2">
-              {L.faq.items.map((f) => (
-                <Pregunta key={f.q} q={f.q} a={f.a} />
-              ))}
-            </dl>
-            <Mas resumen={L.faq.masLabel(L.faq.mas.length)} className="mt-8 border-t-2 border-cielo-2 pt-2" resumenClassName="text-lg text-tinta-900">
-              <dl className="mt-4 grid gap-x-16 gap-y-8 md:grid-cols-2">
-                {L.faq.mas.map((f) => (
-                  <Pregunta key={f.q} q={f.q} a={f.a} />
+            <Reveal className="mt-[var(--gap-bloque)]">
+              <ul className="grid gap-[var(--gap-tarjeta)] md:grid-cols-3">
+                {T.tarjetas.map((c, k) => (
+                  <li key={c.dato} className="tarjeta fila flex flex-col p-6 sm:p-8" style={{ ["--i" as string]: k * 2 }}>
+                    <p className={`t-oral text-[64px] leading-[0.9] sm:text-[76px] ${DATO_COLOR[c.tono]}`}>{c.dato}</p>
+                    <h3 className="mt-4 font-display text-[24px] font-bold leading-tight">{c.titulo}</h3>
+                    <p className="mt-2 text-lg leading-snug text-tinta-700">{c.texto}</p>
+                    {k === 2 && (
+                      <a
+                        href={REPO_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-link mt-4 text-tinta-900"
+                      >
+                        {T.verCodigo}
+                        <IconExternal size={16} />
+                        <span className="sr-only">(se abre en otra pestaña)</span>
+                      </a>
+                    )}
+                  </li>
                 ))}
-              </dl>
+              </ul>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* 05 · Bloque oscuro de contraste: lo que NO hace (3 visibles + 3 plegadas) */}
+        <section id="que-no-hace" aria-labelledby="nohace-title" className="seccion scroll-mt-16 bg-noche text-papel">
+          <div className="contenedor">
+            <Etiqueta n={5} tono="noche" oscura>
+              {N.etiqueta}
+            </Etiqueta>
+            <h2 id="nohace-title" className="titular mt-6">
+              {N.titulo} <Acento tono="noche">{N.acento}</Acento> {N.fin}
+            </h2>
+            <Reveal className="mt-[var(--gap-bloque)]">
+              <ul className="grid gap-[var(--gap-tarjeta)] md:grid-cols-3">
+                {N.items.map((it, k) => (
+                  <li key={it.titulo} className="tarjeta-noche fila p-6 sm:p-8" style={{ ["--i" as string]: k * 2 }}>
+                    <span
+                      aria-hidden="true"
+                      className="grid h-10 w-10 place-items-center rounded-full border-2 border-espera-300 text-espera-300"
+                    >
+                      <IconMinus size={18} strokeWidth={2.6} />
+                    </span>
+                    <h3 className="mt-5 font-display text-[24px] font-bold leading-tight">{it.titulo}</h3>
+                    <p className="mt-2 text-lg leading-snug text-noche-txt2">{it.texto}</p>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+            <Mas resumen={N.masLabel(N.mas.length)} className="mt-8" resumenClassName="text-lg text-papel">
+              <ul className="mt-4 grid gap-3 md:grid-cols-3 md:gap-[var(--gap-tarjeta)]">
+                {N.mas.map((m) => (
+                  <li key={m} className="flex gap-3 text-[17px] leading-snug text-noche-txt2">
+                    <span aria-hidden="true" className="font-bold text-espera-300">
+                      –
+                    </span>
+                    {m}
+                  </li>
+                ))}
+              </ul>
             </Mas>
           </div>
         </section>
 
-        {/* 5 · Cierre: «Awanta.» con punto final */}
-        <section aria-labelledby="final-title" className="border-t-2 border-tinta-900">
-          <div className="mx-auto max-w-[1360px] px-4 pb-10 pt-14 sm:px-8 md:pt-20 lg:px-10">
+        {/* 06 · Preguntas: tarjetas plegables (5 + «ver más») */}
+        <section id="preguntas" aria-labelledby="faq-title" className="seccion scroll-mt-16 bg-papel">
+          <div className="contenedor">
+            <Etiqueta n={6}>{L.faq.etiqueta}</Etiqueta>
+            <h2 id="faq-title" className="titular mt-6">
+              {L.faq.titulo} <Acento>{L.faq.acento}</Acento>
+            </h2>
+            <div className="mt-[var(--gap-bloque)] grid items-start gap-4 md:grid-cols-2 md:gap-5">
+              {L.faq.items.map((f) => (
+                <Pregunta key={f.q} q={f.q} a={f.a} />
+              ))}
+            </div>
+            <Mas resumen={L.faq.masLabel(L.faq.mas.length)} className="mt-6" resumenClassName="text-lg text-tinta-900">
+              <div className="mt-4 grid items-start gap-4 md:grid-cols-2 md:gap-5">
+                {L.faq.mas.map((f) => (
+                  <Pregunta key={f.q} q={f.q} a={f.a} />
+                ))}
+              </div>
+            </Mas>
+          </div>
+        </section>
+
+        {/* Cierre: «Awanta.» sin «a» de espera: la wincha se enrolla */}
+        <section aria-labelledby="final-title" className="seccion pb-16">
+          <div className="contenedor">
             <Estiron horas={0} label="Awanta." className="estiron-landing" />
-            <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-start">
+            <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_minmax(0,480px)] lg:items-center">
               <div>
-                <h2 id="final-title" className="t-oral text-[40px] sm:text-display-xl">
-                  {L.final.titulo}
+                <h2 id="final-title" className="titular">
+                  {L.final.titulo} <Acento>{L.final.acento}</Acento>
                 </h2>
-                <p className="mt-3 max-w-[36ch] text-lg text-tinta-700 sm:text-xl">{L.final.sub}</p>
-                <div className="mt-6 flex flex-col items-center gap-2 sm:flex-row sm:gap-6">
-                  <Link href="/app?probar=1" className="btn btn-pill btn-tinta min-h-[56px] sm:w-auto">
+                <p className="bajada mt-6">{L.final.sub}</p>
+                <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:gap-8">
+                  <Link href="/app?probar=1" className="btn btn-pill btn-tinta min-h-[56px] px-8 shadow-soft sm:w-auto">
                     {L.ctaProbar}
                   </Link>
                   <Link href="/app/crear" className="btn-link text-tinta-900">
@@ -184,28 +241,31 @@ export default function Landing() {
                   </Link>
                 </div>
               </div>
-              <div id="modo-practica" className="scroll-mt-16 rounded-[18px] bg-practica-100 p-5 text-practica-700 sm:p-6">
+              <div id="modo-practica" className="scroll-mt-16 rounded-card bg-practica-100 p-6 text-practica-700 sm:p-8">
                 <p className="chip bg-white text-practica-700">
                   <span className="chip-dot" aria-hidden="true" />
                   Modo práctica
                 </p>
-                <h3 className="mt-3 text-xl font-bold">{L.practica.titulo}</h3>
-                <ul className="mt-2 grid gap-1.5">
+                <h3 className="mt-4 text-xl font-bold">{L.practica.titulo}</h3>
+                <ul className="mt-3 grid gap-2">
                   {L.practica.cuerpo.map((p) => (
-                    <li key={p} className="flex gap-2">
-                      <span aria-hidden="true">·</span>
+                    <li key={p} className="flex gap-2.5">
+                      <IconCheck size={18} strokeWidth={2.4} className="mt-1 shrink-0" />
                       {p}
                     </li>
                   ))}
                 </ul>
               </div>
             </div>
+            <div className="mt-16" aria-hidden="true">
+              <Wincha horas={48} dibuja={false} />
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t-2 border-tinta-900">
-        <div className="mx-auto flex max-w-[1360px] flex-col gap-4 px-4 py-8 text-tinta-700 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
+      <footer className="bg-cielo-grano">
+        <div className="contenedor flex flex-col gap-6 pb-10 pt-2 text-tinta-700 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-col gap-1.5">
             <span className="text-tinta-900">
               <AwantaLogo size={26} ventana="#DCDDD9" />
@@ -228,22 +288,16 @@ export default function Landing() {
   );
 }
 
-function NoIncluye({ children }: { children: React.ReactNode }) {
-  return (
-    <li className="flex gap-2 text-[16px] leading-snug">
-      <span aria-hidden="true" className="font-recibo font-bold">
-        –
-      </span>
-      <span>{children}</span>
-    </li>
-  );
-}
-
 function Pregunta({ q, a }: { q: string; a: string }) {
   return (
-    <div className="border-t-2 border-cielo-2 pt-4">
-      <dt className="font-display text-[24px] font-bold leading-[1.1] sm:text-[28px]">{q}</dt>
-      <dd className="mt-2.5 max-w-[46ch] text-[17px] leading-relaxed text-tinta-700 sm:text-lg">{a}</dd>
-    </div>
+    <details className="pregunta tarjeta tarjeta-toque">
+      <summary className="flex min-h-[64px] items-center justify-between gap-4 px-6 py-4">
+        <span className="font-display text-[21px] font-bold leading-tight sm:text-[23px]">{q}</span>
+        <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-papel">
+          <IconChevron size={18} className="mas-chevron" />
+        </span>
+      </summary>
+      <p className="px-6 pb-6 text-[17px] leading-relaxed text-tinta-700">{a}</p>
+    </details>
   );
 }

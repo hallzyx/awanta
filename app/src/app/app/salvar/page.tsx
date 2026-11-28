@@ -7,6 +7,7 @@ import { Countdown } from "@/components/countdown";
 import { HoldButton } from "@/components/hold-button";
 import { IconCheck, IconLock } from "@/components/icons";
 import { DestAvatar, InfoNote, Screen, Sheet, Skeleton, Spinner, TopBar } from "@/components/ui";
+import { Numero } from "@/components/wincha";
 import { t } from "@/copy/es-PE";
 import { formatFechaCorta, formatUSDC, ult4 } from "@/lib/format";
 import { useVault } from "@/lib/store";
@@ -55,7 +56,7 @@ export default function SalvarPage() {
             <span className="grid h-[88px] w-[88px] animate-pop place-items-center rounded-full bg-calma-700 text-white">
               <IconCheck size={44} strokeWidth={2.6} />
             </span>
-            <h1 className="font-display text-[1.875rem] font-bold leading-tight">
+            <h1 className="titular titular-app">
               {t.p5.ok(formatUSDC(receipt.monto), receipt.destino?.nombre ?? "")}
             </h1>
             <p className="text-md text-tinta-700">{t.p5.okSub}</p>
@@ -69,10 +70,8 @@ export default function SalvarPage() {
             </h2>
             <ol className="mt-2 grid gap-2">
               {t.p5.ahora.map((a, i) => (
-                <li key={a} className="flex items-start gap-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-calma-100 text-xs font-bold text-calma-700">
-                    {i + 1}
-                  </span>
+                <li key={a} className="flex items-center gap-3">
+                  <Numero n={i + 1} tono="calma" size="sm" />
                   {a}
                 </li>
               ))}
@@ -110,11 +109,11 @@ export default function SalvarPage() {
   return (
     <>
       <TopBar back={{ href: "/app/panel", label: t.global.miBaul }} />
-      <Screen>
+      <Screen className="gap-5">
         <div className="grid h-[120px] place-items-center" aria-hidden="true">
           <span className="block h-[88px] w-[88px] animate-breathe rounded-full bg-calma-100 shadow-[0_0_0_14px_rgba(31,92,85,0.07)]" />
         </div>
-        <h1 className="text-center font-display text-[2.125rem] font-bold leading-[1.08]">
+        <h1 className="titular titular-app text-center">
           {t.p5.titulo}
         </h1>
 
@@ -147,7 +146,7 @@ export default function SalvarPage() {
               </p>
             )}
 
-            <div className="grid gap-2.5 rounded-lg border-[1.5px] border-calma-100 bg-white p-4">
+            <div className="tarjeta grid gap-3 rounded-card-sm p-5">
               <div className="flex items-center gap-3">
                 <DestAvatar name={vault.rescate.nombre} />
                 <p className="text-lg font-bold">

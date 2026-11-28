@@ -39,12 +39,19 @@
   .btn {
     @apply inline-flex w-full min-h-btn select-none items-center justify-center gap-2 rounded-md px-5 py-3 text-center text-md font-semibold leading-tight;
     transition:
-      background-color var(--dur-base) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out),
-      border-color var(--dur-base) var(--ease-out);
+      background-color var(--mov-instante) var(--curva-instante),
+      transform var(--mov-instante) var(--curva-instante),
+      box-shadow var(--mov-instante) var(--curva-instante),
+      border-color var(--mov-instante) var(--curva-instante);
   }
   .btn:active:not(:disabled) {
     transform: scale(0.98);
+  }
+  /* Microinteracción «instante»: el botón se levanta 1 px al apuntar y se hunde al tocar */
+  @media (hover: hover) {
+    .btn:hover:not(:disabled):not([aria-disabled="true"]) {
+      transform: translateY(-1px);
+    }
   }
   .btn:disabled,
   .btn[aria-disabled="true"] {
@@ -114,7 +121,7 @@
 
   /* ---------- Superficies ---------- */
   .card {
-    @apply rounded-lg border border-arena-200 bg-white p-4 shadow-1;
+    @apply rounded-card-sm border border-arena-200/70 bg-white p-5 shadow-soft;
   }
   .field {
     @apply block w-full min-h-btn rounded-md border-[1.5px] border-arena-400 bg-white px-4 text-md text-tinta-900 placeholder:text-tinta-500;
@@ -527,4 +534,411 @@ dialog.sheet[open] {
     transition: none;
     transform: none;
   }
+}
+
+/* ==========================================================================
+   v3 · Visual didáctico «La wincha de horas» (docs/design/redesign/04-visual-didactico.md)
+   La cola de «Awantaaa» desenrollada como una wincha: cada marca es una hora.
+   ========================================================================== */
+
+/* ---------- Ritmo ---------- */
+.seccion {
+  position: relative;
+  padding-block: var(--sec-y);
+}
+.contenedor {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+@media (min-width: 640px) {
+  .contenedor {
+    padding-inline: 32px;
+  }
+}
+.lectura {
+  max-width: 34ch;
+}
+
+/* ---------- Tarjetas amables ---------- */
+.tarjeta {
+  background: var(--blanco);
+  border: 1px solid rgba(17, 20, 19, 0.07);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+}
+.tarjeta-toque {
+  transition:
+    transform var(--mov-instante) var(--curva-instante),
+    box-shadow var(--mov-instante) var(--curva-instante);
+}
+@media (hover: hover) {
+  .tarjeta-toque:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+.tarjeta-noche {
+  background: var(--noche-2);
+  border: 1px solid var(--noche-borde);
+  border-radius: var(--radius-card-sm);
+}
+
+/* ---------- Titulares de dos tonos: la palabra de acento lleva una wincha debajo ---------- */
+.titular {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 80%;
+  font-variation-settings: "wdth" 80;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+  font-size: var(--titular-size, clamp(40px, 5.2vw, 72px));
+}
+/* Titulares de pantalla en la app (columna de 480 px) */
+.titular-app {
+  --titular-size: 34px;
+  line-height: 1.02;
+}
+.acento {
+  color: var(--espera-txt);
+  padding-bottom: 0.1em;
+  background-image:
+    repeating-linear-gradient(90deg, var(--wincha-tick) 0 2px, transparent 2px 9px),
+    linear-gradient(var(--wincha-tick), var(--wincha-tick));
+  background-size:
+    100% 0.13em,
+    100% 2px;
+  background-position:
+    0 calc(100% - 2px),
+    0 100%;
+  background-repeat: no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.acento-calma {
+  color: var(--calma-700);
+}
+.acento-noche {
+  color: var(--espera-300);
+}
+.bajada {
+  font-size: 1.25rem;
+  line-height: 1.45;
+  color: var(--tinta-700);
+  max-width: 40ch;
+}
+@media (min-width: 768px) {
+  .bajada {
+    font-size: 1.375rem;
+  }
+}
+
+/* ---------- Etiqueta de sección: número + rótulo + un trozo de wincha ---------- */
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.etiqueta-cola {
+  width: 56px;
+  height: 10px;
+  background:
+    repeating-linear-gradient(90deg, var(--wincha-tick) 0 2px, transparent 2px 8px) bottom / 100% 7px no-repeat,
+    linear-gradient(var(--wincha-tick), var(--wincha-tick)) bottom / 100% 2px no-repeat;
+}
+/* El hilo: un tramo vertical de wincha que baja desde la sección anterior hasta el número */
+.etiqueta-hilo {
+  position: relative;
+}
+.etiqueta-hilo::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  width: 10px;
+  height: calc(var(--sec-y) - 8px);
+  transform: translateX(-50%);
+  background:
+    repeating-linear-gradient(180deg, var(--wincha-tick) 0 2px, transparent 2px 9px) left / 7px 100% no-repeat,
+    linear-gradient(var(--wincha-tick), var(--wincha-tick)) left / 2px 100% no-repeat;
+  opacity: 0.85;
+  display: none;
+}
+@media (min-width: 768px) {
+  .etiqueta-hilo::before {
+    display: block;
+  }
+}
+
+/* ---------- Número (badge) ---------- */
+.numero {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.numero-sm {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
+.numero-lg {
+  width: 48px;
+  height: 48px;
+  font-size: 21px;
+}
+
+/* ---------- La wincha: marcas de hora ---------- */
+.wincha {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 22px;
+  padding-bottom: 2px;
+}
+.wincha::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--wincha-tick);
+  opacity: 0.55;
+}
+.wincha > i {
+  flex: none;
+  display: block;
+  width: 2px;
+  height: 9px;
+  border-radius: 1px;
+  background: var(--wincha-tick);
+  transition: background-color var(--mov-calma) var(--curva-calma);
+}
+.wincha > i:nth-child(6n + 1) {
+  height: 18px;
+}
+.wincha > i.off {
+  background: var(--wincha-vacia);
+}
+.wincha-cortada::after {
+  background: linear-gradient(90deg, var(--wincha-tick) 0 var(--corte, 50%), var(--wincha-vacia) var(--corte, 50%));
+  opacity: 1;
+}
+/* Tramo «sale al instante»: barra calma sólida */
+.wincha-instante {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--calma-700);
+}
+/* Pin de freno: corta la wincha (ladrillo, el único rojo) */
+.wincha-pin {
+  position: absolute;
+  bottom: -5px;
+  width: 4px;
+  height: 32px;
+  border-radius: 2px;
+  background: var(--frenar-600);
+  transform: translateX(-50%);
+}
+.wincha-pin::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--frenar-600);
+  transform: translateX(-50%);
+}
+
+/* ---------- Entradas (una vez, al entrar en pantalla con <Reveal>) ---------- */
+@keyframes wincha-unroll {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes conector-v {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes pop-in {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes fila-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tic {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+/* Retraso escalonado: style={{"--i": n}} */
+.reveal .dibuja,
+.reveal .pop,
+.reveal .fila {
+  animation-play-state: paused;
+  opacity: 0;
+}
+.reveal[data-visible="true"] .dibuja,
+.reveal[data-visible="true"] .pop,
+.reveal[data-visible="true"] .fila {
+  animation-play-state: running;
+  opacity: 1;
+}
+.dibuja {
+  animation: wincha-unroll var(--mov-espera) var(--curva-espera) both;
+  animation-delay: calc(var(--i, 0) * var(--mov-paso) + 200ms);
+}
+.dibuja-v {
+  animation-name: conector-v;
+}
+.pop {
+  animation: pop-in var(--mov-calma) var(--curva-calma) both;
+  animation-delay: calc(var(--i, 0) * var(--mov-paso));
+}
+.fila {
+  animation: fila-in var(--mov-calma) var(--curva-calma) both;
+  animation-delay: calc(var(--i, 0) * var(--mov-paso) + 120ms);
+}
+/* Las entradas de los elementos que ya se ven al cargar o que aparecen al interactuar
+   también corren una sola vez (no dependen de <Reveal>). */
+
+/* El único movimiento ambiental: la hora que se está yendo late. Solo con data-en-vista. */
+[data-en-vista="true"] .wincha > i.tic {
+  animation: tic var(--mov-tic) var(--curva-espera) infinite;
+}
+
+/* Mini-pantallas (ilustraciones de producto): siempre decorativas, el dato va en texto */
+.mini {
+  font-size: 15px;
+  line-height: 1.35;
+}
+.burbuja {
+  border-radius: 20px 20px 20px 6px;
+  background: var(--blanco);
+  box-shadow: var(--shadow-1);
+}
+.burbuja-yo {
+  border-radius: 20px 20px 6px 20px;
+  background: #DCEFE8;
+}
+.telefono {
+  border: 10px solid var(--tinta-900);
+  border-radius: 40px;
+  background: #E9EBE6;
+  box-shadow: var(--shadow-lift);
+}
+
+/* FAQ como tarjetas plegables */
+.pregunta > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.pregunta > summary::-webkit-details-marker {
+  display: none;
+}
+.pregunta > summary .mas-chevron {
+  transition: transform var(--mov-instante) var(--curva-instante);
+  transform: rotate(90deg);
+}
+.pregunta[open] > summary .mas-chevron {
+  transform: rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal .dibuja,
+  .reveal .pop,
+  .reveal .fila {
+    opacity: 1;
+    animation: none !important;
+  }
+  .dibuja,
+  .pop,
+  .fila {
+    animation: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  [data-en-vista="true"] .wincha > i.tic {
+    animation: none !important;
+  }
+  .btn:hover,
+  .tarjeta-toque:hover {
+    transform: none !important;
+  }
+}
+
+/* Progreso del onboarding: números unidos por un tramo de wincha */
+.paso-hilo {
+  flex: 1;
+  height: 8px;
+  margin-inline: 4px;
+  background:
+    repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 7px) bottom / 100% 6px no-repeat,
+    linear-gradient(currentColor, currentColor) bottom / 100% 2px no-repeat;
+  transition: color var(--mov-calma) var(--curva-calma);
+}
+
+/* Conector vertical entre pasos (móvil) */
+.conector-v {
+  position: absolute;
+  left: 19px;
+  top: 58px;
+  bottom: -50px;
+  width: 10px;
+  background:
+    repeating-linear-gradient(180deg, var(--wincha-tick) 0 2px, transparent 2px 9px) left / 7px 100% no-repeat,
+    linear-gradient(var(--wincha-tick), var(--wincha-tick)) left / 2px 100% no-repeat;
+}
+.sello-mini {
+  border-width: 3px;
+  padding: 3px 12px 4px;
+  font-size: 22px;
+  letter-spacing: 0.06em;
 }

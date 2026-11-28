@@ -27,17 +27,26 @@ export function Reveal({
     const rect = el.getBoundingClientRect();
     if (rect.top < window.innerHeight) return; // ya visible al cargar: no lo escondemos
     setArmed(true);
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setVisible(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "0px 0px -10% 0px" },
-    );
+    // Se muestra al entrar en pantalla o si ya se pasó de largo (scroll rápido, salto de ancla):
+    // nunca queda escondido.
+    let done = false;
+    const check = () => {
+      if (done) return;
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.9) {
+        done = true;
+        setVisible(true);
+        cleanup();
+      }
+    };
+    const io = new IntersectionObserver(check, { rootMargin: "0px 0px -10% 0px" });
     io.observe(el);
-    return () => io.disconnect();
+    window.addEventListener("scroll", check, { passive: true });
+    const cleanup = () => {
+      io.disconnect();
+      window.removeEventListener("scroll", check);
+    };
+    return cleanup;
   }, []);
 
   return (

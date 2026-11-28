@@ -122,11 +122,14 @@ function Withdrawal({ wd }: { wd: PendingWithdrawal }) {
   };
 
   return (
-    <Screen>
+    <Screen className="gap-5">
       {/* Sin círculo ni píldora: el monto y el destino primero (rediseño v2) */}
       <div className="grid gap-1.5 pt-2 text-center">
         {wd.estado === "esperando" ? (
-          <p className={`font-semibold ${lista ? "text-calma-700" : "text-espera-txt"}`}>
+          <p
+            className={`inline-flex items-center gap-2 justify-self-center rounded-full px-3 py-1 font-semibold ${lista ? "bg-calma-50 text-calma-700" : "bg-espera-100 text-espera-txt"}`}
+          >
+            <span aria-hidden="true" className={`h-2 w-2 rounded-full ${lista ? "bg-calma-700" : "bg-espera-400"}`} />
             {lista ? t.p4.listoSalir : t.p4.chip}
           </p>
         ) : (
@@ -151,7 +154,7 @@ function Withdrawal({ wd }: { wd: PendingWithdrawal }) {
       {wd.estado === "esperando" && !lista && (
         <>
           <Countdown pedidoEl={wd.pedidoEl} saleEl={wd.saleEl} aes={vault ? PRESETS[vault.presetId].esperaHoras : 24} />
-          <p className="flex items-start gap-2.5 rounded-md bg-calma-50 px-3.5 py-3">
+          <p className="flex items-start gap-2.5 rounded-card-sm bg-calma-50 px-4 py-4">
             <IconLock size={22} className="mt-0.5 shrink-0 text-calma-700" />
             {t.p4.calma}
           </p>
@@ -188,7 +191,7 @@ function Withdrawal({ wd }: { wd: PendingWithdrawal }) {
 
       {lista && (
         <div className="mt-auto grid gap-3">
-          <div className="rounded-lg border border-calma-100 bg-calma-50 p-4 text-center">
+          <div className="rounded-card-sm bg-calma-50 p-5 text-center">
             <p className="font-semibold">{t.p4.listoSalir}</p>
             <p className="text-tinta-700">{t.p4.listoSalirSub}</p>
           </div>

@@ -1,5 +1,7 @@
 // Copy de la landing (/). Mismo vocabulario oficial que la app (PRD §2.4).
 // Nunca "seguro", "garantizado" ni "100 %".
+// v3 «La wincha de horas» (docs/design/redesign/04-visual-didactico.md): cada idea = etiqueta +
+// titular corto con una palabra de acento (titulo · acento · fin) + máx. 2 líneas + ilustración.
 
 export const REPO_URL = "https://github.com/hallzyx/awanta";
 
@@ -8,7 +10,7 @@ export const landing = {
   ribbonCorto: "Modo práctica · solo dinero de prueba.",
   ribbonLink: "Qué significa",
   nav: [
-    { href: "#sabado", label: "Cómo funciona" },
+    { href: "#como", label: "Cómo funciona" },
     { href: "#que-no-hace", label: "Qué NO hace" },
     { href: "#preguntas", label: "Preguntas" },
   ],
@@ -17,38 +19,65 @@ export const landing = {
   /** El tagline pasa a metadatos, OG y pie (lugar secundario). */
   tagline: "Tu plata, con freno de mano.",
   hero: {
-    titulo: "Aguanta. Espérate un toque.",
-    tituloB: "Lo grande no sale de golpe.",
-    lead: "Los retiros grandes esperan. Si no fuiste tú, los frenas. Awanta nunca puede mover tu plata.",
+    etiqueta: "Tu baúl de dólares digitales",
+    titulo: "Aguanta.",
+    tituloB: "Espérate un",
+    acento: "toque.",
+    lead: "Lo grande espera. Si no fuiste tú, lo frenas.",
   },
   pruebalo: {
-    titulo: "Pruébalo: cada «a» es una hora de espera",
+    titulo: "Cada «a» es una hora de espera",
     chip: "Ejemplo",
     monto: "¿Cuánto sacas?",
     preset: "Tu baúl",
-    espera: (monto: string, horas: number, sale: string) => `${monto} USDC espera ${horas} h: sale ${sale}`,
-    esperaSub: "Mientras espera, lo puedes frenar.",
-    instante: (monto: string) => `${monto} USDC sale al instante. Lo pequeño no espera.`,
-    instanteSub: (limite: string) => `Hasta ${limite} USDC al día salen sin esperar.`,
+    espera: (monto: string, horas: number) => `${monto} USDC espera ${horas} h`,
+    esperaSub: (sale: string) => `Mientras espera, lo frenas. Sale ${sale}`,
+    instante: (monto: string) => `${monto} USDC sale al instante`,
+    instanteSub: (limite: string) => `Hasta ${limite} USDC al día no esperan.`,
+  },
+  como: {
+    etiqueta: "Cómo funciona",
+    titulo: "Tu plata, en tres",
+    acento: "pasos.",
+    pasos: [
+      { titulo: "Guardas", texto: "Pasas tus dólares digitales de tu app de pagos a tu baúl." },
+      { titulo: "Lo grande espera", texto: "Lo pequeño sale al instante. Lo grande espera 24 h." },
+      { titulo: "Si no fuiste tú, frenas", texto: "Te llega un aviso. Un toque y ese retiro no sale." },
+    ],
+  },
+  /** Textos dentro de las mini-ilustraciones (decorativas: el dato ya está en los pasos). */
+  ilus: {
+    app: "Tu app de pagos",
+    baul: "Tu baúl",
+    guardado: "Guardado",
+    instante: "al instante",
+    espera: "espera 24 h",
+    frenado: "FRENADO",
   },
   sabado: {
-    titulo: "Sábado, 11:41 p. m. · A Camila le robaron la laptop",
-    awanta: "Awanta",
+    etiqueta: "Míralo en acción",
+    titulo: "Así te",
+    acento: "avisa.",
+    escena: "Sábado, 11:41 p. m. A Camila le robaron la laptop.",
+    bot: "Awanta",
     porTelegram: "por Telegram",
-    camila: "Camila",
     hora: "11:43 p. m.",
     aviso: "Camila, alguien pidió sacar 1,500 USDC de tu baúl a «Cuenta nueva» (…X4tR).",
     avisoHora: "Sale mañana a las 11:41 p. m.",
-    avisoSub: "Mientras tanto, tu plata sigue en tu baúl.",
     pregunta: "¿No fuiste tú? Frénalo aquí.",
     frenar: "No fui yo, frenar",
-    frenarNota: "Es un ejemplo: no se mueve nada.",
     noFuiYo: "No fui yo.",
     listo: "Ya está. Frenado. Tu plata no se movió.",
-    listoSub: "Te dejamos un recibo con la hora y quién lo frenó.",
     otraVez: "Volver a ver el ejemplo",
-    cierre: "Lo peor que pudo pasar ese día: 30 USDC. Lo demás esperó.",
-    nota: "Camila es una persona de ejemplo, no un caso real.",
+    nota: "Camila es una persona de ejemplo. Aquí no se mueve nada.",
+    panel: {
+      saldo: "En tu baúl",
+      monto: "2,480.00",
+      espera: "1,500 USDC en espera",
+      sale: "Sale en 23 h 58 min",
+      frenado: "1,500 USDC frenados",
+      frenadoSub: "Siguen en tu baúl",
+    },
     recibo: {
       encabezado: "RECIBO DE EJEMPLO",
       meta: ["AWT-7KQ2", "SÁB 28 NOV"] as [string, string],
@@ -56,54 +85,58 @@ export const landing = {
       monto: "1,500.00",
       filas: [
         ["Iba a", "Cuenta nueva (…X4tR)"],
-        ["Pedido", "11:40 p. m."],
         ["Frenado", "11:43 p. m."],
         ["Lo frenó", "Camila"],
       ] as [string, string][],
       sello: { hora: "11:43 P. M.", quien: "CAMILA" },
     },
   },
-  escrito: {
-    titulo: "Lo que queda escrito.",
-    lead: "No te pedimos que nos creas. El código es abierto y cada movimiento deja un recibo.",
-    peorNumero: "30",
-    peorUnidad: "USDC",
-    peorLabel: "Lo peor que puede pasar hoy si alguien entra a tu cuenta (baúl Equilibrado). Lo demás espera.",
-    recibo: {
-      encabezado: "BAÚL DE DÓLARES DIGITALES (USDC)",
-      meta: ["COMPROBANTE 000001", "EJEMPLO"] as [string, string],
-      partidas: [
-        { label: "Lo pequeño", value: "sale al instante" },
-        { label: "Lo grande", value: "espera 24 h", tono: "espera" as const },
-        { label: "Si no fuiste tú", value: "lo frenas" },
-        { label: "Awanta mueve tu plata", value: "NUNCA", tono: "nunca" as const },
-      ],
-      total: "LO PEOR QUE PUEDE PASAR HOY",
-      totalMonto: "30.00",
-      noIncluyeTitulo: "NO INCLUYE",
-      /** Las tres limitaciones más importantes, siempre visibles (PRD §9). */
-      noIncluye: [
-        "Lo que sale al instante: eso puede perderse.",
-        "Avisos que no miras: sin alertas, la espera no sirve.",
-        "Auditoría externa: aún no la hay. Por eso es solo Modo práctica.",
-      ],
-      /** Plegadas detrás de un toque: no desaparecen. */
-      noIncluyeMasLabel: (n: number) => `Ver ${n} cosas más que no incluye`,
-      noIncluyeMas: [
-        "Lo que está fuera de tu baúl: solo protege lo que está dentro.",
-        "Cambio a soles: Awanta no es un banco ni un exchange.",
-        "Respaldo de un banco o regulación: ningún diseño reemplaza eso.",
-      ],
-      practica: "MODO PRÁCTICA · DINERO DE PRUEBA",
-      pie: "*** CÓDIGO ABIERTO · REGLAS PÚBLICAS ***",
-      pie2: "Gracias por guardar. Vuelva pronto.",
-      verCodigo: "Ver el código",
-      pruebaNota: "Simulación en tu navegador: aún no hay prueba pública que enseñar.",
-    },
+  peor: {
+    etiqueta: "Lo peor que puede pasar hoy",
+    titulo: "Lo peor tiene",
+    acento: "tope.",
+    numero: "30",
+    unidad: "USDC",
+    linea: "Si alguien entra a tu cuenta, hoy arriesga como máx. 30 USDC (baúl Equilibrado). Lo demás espera.",
+    total: "En tu baúl: 2,480 USDC",
+    sale: "30 pueden salir hoy",
+    espera: "2,450 esperan 24 h",
+  },
+  pruebas: {
+    etiqueta: "Por qué confiar",
+    titulo: "No te pedimos que nos",
+    acento: "creas.",
+    tarjetas: [
+      { dato: "24 h", titulo: "para arrepentirte", texto: "Lo grande espera. Mientras, lo puedes frenar.", tono: "espera" as const },
+      { dato: "Nunca", titulo: "Awanta mueve tu plata", texto: "Tu baúl es tuyo. Nadie de Awanta puede moverlo.", tono: "calma" as const },
+      { dato: "Abierto", titulo: "el código", texto: "Reglas públicas y un recibo por cada movimiento.", tono: "tinta" as const },
+    ],
+    verCodigo: "Ver el código",
+  },
+  noHace: {
+    etiqueta: "Con honestidad",
+    titulo: "Lo que",
+    acento: "no",
+    fin: "hace.",
+    /** Las tres limitaciones más importantes, siempre visibles (PRD §9). */
+    items: [
+      { titulo: "Lo que sale al instante", texto: "Eso puede perderse si entran a tu cuenta." },
+      { titulo: "Avisos que no miras", texto: "Sin alertas, la espera no te sirve." },
+      { titulo: "Auditoría externa", texto: "Aún no la hay. Por eso es solo Modo práctica." },
+    ],
+    masLabel: (n: number) => `Ver ${n} cosas más que no hace`,
+    /** Plegadas detrás de un toque: no desaparecen. */
+    mas: [
+      "Lo que está fuera de tu baúl: solo protege lo que está dentro.",
+      "Cambio a soles: Awanta no es un banco ni un exchange.",
+      "Respaldo de un banco o regulación: ningún diseño reemplaza eso.",
+    ],
   },
   faq: {
-    titulo: "Lo que la gente nos pregunta.",
-    /** Las esenciales, abiertas. */
+    etiqueta: "Preguntas",
+    titulo: "Lo que nos",
+    acento: "preguntan.",
+    /** Las esenciales: tarjetas plegables. */
     items: [
       {
         q: "¿Awanta se queda con mi plata?",
@@ -156,7 +189,8 @@ export const landing = {
     ],
   },
   final: {
-    titulo: "Pruébalo sin dinero.",
+    titulo: "Pruébalo sin",
+    acento: "dinero.",
     sub: "En dos minutos sientes cómo es frenar un retiro que no hiciste.",
   },
   footer: {

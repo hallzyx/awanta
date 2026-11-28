@@ -6,6 +6,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { Estiron } from "@/components/estiron";
 import { Mas } from "@/components/mas";
 import { Screen, Spinner, TopBar } from "@/components/ui";
+import { Acento, Numero } from "@/components/wincha";
 import { t } from "@/copy/es-PE";
 import { useVault } from "@/lib/store";
 
@@ -43,7 +44,7 @@ function Welcome() {
     <>
       {/* P1 va sobre el cielo «panza de burro», como la landing; P2–P6 van sobre papel */}
       <TopBar />
-      <Screen className="gap-5">
+      <Screen className="gap-8">
         <div className="mt-2">
           <Estiron
             horas={24}
@@ -53,35 +54,37 @@ function Welcome() {
           />
           <p className="mt-2 text-[15px] font-semibold text-tinta-700">{t.p1.palabraNota}</p>
         </div>
-        <div className="grid gap-3">
-          <h1 className="t-oral text-[34px]">{t.p1.titulo}</h1>
-          <p className="text-md text-tinta-700">{t.p1.sub}</p>
+        <div className="grid gap-4">
+          {/* Dos tonos: la palabra de acento lleva la wincha (mismo sistema que la landing) */}
+          <h1 className="titular titular-app">
+            {t.p1.titulo.slice(0, -t.p1.tituloAcento.length)}
+            <Acento>{t.p1.tituloAcento}</Acento>
+          </h1>
+          <p className="text-lg text-tinta-700">{t.p1.sub}</p>
         </div>
         {/* «Cómo funciona en 30 s»: detrás de un toque; el subtítulo ya lo dice */}
-        <Mas resumen={t.p1.pasosLabel} className="border-t-2 border-tinta-900 pt-1" resumenClassName="text-tinta-900">
-          <ol className="grid gap-2.5 pb-1 pt-1">
+        <Mas resumen={t.p1.pasosLabel} className="tarjeta px-5 py-1" resumenClassName="text-tinta-900">
+          <ol className="grid gap-4 pb-4 pt-2">
             {t.p1.pasos.map((p, i) => (
-              <li key={p} className="flex items-baseline gap-3">
-                <span className="font-recibo text-sm font-bold text-tinta-700" aria-hidden="true">
-                  0{i + 1}
-                </span>
+              <li key={p} className="flex items-center gap-3">
+                <Numero n={i + 1} tono={(["calma", "espera", "frenar"] as const)[i]} />
                 <span>{p}</span>
               </li>
             ))}
           </ol>
         </Mas>
 
-        <div className="mt-auto grid gap-3 pt-2">
+        <div className="mt-auto grid gap-3">
           {loading ? (
             <div className="btn btn-pill btn-linea" aria-busy="true">
               <Spinner /> {t.global.cargando}
             </div>
           ) : vault ? (
-            <Link href="/app/panel" className="btn btn-pill btn-tinta">
+            <Link href="/app/panel" className="btn btn-pill btn-tinta shadow-soft">
               {t.p1.ctaEntrar}
             </Link>
           ) : (
-            <Link href="/app/crear" className="btn btn-pill btn-tinta">
+            <Link href="/app/crear" className="btn btn-pill btn-tinta shadow-soft">
               {t.p1.ctaCrear}
             </Link>
           )}

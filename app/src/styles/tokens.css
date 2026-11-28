@@ -59,6 +59,45 @@
   --recibo-gris:  #4F5452;  /* texto secundario del recibo: 7.58:1 */
   --sello:        var(--frenar-600); /* sello FRENADO: 5.99:1 sobre recibo-bg */
 
+  /* ---------- v3 · Visual didáctico «La wincha de horas» (docs/design/redesign/04-visual-didactico.md) ---------- */
+  /* Acentos con propósito (uno por significado, nunca decorativos):
+     calma = tranquilo / a salvo / tope · ámbar = espera · ladrillo = SOLO frenar · pizarra = SOLO Modo práctica */
+  --arena-25:     #FBF8F2;  /* fondo cálido de «Por qué confiar»: tinta-700 encima 8.7:1 */
+  --noche:        #111413;  /* bloque oscuro de contraste (= tinta-900) */
+  --noche-2:      #1D2120;  /* tarjetas sobre el bloque oscuro */
+  --noche-borde:  #343A38;  /* borde de tarjetas oscuras (decorativo) */
+  --noche-txt-2:  #C9CDC8;  /* texto secundario: 11.5:1 sobre noche, 10.1:1 sobre noche-2 */
+  --wincha-tick:  #D9A03F;  /* marcas de hora (decorativo; = espera-400) */
+  --wincha-vacia: #CDCFCA;  /* horas que no aplican (decorativo; = cielo-2) */
+
+  /* Espaciado de ritmo (múltiplos de 8) */
+  --sec-y:        72px;     /* padding vertical de sección en móvil (64–88) */
+  --gap-titulo:   24px;     /* etiqueta → titular → bajada */
+  --gap-bloque:   48px;     /* titular → contenido de la sección */
+  --gap-tarjeta:  24px;     /* entre tarjetas */
+
+  /* Tarjetas amables */
+  --radius-card:  24px;
+  --radius-card-sm: 20px;
+  --shadow-soft:  0 1px 2px rgba(17, 20, 19, .04), 0 10px 30px -12px rgba(17, 20, 19, .14);
+  --shadow-lift:  0 2px 4px rgba(17, 20, 19, .05), 0 24px 48px -20px rgba(17, 20, 19, .22);
+
+  /* ---------- v3 · Lenguaje de movimiento (04-visual-didactico.md §Movimiento) ----------
+     El movimiento explica un estado; no entretiene. Tres velocidades con nombre propio:
+     instante = lo que respondes tú (tocar, frenar) · calma = lo que aparece (entrar, confirmar)
+     · espera = lo que tarda a propósito (la wincha que se desenrolla, la palabra que se estira).
+     Máximo UN movimiento ambiental continuo a la vez (el «tic» de la espera); todo lo demás ocurre una vez. */
+  --mov-instante: 160ms;
+  --mov-calma:    600ms;
+  --mov-espera:   1200ms;
+  --mov-sello:    350ms;
+  --mov-tic:      2400ms;   /* único ambiental: la hora que se está yendo late, solo mientras está en pantalla */
+  --mov-paso:     140ms;    /* desfase entre elementos de una misma entrada */
+  --curva-instante: cubic-bezier(.2, .8, .2, 1);   /* responde rápido y se asienta */
+  --curva-calma:    cubic-bezier(.16, 1, .3, 1);   /* llega suave, sin rebote */
+  --curva-espera:   cubic-bezier(.45, 0, .25, 1);  /* constante, como el tiempo */
+  --curva-sello:    cubic-bezier(.3, 1.6, .5, 1);  /* el único rebote: el sello de jebe */
+
   /* ---------- Alias semánticos (usar estos en componentes) ---------- */
   --bg:             var(--papel);
   --surface:        var(--blanco);
@@ -152,6 +191,20 @@
   --content-max: 480px;/* ancho de columna de la app */
 }
 
+@media (min-width: 768px) {
+  :root {
+    --sec-y: 112px;
+    --gap-bloque: 64px;
+    --gap-tarjeta: 24px;
+  }
+}
+@media (min-width: 1200px) {
+  :root {
+    --sec-y: 144px;
+    --gap-bloque: 72px;
+  }
+}
+
 /* ---------- Modo simple (Don Julio): todo más grande ---------- */
 .modo-simple {
   --text-xs: 1.25rem;  /* nada baja de 20 px */
@@ -173,6 +226,11 @@
     --dur-base: 0ms;
     --dur-slow: 0ms;
     --dur-calm: 0ms;
+    --mov-instante: 0ms;
+    --mov-calma: 0ms;
+    --mov-espera: 0ms;
+    --mov-sello: 0ms;
+    --mov-paso: 0ms;
     /* --dur-hold se mantiene: es una regla anti-error, no decoración.
        La barra de progreso pasa a mostrar números (3, 2, 1) en vez de animar. */
   }

@@ -23,7 +23,11 @@ async function settle(page) {
     document.querySelectorAll(".reveal").forEach((el) => el.setAttribute("data-visible", "true"));
     window.scrollTo(0, 0);
   });
-  await page.waitForTimeout(900);
+  // Entradas de una vez (wincha 1.2 s + desfases): se espera al estado final.
+  await page.waitForTimeout(2600);
+  // La captura de página completa de Chromium no repinta capas con clip-path animado que
+  // quedaron fuera de pantalla: se fija el estado final (el mismo que ve quien hace scroll).
+  await page.addStyleTag({ content: ".dibuja,.pop,.fila{animation:none!important;opacity:1!important;clip-path:none!important}" });
 }
 
 (async () => {
@@ -59,7 +63,7 @@ async function settle(page) {
 
     // Diálogo del sábado: frenar
     await page.getByRole("button", { name: "No fui yo, frenar" }).click();
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(1800); // la wincha se corta, el pin cae y el sello cae una vez
     await page.locator("#sabado").screenshot({ path: `${OUT}/landing-frenado-${vp.name}.png` });
 
     // ---- P1 ----

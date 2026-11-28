@@ -6,7 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { AccountField, validateAccount, type AccountValue } from "@/components/account-field";
 import { IconBack, IconCheck, IconInfo, IconLock } from "@/components/icons";
 import { PresetPicker } from "@/components/presets";
+import { AwantaSymbol } from "@/components/brand";
 import { InfoNote, PracticeChip, Screen, Sheet, Spinner } from "@/components/ui";
+import { Numero } from "@/components/wincha";
 import { t } from "@/copy/es-PE";
 import { formatUSDC, ult4 } from "@/lib/format";
 import { MOCK_ADDRESSES, PRESETS } from "@/lib/mock";
@@ -119,7 +121,7 @@ export default function CrearPage() {
     }
   };
 
-  const titleCls = "font-display text-2xl font-semibold leading-tight tracking-[-0.01em] outline-none";
+  const titleCls = "titular titular-app outline-none";
 
   return (
     <>
@@ -140,26 +142,32 @@ export default function CrearPage() {
       </header>
 
       {step <= 5 && (
-        <div className="mb-2">
-          <p className="mb-2 text-xs font-semibold text-tinta-700">{t.onb.progreso(step + 1)}</p>
-          <ol className="grid grid-cols-6 gap-1.5" aria-label={t.onb.progreso(step + 1)}>
+        <div className="mb-4">
+          <p className="mb-3 text-xs font-semibold text-tinta-700">{t.onb.progreso(step + 1)}</p>
+          {/* Los pasos como números unidos por la wincha: hecho (calma ✓) · ahora (tinta) · falta (contorno) */}
+          <ol className="flex items-center" aria-label={t.onb.progreso(step + 1)}>
             {t.onb.pasos.map((label, i) => (
-              <li key={label} className="grid gap-1">
-                <span
-                  className={`h-1.5 rounded-full ${i <= step ? "bg-calma-700" : "bg-arena-200"}`}
-                  aria-hidden="true"
+              <li key={label} className="flex flex-1 items-center last:flex-none">
+                <Numero
+                  n={i < step ? <IconCheck size={14} strokeWidth={3} /> : i + 1}
+                  tono={i < step ? "calma" : i === step ? "tinta" : "linea"}
+                  size="sm"
+                  className={`transition-colors duration-[var(--mov-calma)] ${i === step ? "pop ring-4 ring-espera-300/70" : ""} ${i > step ? "!border-cielo-2 !text-tinta-600" : ""}`}
                 />
                 <span className="sr-only">
                   {label}
                   {i < step ? " (listo)" : i === step ? " (paso actual)" : ""}
                 </span>
+                {i < t.onb.pasos.length - 1 && (
+                  <span aria-hidden="true" className={`paso-hilo ${i < step ? "text-calma-700" : "text-cielo-2"}`} />
+                )}
               </li>
             ))}
           </ol>
         </div>
       )}
 
-      <Screen className="gap-5">
+      <Screen className="gap-6">
         {/* ===== O2 · Conectar ===== */}
         {step === 0 && (
           <>
@@ -196,7 +204,7 @@ export default function CrearPage() {
               </>
             ) : (
               <div className="mt-auto grid gap-3">
-                <p className="flex items-start gap-2 rounded-lg bg-calma-50 p-4 font-semibold">
+                <p className="flex items-start gap-2 rounded-card-sm bg-calma-50 p-5 font-semibold">
                   <IconCheck size={20} className="mt-0.5 shrink-0 text-calma-700" />
                   {t.o2.check1}
                 </p>
@@ -237,7 +245,7 @@ export default function CrearPage() {
               {t.o3.titulo}
             </h1>
             <PresetPicker value={presetId} onChange={setPresetId} />
-            <p className="flex items-start gap-2 rounded-md bg-calma-50 p-3 font-semibold" aria-live="polite">
+            <p className="flex items-start gap-2 rounded-card-sm bg-calma-50 p-4 font-semibold" aria-live="polite">
               <IconLock size={20} className="mt-0.5 shrink-0 text-calma-700" />
               {t.o3.peorCaso(preset.nombre, formatUSDC(preset.limiteDiario))}
             </p>
@@ -266,7 +274,7 @@ export default function CrearPage() {
               exampleAddress={MOCK_ADDRESSES.rescate}
               showErrors={showErrors}
             />
-            <label className="flex min-h-touch cursor-pointer items-center gap-3 rounded-md border-[1.5px] border-arena-400 bg-white px-4 py-3">
+            <label className="flex min-h-touch cursor-pointer items-center gap-3 rounded-card-sm border-[1.5px] border-arena-400 bg-white px-4 py-4">
               <input
                 type="checkbox"
                 className="h-6 w-6 shrink-0 accent-calma-700"
@@ -379,11 +387,11 @@ export default function CrearPage() {
                 </p>
               )}
               {alertas === "ok" && (
-                <div className="grid gap-2 rounded-lg border border-calma-100 bg-calma-50 p-4">
+                <div className="grid gap-3 rounded-card bg-calma-50 p-5">
                   <p className="flex items-center gap-2 font-semibold text-calma-700">
                     <IconCheck size={20} /> {t.o6.ok}
                   </p>
-                  <p className="rounded-md bg-white p-3 text-tinta-900 shadow-1">
+                  <p className="burbuja fila p-4 text-tinta-900">
                     <b>Awanta · </b>
                     {t.o6.prueba}
                   </p>
@@ -450,7 +458,7 @@ export default function CrearPage() {
                 </div>
               ))}
             </dl>
-            <p className="flex items-start gap-2 rounded-md bg-calma-50 p-3">
+            <p className="flex items-start gap-2 rounded-card-sm bg-calma-50 p-4">
               <IconLock size={20} className="mt-0.5 shrink-0 text-calma-700" />
               {t.o7.reglas}
             </p>
@@ -473,8 +481,12 @@ export default function CrearPage() {
         {/* ===== Listo ===== */}
         {step === 6 && (
           <div className="grid flex-1 content-center justify-items-center gap-4 text-center">
-            <span className="grid h-[88px] w-[88px] animate-pop place-items-center rounded-full bg-calma-700 text-white">
-              <IconCheck size={44} strokeWidth={2.6} />
+            {/* El baúl con su sello de listo (decorativo) */}
+            <span aria-hidden="true" className="pop relative grid h-[120px] w-[120px] place-items-center rounded-full bg-calma-50 ring-8 ring-calma-100/60">
+              <AwantaSymbol size={64} ventana="#EEF6F3" />
+              <span className="absolute -right-1 bottom-1 grid h-10 w-10 place-items-center rounded-full bg-calma-700 text-white ring-4 ring-papel">
+                <IconCheck size={22} strokeWidth={2.8} />
+              </span>
             </span>
             <h1 ref={headingRef} tabIndex={-1} className={titleCls}>
               {t.o7.ok}
@@ -500,7 +512,7 @@ export default function CrearPage() {
               <label htmlFor="monto" className="sr-only">
                 {t.o8.montoLabel}
               </label>
-              <div className="flex items-center gap-3 rounded-lg border-[1.5px] border-arena-400 bg-white px-4 focus-within:border-2 focus-within:border-calma-700">
+              <div className="flex items-center gap-3 rounded-card-sm border-[1.5px] border-arena-400 bg-white px-5 shadow-soft focus-within:border-2 focus-within:border-calma-700">
                 <input
                   id="monto"
                   inputMode="decimal"
