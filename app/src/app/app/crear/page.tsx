@@ -12,14 +12,18 @@ import { Button, ErrorNote, Note, PracticePill, Steps, Success } from "@/compone
 import { VaultError } from "@/lib/vault";
 import { PRESETS } from "@/lib/presets";
 import { BOT_USERNAME, explorerTx, telegramLink } from "@/lib/solana/config";
-import { formatEspera, money, shortAddress } from "@/lib/format";
+import { useAppDict, useFmt } from "@/i18n/client";
+import { presetNombre } from "@/i18n/app";
+import { money, shortAddress } from "@/lib/format";
 import { useVault } from "@/lib/store";
 import { clearDraft, EMPTY_DRAFT, readDraft, saveDraft, type Draft } from "./draft";
 
-const STEPS = ["Tu nombre", "Tus reglas", "Cuenta de rescate", "Persona de confianza", "Avisos", "Revisar"];
 const MOCK_RESCUE = "9xQeWvG8Rk2mCbYt4HsDnL6pVaZu3JfEoXw1PiT57Kq2";
 
 export default function CrearPage() {
+  const dict = useAppDict();
+  const c = dict.crear;
+  const fmt = useFmt();
   const { client, loading, wallet, vault, refresh } = useVault();
   const router = useRouter();
   const [d, setD] = useState<Draft>(EMPTY_DRAFT);
@@ -56,7 +60,7 @@ export default function CrearPage() {
     requestAnimationFrame(() => headRef.current?.focus({ preventScroll: false }));
   };
 
-  const step = Math.min(Math.max(d.step, 1), STEPS.length);
+  const step = Math.min(Math.max(d.step, 1), c.pasos.length);
   const owner = wallet?.direccion;
 
   const stepError = (): string | null => {
@@ -115,7 +119,7 @@ export default function CrearPage() {
       const w = await import("@/lib/solana/wallets");
       direccion = w.practiceRescueAddress();
     }
-    update({ rescate: { nombre: d.rescate.nombre.trim() || "Rescate de práctica", direccion } });
+    update({ rescate: { nombre: d.rescate.nombre.trim() || c.rescatePractica, direccion } });
   };
 
   // ------------------------------------------------------------------ pantallas especiales
@@ -125,25 +129,25 @@ export default function CrearPage() {
     return (
       <Frame>
         <div className="ma-task">
-          <Success title="Listo, tu baúl está creado.">
-            Regla {PRESETS[d.presetId].nombre}: hasta {money(PRESETS[d.presetId].limiteDiario)} al toque por día; lo demás espera.
+          <Success title={c.listoT}>
+            {c.listo(presetNombre(dict, d.presetId), money(PRESETS[d.presetId].limiteDiario))}
           </Success>
           {firma && (
             <a className="ma-link ma-small" style={{ justifySelf: "center" }} href={explorerTx(firma)} target="_blank" rel="noreferrer">
-              Ver la prueba pública <External width={14} height={14} />
+              {c.prueba} <External width={14} height={14} />
             </a>
           )}
           {d.telegram && tg && (
             <a className="ma-btn ma-btn--outline ma-btn--block" href={tg} target="_blank" rel="noreferrer">
-              <Telegram /> Activar avisos en Telegram
+              <Telegram /> {c.activarTelegram}
             </a>
           )}
           <div className="ma-task__foot">
             <Link href="/app/guardar" className="ma-btn ma-btn--primary ma-btn--lg ma-btn--block">
-              Guardar tu primera plata
+              {dict.inicio.primera}
             </Link>
             <Link href="/app/inicio" className="ma-btn ma-btn--ghost ma-btn--block">
-              Ir a mi baúl
+              {dict.comun.irBaul}
             </Link>
           </div>
         </div>
@@ -155,15 +159,9 @@ export default function CrearPage() {
     return (
       <Frame>
         <div className="ma-empty" style={{ minHeight: "60vh", alignContent: "center" }} aria-live="polite">
-          <PalmLoader size={64} label={phase === "fondos" ? "Consiguiendo SOL de prueba" : "Creando tu baúl"} />
-          <h1 className="ma-h2">{phase === "fondos" ? "Consiguiendo SOL de prueba…" : "Creando tu baúl…"}</h1>
-          <p>
-            {phase === "fondos"
-              ? "Cada operación cuesta menos de 1 centavo en SOL de devnet. Lo pedimos al grifo público de prueba."
-              : client?.mode === "devnet"
-                ? "Estamos escribiendo tus reglas en devnet. Tarda unos segundos."
-                : "Guardando tus reglas en el simulador."}
-          </p>
+          <PalmLoader size={64} label={phase === "fondos" ? c.fondosLabel : c.creandoLabel} />
+          <h1 className="ma-h2">{phase === "fondos" ? c.fondosT : c.creandoT}</h1>
+          <p>{phase === "fondos" ? c.fondos : client?.mode === "devnet" ? c.creandoDevnet : c.creandoMock}</p>
         </div>
       </Frame>
     );
@@ -176,9 +174,9 @@ export default function CrearPage() {
       <Frame onClose={() => router.push("/app")}>
         <div className="ma-task">
           <h1 className="ma-title" tabIndex={-1}>
-            Primero, entra con una billetera
+            {c.entraT}
           </h1>
-          <p className="ma-lead">Tu baúl queda a nombre de la billetera con la que entras. Para probar, usa la de práctica.</p>
+          <p className="ma-lead">{c.entra}</p>
           <ConnectOptions onConnected={() => go(d.step || 1)} />
         </div>
       </Frame>
@@ -195,20 +193,20 @@ export default function CrearPage() {
         saveDraft(d);
         router.push("/");
       }}
-      closeLabel="Guardar y seguir después"
+      closeLabel={c.guardarSeguir}
     >
       <div className="ma-task">
-        <Steps step={step} total={STEPS.length} label={STEPS[step - 1]} />
+        <Steps step={step} total={c.pasos.length} label={c.pasos[step - 1]} />
 
         {step === 1 && (
           <section className="ma-stack">
             <h1 ref={headRef} tabIndex={-1} className="ma-title">
-              ¿Cómo te llamamos?
+              {c.nombreT}
             </h1>
-            <p className="ma-lead">Lo usamos en tus recibos («Lo frenó: Camila»). Solo queda en este navegador.</p>
+            <p className="ma-lead">{c.nombre}</p>
             <div className="ma-field">
               <label className="ma-label" htmlFor="nombre">
-                Tu nombre
+                {c.nombreLabel}
               </label>
               <input
                 id="nombre"
@@ -216,12 +214,12 @@ export default function CrearPage() {
                 value={d.nombre}
                 maxLength={28}
                 autoComplete="given-name"
-                placeholder="Ej.: Camila"
+                placeholder={c.nombreEj}
                 aria-invalid={showErrors && !d.nombre.trim() ? true : undefined}
                 onChange={(e) => update({ nombre: e.target.value })}
                 onKeyDown={(e) => e.key === "Enter" && next()}
               />
-              {showErrors && !d.nombre.trim() && <p className="ma-err">Escribe cómo te llamamos.</p>}
+              {showErrors && !d.nombre.trim() && <p className="ma-err">{c.nombreErr}</p>}
             </div>
           </section>
         )}
@@ -229,12 +227,12 @@ export default function CrearPage() {
         {step === 2 && (
           <section className="ma-stack">
             <h1 ref={headRef} tabIndex={-1} className="ma-title" id="reglas-t">
-              Elige tus reglas
+              {c.reglasT}
             </h1>
-            <p className="ma-lead">Gira la perilla. Lo chico sale al toque; lo grande espera y lo puedes frenar.</p>
+            <p className="ma-lead">{c.reglas}</p>
             <PresetDial value={d.presetId} onChange={(presetId) => update({ presetId })} labelledBy="reglas-t" />
-            <Note tone="ojo" title="Ojo:">
-              lo que sale al toque no espera. Si alguien entra a tu cuenta, eso sí se lo puede llevar: hoy, hasta {money(p.limiteDiario)}.
+            <Note tone="ojo" title={c.ojoT}>
+              {c.ojo(money(p.limiteDiario))}
             </Note>
           </section>
         )}
@@ -242,29 +240,29 @@ export default function CrearPage() {
         {step === 3 && (
           <section className="ma-stack">
             <h1 ref={headRef} tabIndex={-1} className="ma-title">
-              ¿A dónde va tu plata si algo sale mal?
+              {c.rescateT}
             </h1>
             <p className="ma-lead">
-              Tu <b>cuenta de rescate</b>. Con «Poner a salvo», todo va ahí y a ningún otro lado. Elige una cuenta que <b>no</b> esté en este celular.
+              {c.rescateA}<b>{c.rescateB}</b>{c.rescateC}<b>{c.rescateNo}</b>{c.rescateD}
             </p>
             <AccountFields
               value={d.rescate}
               onChange={(rescate) => update({ rescate })}
               showErrors={showErrors}
-              addressLabel="Dirección de tu cuenta de rescate"
-              addressHelp="Cópiala de tu exchange u otra billetera (Solana, red de prueba)."
+              addressLabel={c.rescateDir}
+              addressHelp={c.rescateAyuda}
               notSameAs={owner}
-              what="La cuenta de rescate"
+              what={c.rescateB}
             />
             <div className="ma-card ma-card--flat ma-row" style={{ alignItems: "flex-start" }}>
               <Rescue width={22} height={22} style={{ flex: "none", color: "var(--m-azul)", marginTop: 2 }} />
               <div className="ma-stack ma-stack--sm">
                 <p className="ma-small">
-                  <b>¿Solo estás probando?</b> Usa una cuenta de rescate de práctica, creada en este navegador.
-                  {!isMock && " Con plata real tendría que estar en otro equipo."}
+                  <b>{c.probandoT}</b> {c.probando}
+                  {!isMock && c.probandoReal}
                 </p>
                 <button type="button" className="ma-link ma-small" style={{ justifySelf: "start" }} onClick={usarRescatePractica}>
-                  Usar una de práctica
+                  {c.usarPractica}
                 </button>
               </div>
             </div>
@@ -274,20 +272,20 @@ export default function CrearPage() {
         {step === 4 && (
           <section className="ma-stack">
             <h1 ref={headRef} tabIndex={-1} className="ma-title">
-              ¿Alguien de confianza?
+              {c.confianzaT}
             </h1>
             <p className="ma-lead">
-              Tu <b>persona de confianza</b> puede frenar un retiro o poner todo a salvo si tú no llegas. <b>Nunca puede sacar plata</b> ni cambiar tus reglas.
+              {c.confianzaA}<b>{c.confianzaB}</b>{c.confianzaC}<b>{c.confianzaNunca}</b>{c.confianzaD}
             </p>
-            <div className="ma-options" role="radiogroup" aria-label="Persona de confianza">
+            <div className="ma-options" role="radiogroup" aria-label={c.confianzaGrupo}>
               <button type="button" role="radio" aria-checked={d.conConfianza === true} className="ma-option" onClick={() => update({ conConfianza: true })}>
                 <span className="ma-option__radio" aria-hidden="true" />
                 <span className="ma-option__body">
                   <span className="ma-option__title" style={{ display: "block" }}>
-                    Sí, agregar a alguien
+                    {c.siAgregar}
                   </span>
                   <span className="ma-option__sub" style={{ display: "block" }}>
-                    Necesitas la dirección de su billetera.
+                    {c.siAgregarSub}
                   </span>
                 </span>
                 <Users width={22} height={22} style={{ color: "var(--m-azul)" }} />
@@ -296,29 +294,29 @@ export default function CrearPage() {
                 <span className="ma-option__radio" aria-hidden="true" />
                 <span className="ma-option__body">
                   <span className="ma-option__title" style={{ display: "block" }}>
-                    Ahora no
+                    {c.ahoraNo}
                   </span>
                   <span className="ma-option__sub" style={{ display: "block" }}>
-                    Puedes agregarla después en Reglas (con espera de seguridad).
+                    {c.ahoraNoSub}
                   </span>
                 </span>
               </button>
             </div>
-            {showErrors && d.conConfianza === null && <p className="ma-err">Elige una opción para seguir.</p>}
+            {showErrors && d.conConfianza === null && <p className="ma-err">{c.elegirErr}</p>}
             {d.conConfianza && (
               <AccountFields
                 value={d.confianza}
                 onChange={(confianza) => update({ confianza })}
                 showErrors={showErrors}
-                nameLabel="¿Quién es?"
-                namePlaceholder="Ej.: Rosa"
-                addressLabel="Dirección de su billetera"
+                nameLabel={dict.cuentaCampos.quienEs}
+                namePlaceholder={dict.cuentaCampos.ejPersona}
+                addressLabel={dict.cuentaCampos.dirBilletera}
                 notSameAs={owner}
-                what="Tu persona de confianza"
+                what={dict.cuentaCampos.confianza}
               />
             )}
             {showErrors && d.conConfianza && d.confianza.direccion && d.confianza.direccion === d.rescate.direccion && (
-              <p className="ma-err">Usa una dirección distinta a tu cuenta de rescate.</p>
+              <p className="ma-err">{c.igualErr}</p>
             )}
           </section>
         )}
@@ -326,9 +324,9 @@ export default function CrearPage() {
         {step === 5 && (
           <section className="ma-stack">
             <h1 ref={headRef} tabIndex={-1} className="ma-title">
-              ¿Cómo te avisamos?
+              {c.avisosT}
             </h1>
-            <p className="ma-lead">La espera solo sirve si te enteras. Cuando alguien pida un retiro grande, te avisamos para que lo frenes a tiempo.</p>
+            <p className="ma-lead">{c.avisos}</p>
             <div className="ma-options">
               <div className="ma-option" aria-disabled="true" style={{ cursor: "default" }}>
                 <span className="ma-avatar ma-avatar--soft" aria-hidden="true">
@@ -336,13 +334,13 @@ export default function CrearPage() {
                 </span>
                 <span className="ma-option__body">
                   <span className="ma-option__title" style={{ display: "block" }}>
-                    Avisos en la app
+                    {c.enApp}
                   </span>
                   <span className="ma-option__sub" style={{ display: "block" }}>
-                    Siempre activos: cada retiro esperando aparece arriba en tu baúl.
+                    {c.enAppSub}
                   </span>
                 </span>
-                <span className="ma-pill ma-pill--ok">Activo</span>
+                <span className="ma-pill ma-pill--ok">{c.activo}</span>
               </div>
               {BOT_USERNAME ? (
                 <button type="button" role="switch" aria-checked={d.telegram} className="ma-option" onClick={() => update({ telegram: !d.telegram })}>
@@ -354,13 +352,13 @@ export default function CrearPage() {
                       Telegram
                     </span>
                     <span className="ma-option__sub" style={{ display: "block" }}>
-                      Un mensaje con el botón para frenar. Lo activas al terminar.
+                      {c.telegramSub}
                     </span>
                   </span>
-                  <span className={`ma-pill ${d.telegram ? "ma-pill--ok" : "ma-pill--soft"}`}>{d.telegram ? "Sí" : "No"}</span>
+                  <span className={`ma-pill ${d.telegram ? "ma-pill--ok" : "ma-pill--soft"}`}>{d.telegram ? c.si : c.no}</span>
                 </button>
               ) : (
-                <Note>Los avisos por Telegram todavía no están activos en esta versión. Mientras tanto, revisa tu baúl en la app.</Note>
+                <Note>{c.sinTelegram}</Note>
               )}
             </div>
           </section>
@@ -369,28 +367,21 @@ export default function CrearPage() {
         {step === 6 && (
           <section className="ma-stack">
             <h1 ref={headRef} tabIndex={-1} className="ma-title">
-              Revisa y crea tu baúl
+              {c.revisarT}
             </h1>
             <ul className="ma-card ma-list">
-              <ReviewRow label="Nombre" value={d.nombre} onEdit={() => go(1)} />
+              <ReviewRow label={c.rNombre} value={d.nombre} onEdit={() => go(1)} />
+              <ReviewRow label={c.rReglas} value={c.rReglasValor(presetNombre(dict, d.presetId), money(p.limiteDiario), fmt.espera(60))} onEdit={() => go(2)} />
+              <ReviewRow label={c.rRescate} value={`${d.rescate.nombre} (${shortAddress(d.rescate.direccion)})`} onEdit={() => go(3)} />
               <ReviewRow
-                label="Reglas"
-                value={`${p.nombre}: ${money(p.limiteDiario)} al toque por día · espera ${formatEspera(60)} (práctica)`}
-                onEdit={() => go(2)}
-              />
-              <ReviewRow label="Cuenta de rescate" value={`${d.rescate.nombre} (${shortAddress(d.rescate.direccion)})`} onEdit={() => go(3)} />
-              <ReviewRow
-                label="Persona de confianza"
-                value={d.conConfianza ? `${d.confianza.nombre} (${shortAddress(d.confianza.direccion)})` : "Ninguna por ahora"}
+                label={c.rConfianza}
+                value={d.conConfianza ? `${d.confianza.nombre} (${shortAddress(d.confianza.direccion)})` : c.rNinguna}
                 onEdit={() => go(4)}
               />
-              <ReviewRow label="Avisos" value={d.telegram && BOT_USERNAME ? "En la app y Telegram" : "En la app"} onEdit={() => go(5)} />
+              <ReviewRow label={c.rAvisos} value={d.telegram && BOT_USERNAME ? c.rAppTelegram : c.rApp} onEdit={() => go(5)} />
             </ul>
             <Note>
-              {isMock
-                ? "Simulador: nada sale de este navegador."
-                : "Se crea en devnet con plata de prueba. Tu billetera te pedirá confirmar; el costo es menor a 1 centavo en SOL de prueba."}{" "}
-              Para aflojar estas reglas después también habrá espera.
+              {isMock ? c.notaMock : c.notaDevnet} {c.notaAflojar}
             </Note>
             <ErrorNote
               error={error}
@@ -398,32 +389,32 @@ export default function CrearPage() {
               extra={
                 error instanceof VaultError && (error.code === "airdrop_limit" || error.code === "insufficient_sol") && wallet ? (
                   <a className="ma-link" href="https://faucet.solana.com" target="_blank" rel="noreferrer">
-                    Abrir faucet.solana.com
+                    {c.abrirFaucet}
                   </a>
                 ) : null
               }
             />
             {error instanceof VaultError && (error.code === "airdrop_limit" || error.code === "insufficient_sol") && wallet && (
               <p className="ma-small ma-muted">
-                Tu dirección para pedir SOL de prueba: <span className="ma-mono">{wallet.direccion}</span>
+                {c.tuDireccion} <span className="ma-mono">{wallet.direccion}</span>
               </p>
             )}
           </section>
         )}
 
         <div className="ma-task__foot">
-          {step < STEPS.length ? (
+          {step < c.pasos.length ? (
             <Button size="lg" block onClick={next}>
-              Seguir
+              {c.seguir}
             </Button>
           ) : (
             <Button size="lg" block onClick={crear}>
-              Crear mi baúl
+              {c.crear}
             </Button>
           )}
           {step === 4 && d.conConfianza === null && (
             <Button variant="ghost" block onClick={() => (update({ conConfianza: false }), go(5))}>
-              Saltar este paso
+              {c.saltar}
             </Button>
           )}
         </div>
@@ -433,6 +424,8 @@ export default function CrearPage() {
 }
 
 function ReviewRow({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
+  const dict = useAppDict();
+  const c = dict.crear;
   return (
     <li className="ma-item" style={{ cursor: "default" }}>
       <span className="ma-item__body">
@@ -443,8 +436,8 @@ function ReviewRow({ label, value, onEdit }: { label: string; value: string; onE
           {value}
         </span>
       </span>
-      <button type="button" className="ma-btn ma-btn--ghost ma-btn--sm" onClick={onEdit} aria-label={`Cambiar ${label.toLowerCase()}`}>
-        Cambiar
+      <button type="button" className="ma-btn ma-btn--ghost ma-btn--sm" onClick={onEdit} aria-label={c.cambiarX(label)}>
+        {dict.comun.cambiar}
       </button>
     </li>
   );
@@ -455,22 +448,24 @@ function Frame({
   children,
   onBack,
   onClose,
-  closeLabel = "Salir",
+  closeLabel,
 }: {
   children: React.ReactNode;
   onBack?: () => void;
   onClose?: () => void;
   closeLabel?: string;
 }) {
+  const dict = useAppDict();
+  const salir = closeLabel ?? dict.crear.salir;
   return (
     <>
       <header className="ma-bare-top">
         {onBack ? (
-          <button type="button" className="ma-iconbtn" onClick={onBack} aria-label="Volver al paso anterior">
+          <button type="button" className="ma-iconbtn" onClick={onBack} aria-label={dict.crear.volverPaso}>
             <Back />
           </button>
         ) : (
-          <Link href="/" aria-label="Awanta, ir a la página principal" style={{ color: "var(--m-azul)", display: "inline-flex" }}>
+          <Link href="/" aria-label={dict.comun.marcaInicio} style={{ color: "var(--m-azul)", display: "inline-flex" }}>
             <Wordmark className="wm" title="" />
           </Link>
         )}
@@ -479,9 +474,9 @@ function Frame({
             <PracticePill />
           </span>
           {onClose && (
-            <button type="button" className="ma-btn ma-btn--ghost ma-btn--sm" onClick={onClose} aria-label={closeLabel}>
+            <button type="button" className="ma-btn ma-btn--ghost ma-btn--sm" onClick={onClose} aria-label={salir}>
               <Close />
-              <span className="ma-only-desk">{closeLabel}</span>
+              <span className="ma-only-desk">{salir}</span>
             </button>
           )}
         </div>

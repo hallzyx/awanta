@@ -9,6 +9,7 @@
 //
 // Si la espera on-chain ya es la del modo (baúl con espera real), el factor es 1.
 
+import type { Lang } from "@/i18n/config";
 import { esperaPresetSegundos } from "./presets";
 import type { PresetId } from "./types";
 
@@ -63,14 +64,15 @@ export function relojText(ms: number): string {
 }
 
 /** «1 minuto», «12 horas», «72 horas»: esperas en frases (en horas, como la perilla de reglas). */
-export function esperaEnPalabras(seconds: number): string {
-  if (seconds < 60) return `${seconds} ${seconds === 1 ? "segundo" : "segundos"}`;
+export function esperaEnPalabras(seconds: number, lang: Lang = "es"): string {
+  const en = lang === "en";
+  if (seconds < 60) return `${seconds} ${en ? (seconds === 1 ? "second" : "seconds") : seconds === 1 ? "segundo" : "segundos"}`;
   if (seconds < 3600) {
     const m = Math.round(seconds / 60);
-    return `${m} ${m === 1 ? "minuto" : "minutos"}`;
+    return `${m} ${en ? (m === 1 ? "minute" : "minutes") : m === 1 ? "minuto" : "minutos"}`;
   }
   const h = Math.round(seconds / 3600);
-  return `${h} ${h === 1 ? "hora" : "horas"}`;
+  return `${h} ${en ? (h === 1 ? "hour" : "hours") : h === 1 ? "hora" : "horas"}`;
 }
 
 /** «24 h», «72 h», «1 min», «45 s»: esperas en títulos cortos. */
@@ -81,13 +83,23 @@ export function esperaCorta(seconds: number): string {
 }
 
 /** Línea de honestidad cuando el reloj va acelerado. null si corre a velocidad normal. */
-export function avisoPractica(w: Pick<ScaledWait, "factor" | "esperaMostradaSeg" | "esperaCadenaSeg">): string | null {
+export function avisoPractica(w: Pick<ScaledWait, "factor" | "esperaMostradaSeg" | "esperaCadenaSeg">, lang: Lang = "es"): string | null {
   if (w.factor <= 1) return null;
-  return `Modo práctica: el reloj va acelerado y ${esperaCorta(w.esperaMostradaSeg)} pasan en ${esperaEnPalabras(w.esperaCadenaSeg)}.`;
+  const corta = esperaCorta(w.esperaMostradaSeg);
+  const real = esperaEnPalabras(w.esperaCadenaSeg, lang);
+  return lang === "en"
+    ? `Practice mode: the clock runs fast and ${corta} pass in ${real}.`
+    : `Modo práctica: el reloj va acelerado y ${corta} pasan en ${real}.`;
 }
 
 /** Resumen estático para lectores de pantalla (no se lee cada segundo). */
-export function resumenEspera(w: ScaledWait): string {
-  const base = `Sale en unas ${esperaEnPalabras(w.esperaMostradaSeg)}`;
-  return w.factor > 1 ? `${base}; en práctica pasa en ${esperaEnPalabras(w.esperaCadenaSeg)}.` : `${base}.`;
+export function resumenEspera(w: ScaledWait, lang: Lang = "es"): string {
+  const mostrada = esperaEnPalabras(w.esperaMostradaSeg, lang);
+  const real = esperaEnPalabras(w.esperaCadenaSeg, lang);
+  if (lang === "en") {
+    const base = `Goes out in about ${mostrada}`;
+    return w.factor > 1 ? `${base}; in practice it passes in ${real}.` : `${base}.`;
+  }
+  const base = `Sale en unas ${mostrada}`;
+  return w.factor > 1 ? `${base}; en práctica pasa en ${real}.` : `${base}.`;
 }

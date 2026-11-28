@@ -9,14 +9,19 @@ import { TopBar, useNeedVault } from "@/components/app/shell";
 import { useToast } from "@/components/app/toast";
 import { Button, ErrorNote, Note, PracticePill, Skeleton } from "@/components/app/ui";
 import { useCountdown } from "@/components/app/wait";
-import { app } from "@/copy/app";
+import { useAppDict, useFmt } from "@/i18n/client";
+import { presetNombre } from "@/i18n/app";
+import type { AppDict } from "@/i18n/app";
 import { PRESETS, strictness } from "@/lib/presets";
-import { formatEspera, formatFechaCorta, money, shortAddress } from "@/lib/format";
+import { money, shortAddress } from "@/lib/format";
 import { useVault } from "@/lib/store";
 import { pendingChanges } from "@/lib/vault";
 import type { ConfigChange, NamedAccount, PresetId, RulesChange } from "@/lib/types";
 
 export default function ReglasPage() {
+  const dict = useAppDict();
+  const r = dict.reglas;
+  const fmt = useFmt();
   const { ready } = useNeedVault();
   const { vault, client, refresh } = useVault();
   const toast = useToast();
@@ -30,7 +35,7 @@ export default function ReglasPage() {
   if (!ready || !vault) {
     return (
       <>
-        <TopBar title="Reglas" />
+        <TopBar title={r.titulo} />
         <main id="contenido" className="ma-content">
           <div className="ma-grid ma-grid--2" aria-busy="true">
             <Skeleton h={420} r={24} />
@@ -46,7 +51,7 @@ export default function ReglasPage() {
   const cambia = elegido !== vault.presetId;
   const endurece = cambia && (vault.presetId === "personal" ? PRESETS[elegido].limiteDiario < vault.limiteDiario : strictness(elegido) > strictness(actual));
   const pendientes = pendingChanges(vault);
-  const espera = formatEspera(vault.esperaSegundos);
+  const espera = fmt.espera(vault.esperaSegundos);
   const esDuena = vault.rol === "duena";
 
   const enviar = async (change: RulesChange, okMsg: string) => {
@@ -81,50 +86,50 @@ export default function ReglasPage() {
     }
     void enviar(
       sheet === "rescate" ? { rescate: acc } : { confianza: acc },
-      `Pedido. Se podrá aplicar en ${espera}.`,
+      r.okPedido(espera),
     );
   };
 
   return (
     <>
-      <TopBar title="Reglas" end={<span className="ma-only-mobile"><PracticePill /></span>} />
+      <TopBar title={r.titulo} end={<span className="ma-only-mobile"><PracticePill /></span>} />
       <main id="contenido" className="ma-content" tabIndex={-1}>
         <div className="ma-grid ma-grid--2">
           <section className="ma-card ma-card--pad-lg ma-stack" aria-labelledby="perilla-t">
             <div className="ma-stack ma-stack--sm">
               <h2 id="perilla-t" className="ma-h2">
-                Tu perilla
+                {r.perilla}
               </h2>
               <p className="ma-muted ma-small">
-                Hoy: <b>{vault.presetId === "personal" ? "Reglas personales" : PRESETS[vault.presetId].nombre}</b> · {money(vault.limiteDiario)} al toque por día · espera {espera}
+                {r.hoy} <b>{presetNombre(dict, vault.presetId)}</b> · {r.hoyValor(money(vault.limiteDiario), espera)}
               </p>
             </div>
             <PresetDial value={elegido} onChange={setSel} esperaPracticaS={vault.esperaSegundos} labelledBy="perilla-t" />
             {esDuena && cambia && (
               <div className="ma-stack ma-stack--sm" aria-live="polite">
-                <Note tone={endurece ? "ok" : "info"} title={endurece ? "Endurecer es al toque." : `Aflojar espera ${espera}.`}>
-                  {endurece ? "Tu límite baja ahora mismo." : "Así nadie puede subir tu límite a escondidas. Mientras espera, puedes cancelarlo."}
+                <Note tone={endurece ? "ok" : "info"} title={endurece ? r.endurecerT : r.aflojarT(espera)}>
+                  {endurece ? r.endurecer : r.aflojar}
                 </Note>
                 <Button block onClick={() => (setError(null), setSheet("preset"))}>
-                  {endurece ? `Cambiar a ${PRESETS[elegido].nombre} ahora` : `Pedir cambio a ${PRESETS[elegido].nombre}`}
+                  {endurece ? r.cambiarAhora(presetNombre(dict, elegido)) : r.pedirCambioA(presetNombre(dict, elegido))}
                 </Button>
                 <Button variant="ghost" block onClick={() => setSel(null)}>
-                  Dejar como está
+                  {r.dejar}
                 </Button>
               </div>
             )}
-            {!cambia && <p className="ma-small ma-muted">{app.aflojarEspera}</p>}
+            {!cambia && <p className="ma-small ma-muted">{dict.aflojarEspera}</p>}
           </section>
 
           <div className="ma-stack ma-stack--lg">
             {pendientes.length > 0 && (
               <section className="ma-card ma-stack" aria-labelledby="pend-t">
                 <h2 id="pend-t" className="ma-h2">
-                  Cambios esperando
+                  {r.esperando}
                 </h2>
                 <ul className="ma-list">
-                  {pendientes.map((c) => (
-                    <PendingRow key={c.id} c={c} canAct={esDuena || vault.rol === "confianza"} />
+                  {pendientes.map((cambio) => (
+                    <PendingRow key={cambio.id} c={cambio} canAct={esDuena || vault.rol === "confianza"} />
                   ))}
                 </ul>
               </section>
@@ -137,20 +142,20 @@ export default function ReglasPage() {
                 </span>
                 <div className="ma-item__body">
                   <h2 id="rescate-t" className="ma-h3">
-                    Cuenta de rescate
+                    {r.rescate}
                   </h2>
                   <p className="ma-item__sub">
                     {vault.rescate.nombre} ({shortAddress(vault.rescate.direccion)})
-                    {vault.rescate.registradaEl ? ` · desde el ${formatFechaCorta(new Date(vault.rescate.registradaEl))}` : ""}
+                    {vault.rescate.registradaEl ? r.desde(fmt.fechaCorta(new Date(vault.rescate.registradaEl))) : ""}
                   </p>
                 </div>
                 {esDuena && (
                   <Button variant="outline" size="sm" onClick={() => openAcc("rescate")}>
-                    Cambiar
+                    {dict.comun.cambiar}
                   </Button>
                 )}
               </div>
-              <p className="ma-small ma-muted">«Poner a salvo» solo puede mandar tu plata aquí. Cambiarla espera {espera}.</p>
+              <p className="ma-small ma-muted">{r.rescateNota(espera)}</p>
             </section>
 
             <section className="ma-card ma-stack ma-stack--sm" aria-labelledby="conf-t">
@@ -160,22 +165,22 @@ export default function ReglasPage() {
                 </span>
                 <div className="ma-item__body">
                   <h2 id="conf-t" className="ma-h3">
-                    Persona de confianza
+                    {dict.cuentaCampos.confianza}
                   </h2>
                   <p className="ma-item__sub">
-                    {vault.confianza ? `${vault.confianza.nombre} (${shortAddress(vault.confianza.direccion)})` : "Nadie todavía"}
+                    {vault.confianza ? `${vault.confianza.nombre} (${shortAddress(vault.confianza.direccion)})` : r.nadie}
                   </p>
                 </div>
                 {esDuena && (
                   <Button variant="outline" size="sm" onClick={() => openAcc("confianza")}>
-                    {vault.confianza ? "Cambiar" : "Agregar"}
+                    {vault.confianza ? dict.comun.cambiar : dict.comun.agregar}
                   </Button>
                 )}
               </div>
-              <p className="ma-small ma-muted">Puede frenar retiros y poner todo a salvo. Nunca puede sacar plata ni cambiar tus reglas.</p>
+              <p className="ma-small ma-muted">{r.confianzaNota}</p>
               {esDuena && vault.confianza && (
                 <button type="button" className="ma-link ma-small" style={{ justifySelf: "start" }} onClick={() => (setError(null), setSheet("quitar"))}>
-                  Quitar a {vault.confianza.nombre}
+                  {r.quitar(vault.confianza.nombre)}
                 </button>
               )}
             </section>
@@ -183,63 +188,62 @@ export default function ReglasPage() {
         </div>
       </main>
 
-      <Sheet open={sheet === "preset"} onClose={() => !busy && setSheet(null)} title={endurece ? "¿Endureces tus reglas?" : "¿Pides aflojar tus reglas?"} dismissable={!busy}>
-        <p className="ma-lead">
-          {endurece
-            ? `Lo que sale al toque por día baja a ${money(PRESETS[elegido].limiteDiario)}. Se aplica ahora mismo.`
-            : `Lo que sale al toque por día subiría a ${money(PRESETS[elegido].limiteDiario)}. Se podrá aplicar en ${espera}; mientras tanto, tú o tu persona de confianza pueden cancelarlo.`}
-        </p>
+      <Sheet open={sheet === "preset"} onClose={() => !busy && setSheet(null)} title={endurece ? r.endurecesT : r.aflojasT} dismissable={!busy}>
+        <p className="ma-lead">{endurece ? r.endurecesTxt(money(PRESETS[elegido].limiteDiario)) : r.aflojasTxt(money(PRESETS[elegido].limiteDiario), espera)}</p>
         <ErrorNote error={error} />
-        <Button size="lg" block busy={busy} busyLabel="Confirmando…" onClick={() => void enviar({ presetId: elegido }, endurece ? "Listo: tus reglas son más estrictas." : `Pedido. Se podrá aplicar en ${espera}.`)}>
-          {endurece ? "Endurecer ahora" : "Pedir el cambio"}
+        <Button size="lg" block busy={busy} busyLabel={dict.comun.confirmando} onClick={() => void enviar({ presetId: elegido }, endurece ? r.okEstricto : r.okPedido(espera))}>
+          {endurece ? r.endurecerAhora : r.pedirCambio}
         </Button>
         <Button variant="ghost" block onClick={() => setSheet(null)} disabled={busy}>
-          Volver
+          {dict.comun.volver}
         </Button>
       </Sheet>
 
-      <Sheet open={sheet === "rescate" || sheet === "confianza"} onClose={() => !busy && setSheet(null)} title={sheet === "rescate" ? "Nueva cuenta de rescate" : "Persona de confianza"} dismissable={!busy}>
-        <p className="ma-muted">Este cambio espera {espera}. Si no fuiste tú quien lo pidió, lo cancelas mientras espera.</p>
+      <Sheet open={sheet === "rescate" || sheet === "confianza"} onClose={() => !busy && setSheet(null)} title={sheet === "rescate" ? r.nuevaRescate : dict.cuentaCampos.confianza} dismissable={!busy}>
+        <p className="ma-muted">{r.cambioEspera(espera)}</p>
         <AccountFields
           value={acc}
           onChange={setAcc}
           showErrors={showErrors}
-          nameLabel={sheet === "rescate" ? "¿Cómo la llamas?" : "¿Quién es?"}
-          namePlaceholder={sheet === "rescate" ? "Ej.: Mi Binance" : "Ej.: Rosa"}
-          addressLabel={sheet === "rescate" ? "Dirección de la cuenta" : "Dirección de su billetera"}
+          nameLabel={sheet === "rescate" ? dict.cuentaCampos.comoLaLlamas : dict.cuentaCampos.quienEs}
+          namePlaceholder={sheet === "rescate" ? dict.cuentaCampos.ejCuenta : dict.cuentaCampos.ejPersona}
+          addressLabel={sheet === "rescate" ? dict.cuentaCampos.dirCuenta : dict.cuentaCampos.dirBilletera}
           notSameAs={vault.duena.direccion}
-          what={sheet === "rescate" ? "La cuenta de rescate" : "Tu persona de confianza"}
+          what={sheet === "rescate" ? dict.cuentaCampos.rescate : dict.cuentaCampos.confianza}
         />
         <ErrorNote error={error} />
-        <Button size="lg" block busy={busy} busyLabel="Confirmando…" onClick={submitAcc}>
-          Pedir el cambio
+        <Button size="lg" block busy={busy} busyLabel={dict.comun.confirmando} onClick={submitAcc}>
+          {r.pedirCambio}
         </Button>
       </Sheet>
 
-      <Sheet open={sheet === "quitar"} onClose={() => !busy && setSheet(null)} title={`¿Quitar a ${vault.confianza?.nombre ?? ""}?`} dismissable={!busy}>
-        <p className="ma-lead">Dejará de poder frenar retiros por ti. El cambio espera {espera}.</p>
+      <Sheet open={sheet === "quitar"} onClose={() => !busy && setSheet(null)} title={r.quitarT(vault.confianza?.nombre ?? "")} dismissable={!busy}>
+        <p className="ma-lead">{r.quitarTxt(espera)}</p>
         <ErrorNote error={error} />
-        <Button size="lg" variant="tinta" block busy={busy} busyLabel="Confirmando…" onClick={() => void enviar({ confianza: null }, `Pedido. Se aplicará en ${espera} si no lo cancelas.`)}>
-          Pedir quitarla
+        <Button size="lg" variant="tinta" block busy={busy} busyLabel={dict.comun.confirmando} onClick={() => void enviar({ confianza: null }, r.okQuitar(espera))}>
+          {r.pedirQuitar}
         </Button>
         <Button variant="ghost" block onClick={() => setSheet(null)} disabled={busy}>
-          Volver
+          {dict.comun.volver}
         </Button>
       </Sheet>
     </>
   );
 }
 
-function describe(c: ConfigChange): string {
+function describe(c: ConfigChange, r: AppDict["reglas"], espera: (s: number) => string): string {
   const parts: string[] = [];
-  if (c.limiteDiario !== undefined) parts.push(`Al toque por día: ${money(c.limiteDiario)}`);
-  if (c.esperaSegundos !== undefined) parts.push(`Espera: ${formatEspera(c.esperaSegundos)}`);
-  if (c.rescate) parts.push(`Rescate: ${c.rescate.nombre}`);
-  if (c.cambiaConfianza) parts.push(c.confianza ? `Confianza: ${c.confianza.nombre}` : "Quitar persona de confianza");
+  if (c.limiteDiario !== undefined) parts.push(r.dAlToque(money(c.limiteDiario)));
+  if (c.esperaSegundos !== undefined) parts.push(r.dEspera(espera(c.esperaSegundos)));
+  if (c.rescate) parts.push(r.dRescate(c.rescate.nombre));
+  if (c.cambiaConfianza) parts.push(c.confianza ? r.dConfianza(c.confianza.nombre) : r.dQuitar);
   return parts.join(" · ");
 }
 
 function PendingRow({ c, canAct }: { c: ConfigChange; canAct: boolean }) {
+  const dict = useAppDict();
+  const r = dict.reglas;
+  const fmt = useFmt();
   const { client, refresh } = useVault();
   const toast = useToast();
   const cd = useCountdown(c.pedidoEl, c.aplicaEl);
@@ -253,7 +257,7 @@ function PendingRow({ c, canAct }: { c: ConfigChange; canAct: boolean }) {
       if (k === "apply") await client.applyConfigChange(c.id);
       else await client.cancelConfigChange(c.id);
       await refresh();
-      toast({ msg: k === "apply" ? "Cambio aplicado." : "Cambio cancelado. Tus reglas siguen igual." });
+      toast({ msg: k === "apply" ? r.aplicado : r.cancelado });
     } catch (e) {
       setError(e);
     } finally {
@@ -267,19 +271,19 @@ function PendingRow({ c, canAct }: { c: ConfigChange; canAct: boolean }) {
           <Clock />
         </span>
         <div className="ma-item__body">
-          <p className="ma-item__title">{describe(c)}</p>
-          <p className="ma-item__sub">{cd.vencido ? "La espera terminó: ya se puede aplicar" : `Se podrá aplicar en ${cd.restante?.short ?? "…"}`}</p>
+          <p className="ma-item__title">{describe(c, r, fmt.espera)}</p>
+          <p className="ma-item__sub">{cd.vencido ? r.yaSePuede : r.sePodra(cd.restante?.short ?? "…")}</p>
         </div>
       </div>
       {canAct && (
         <div className="ma-row" style={{ flexWrap: "wrap" }}>
           {cd.vencido && (
-            <Button size="sm" busy={busy === "apply"} busyLabel="Aplicando…" onClick={() => void act("apply")}>
-              Aplicar
+            <Button size="sm" busy={busy === "apply"} busyLabel={r.aplicando} onClick={() => void act("apply")}>
+              {r.aplicar}
             </Button>
           )}
-          <Button size="sm" variant="outline" busy={busy === "cancel"} busyLabel="Cancelando…" onClick={() => void act("cancel")}>
-            No fui yo, cancelar
+          <Button size="sm" variant="outline" busy={busy === "cancel"} busyLabel={r.cancelando} onClick={() => void act("cancel")}>
+            {r.noFuiYo}
           </Button>
         </div>
       )}

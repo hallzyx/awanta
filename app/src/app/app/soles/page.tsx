@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { TopBar } from "@/components/app/shell";
 import { Note } from "@/components/app/ui";
+import { useAppDict, useLang } from "@/i18n/client";
+import { LOCALE_INFO } from "@/i18n/config";
 import { money } from "@/lib/format";
 import { useVault } from "@/lib/store";
 
@@ -11,26 +13,25 @@ import { useVault } from "@/lib/store";
 const TC_EJEMPLO = 3.5;
 
 export default function SolesPage() {
+  const s = useAppDict().soles;
+  const ejemplo = useAppDict().comun.ejemplo;
+  const lang = useLang();
   const { vault } = useVault();
   const [raw, setRaw] = useState("500");
   const n = Number(raw) || 0;
-  const destino = vault?.rescate.nombre ?? "tu exchange";
-  const soles = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 }).format(n * TC_EJEMPLO);
+  const destino = vault?.rescate.nombre ?? s.tuExchange;
+  const soles = new Intl.NumberFormat(LOCALE_INFO[lang].intl, { maximumFractionDigits: 2 }).format(n * TC_EJEMPLO);
   return (
     <>
-      <TopBar width="task" title="Llevar a soles" back="/app/cuenta" />
+      <TopBar width="task" title={s.titulo} back="/app/cuenta" />
       <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
         <div className="ma-task">
           <p className="ma-band" role="note">
-            Vista previa · No conectado a ningún exchange
+            {s.banda}
           </p>
-          <h1 className="ma-title">Awanta no cambia plata: la lleva a donde tú la cambias.</h1>
+          <h1 className="ma-title">{s.h1}</h1>
           <ol className="ma-stack">
-            {[
-              `Sacas de tu baúl a tu cuenta del exchange (por ejemplo, «${destino}»). Si pasa tu límite del día, espera: nadie te apura.`,
-              "En tu exchange vendes los USDC por soles (P2P, Yape, Plin o banco, según el exchange).",
-              "Cobras en soles en tu cuenta de siempre.",
-            ].map((p, i) => (
+            {[s.paso1(destino), s.paso2, s.paso3].map((p, i) => (
               <li key={p} className="ma-row" style={{ alignItems: "flex-start" }}>
                 <span className="ma-avatar ma-avatar--sm ma-avatar--soft" aria-hidden="true">
                   {i + 1}
@@ -41,17 +42,18 @@ export default function SolesPage() {
           </ol>
           <div className="ma-card ma-stack">
             <label htmlFor="soles-monto" className="ma-label">
-              Si sacas
+              {s.siSacas}
             </label>
             <input id="soles-monto" className="ma-input" inputMode="decimal" value={raw} onChange={(e) => setRaw(e.target.value.replace(/[^0-9.]/g, ""))} />
             <p className="ma-lead" aria-live="polite">
-              {money(n)} serían unos <b>S/ {soles}</b> <span className="ma-pill ma-pill--soft">ejemplo</span>
+              {s.serian(money(n))}
+              <b>S/ {soles}</b> <span className="ma-pill ma-pill--soft">{ejemplo}</span>
             </p>
-            <p className="ma-small ma-muted">Tipo de cambio ilustrativo (S/ {TC_EJEMPLO} por dólar). No es una cotización ni una oferta.</p>
+            <p className="ma-small ma-muted">{s.tc(String(TC_EJEMPLO))}</p>
           </div>
-          <Note>Hoy no integramos ninguna rampa. Cuando exista una verificada, aparecerá aquí como destino con nombre.</Note>
+          <Note>{s.rampa}</Note>
           <Link href="/app/sacar" className="ma-btn ma-btn--primary ma-btn--lg ma-btn--block">
-            Sacar a mi exchange
+            {s.sacar}
           </Link>
         </div>
       </main>

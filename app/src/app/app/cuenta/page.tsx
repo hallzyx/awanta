@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { LangLinks } from "@/components/lang-switch";
+import { useAppDict, useLang } from "@/i18n/client";
+import { switchHref } from "@/i18n/config";
 import { Chevron, Download, External, Help, Logout, Soles, Telegram } from "@/components/app/icons";
 import { useInstall } from "@/components/app/install";
 import { Sheet } from "@/components/app/sheet";
@@ -14,6 +17,20 @@ import { money, shortAddress } from "@/lib/format";
 import { useVault } from "@/lib/store";
 
 export default function CuentaPage() {
+  return (
+    <Suspense>
+      <CuentaInner />
+    </Suspense>
+  );
+}
+
+function CuentaInner() {
+  const t = useAppDict();
+  const c = t.cuenta;
+  const lang = useLang();
+  const path = usePathname() || "/app/cuenta";
+  const search = useSearchParams();
+  const langHrefs = { es: switchHref("es", path, search.toString()), en: switchHref("en", path, search.toString()) } as const;
   const { ready } = useNeedVault();
   const { vault, wallet, client, refresh } = useVault();
   const router = useRouter();
@@ -26,7 +43,7 @@ export default function CuentaPage() {
   if (!ready || !vault || !wallet) {
     return (
       <>
-        <TopBar width="narrow" title="Cuenta" />
+        <TopBar width="narrow" title={c.titulo} />
         <main id="contenido" className="ma-content ma-content--narrow">
           <div className="ma-stack" aria-busy="true">
             <Skeleton h={96} r={24} />
@@ -48,9 +65,9 @@ export default function CuentaPage() {
     try {
       const r = await client.fund({ usdc });
       await refresh();
-      if (usdc && r.usdc === "apagado") toast({ msg: "El grifo de USDC de prueba no está activo aquí. Pídelo al equipo." });
-      else if (usdc && r.usdc === "ok") toast({ msg: "Llegaron $100 de USDC de prueba." });
-      else if (!usdc) toast({ msg: r.sol === "ya_tenia" ? "Ya tienes SOL de prueba suficiente." : "Llegó SOL de prueba." });
+      if (usdc && r.usdc === "apagado") toast({ msg: c.grifoOff });
+      else if (usdc && r.usdc === "ok") toast({ msg: c.llegaronUsdc });
+      else if (!usdc) toast({ msg: r.sol === "ya_tenia" ? c.yaSol : c.llegoSol });
     } catch (e) {
       setError(e);
     } finally {
@@ -68,13 +85,13 @@ export default function CuentaPage() {
 
   return (
     <>
-      <TopBar width="narrow" title="Cuenta" />
+      <TopBar width="narrow" title={c.titulo} />
       <main id="contenido" className="ma-content ma-content--narrow" tabIndex={-1}>
         <div className="ma-stack ma-stack--lg">
-          <section className="ma-card ma-row" aria-label="Tu perfil">
+          <section className="ma-card ma-row" aria-label={c.perfil}>
             <Avatar name={vault.duena.nombre} size="lg" />
             <div className="ma-item__body">
-              <p className="ma-h2">{vault.duena.nombre || "Tu baúl"}</p>
+              <p className="ma-h2">{vault.duena.nombre || c.tuBaul}</p>
               <p className="ma-item__sub">
                 {wallet.nombre} · {shortAddress(wallet.direccion)}
               </p>
@@ -85,35 +102,31 @@ export default function CuentaPage() {
           <section className="ma-card ma-stack" aria-labelledby="fondos-t" id="modo-practica">
             <div className="ma-row ma-row--between">
               <h2 id="fondos-t" className="ma-h2">
-                Modo práctica
+                {c.modoT}
               </h2>
-              <span className="ma-pill ma-pill--practica">Plata de prueba</span>
+              <span className="ma-pill ma-pill--practica">{c.plataPrueba}</span>
             </div>
-            <p className="ma-small ma-muted">
-              {isMock
-                ? "Estás en el simulador: nada sale de este navegador."
-                : "Todo corre en devnet, la red de prueba de Solana. Nada de esto es dinero real. Es un prototipo sin auditoría: no lo uses con plata real."}
-            </p>
+            <p className="ma-small ma-muted">{isMock ? c.mock : c.devnet}</p>
             {!isMock && (
               <dl className="ma-receipt__rows" style={{ padding: 0 }}>
                 <div>
-                  <dt>SOL de prueba (para el costo)</dt>
+                  <dt>{c.sol}</dt>
                   <dd>{wallet.saldoSol === null ? "—" : wallet.saldoSol.toFixed(3)}</dd>
                 </div>
                 <div>
-                  <dt>USDC de prueba en tu billetera</dt>
+                  <dt>{c.usdc}</dt>
                   <dd>{wallet.saldoUsdc === null ? "—" : money(wallet.saldoUsdc)}</dd>
                 </div>
               </dl>
             )}
             <div className="ma-row" style={{ flexWrap: "wrap" }}>
               {!isMock && (
-                <Button variant="outline" size="sm" busy={busy === "sol"} busyLabel="Pidiendo…" onClick={() => void fund(false)}>
-                  Pedir SOL de prueba
+                <Button variant="outline" size="sm" busy={busy === "sol"} busyLabel={t.comun.pidiendo} onClick={() => void fund(false)}>
+                  {c.pedirSol}
                 </Button>
               )}
-              <Button variant="outline" size="sm" busy={busy === "usdc"} busyLabel="Pidiendo…" onClick={() => void fund(true)}>
-                Pedir USDC de prueba
+              <Button variant="outline" size="sm" busy={busy === "usdc"} busyLabel={t.comun.pidiendo} onClick={() => void fund(true)}>
+                {c.pedirUsdc}
               </Button>
             </div>
             <ErrorNote
@@ -126,14 +139,14 @@ export default function CuentaPage() {
             />
             {!isMock && (
               <a className="ma-link ma-small" href={explorerAddress(vault.direccion)} target="_blank" rel="noreferrer" style={{ justifySelf: "start" }}>
-                Ver tu baúl en el verificador público <External width={14} height={14} />
+                {c.verificador} <External width={14} height={14} />
               </a>
             )}
           </section>
 
           <section className="ma-card" aria-labelledby="ajustes-t">
             <h2 id="ajustes-t" className="ma-sr">
-              Ajustes
+              {c.ajustes}
             </h2>
             <ul className="ma-list">
               <li>
@@ -144,10 +157,10 @@ export default function CuentaPage() {
                     </span>
                     <span className="ma-item__body">
                       <span className="ma-item__title" style={{ display: "block" }}>
-                        Avisos en Telegram
+                        {c.telegramT}
                       </span>
                       <span className="ma-item__sub" style={{ display: "block" }}>
-                        Te escribimos cuando alguien pida un retiro grande
+                        {c.telegramSub}
                       </span>
                     </span>
                     <External className="ma-item__chev" />
@@ -159,10 +172,10 @@ export default function CuentaPage() {
                     </span>
                     <span className="ma-item__body">
                       <span className="ma-item__title" style={{ display: "block" }}>
-                        Avisos
+                        {c.avisosT}
                       </span>
                       <span className="ma-item__sub" style={{ display: "block" }}>
-                        En esta versión, los avisos aparecen en tu baúl. Telegram aún no está activo.
+                        {c.avisosSub}
                       </span>
                     </span>
                   </div>
@@ -180,10 +193,10 @@ export default function CuentaPage() {
                     </span>
                     <span className="ma-item__body">
                       <span className="ma-item__title" style={{ display: "block" }}>
-                        Instalar como app
+                        {c.instalarT}
                       </span>
                       <span className="ma-item__sub" style={{ display: "block" }}>
-                        Ábrela desde tu pantalla de inicio, a pantalla completa
+                        {c.instalarSub}
                       </span>
                     </span>
                     <Chevron className="ma-item__chev" />
@@ -197,10 +210,10 @@ export default function CuentaPage() {
                   </span>
                   <span className="ma-item__body">
                     <span className="ma-item__title" style={{ display: "block" }}>
-                      Llevar a soles
+                      {c.solesT}
                     </span>
                     <span className="ma-item__sub" style={{ display: "block" }}>
-                      Vista previa: cómo sería el camino
+                      {c.solesSub}
                     </span>
                   </span>
                   <Chevron className="ma-item__chev" />
@@ -213,10 +226,10 @@ export default function CuentaPage() {
                   </span>
                   <span className="ma-item__body">
                     <span className="ma-item__title" style={{ display: "block" }}>
-                      Ayuda
+                      {c.ayudaT}
                     </span>
                     <span className="ma-item__sub" style={{ display: "block" }}>
-                      Cómo funciona, en palabras simples
+                      {c.ayudaSub}
                     </span>
                   </span>
                   <Chevron className="ma-item__chev" />
@@ -229,62 +242,67 @@ export default function CuentaPage() {
                   </span>
                   <span className="ma-item__body">
                     <span className="ma-item__title" style={{ display: "block" }}>
-                      Salir
+                      {c.salirT}
                     </span>
                     <span className="ma-item__sub" style={{ display: "block" }}>
-                      Tu baúl sigue igual; vuelves a entrar con la misma billetera
+                      {c.salirSub}
                     </span>
                   </span>
                 </button>
               </li>
             </ul>
+            <div className="ma-row ma-row--between" style={{ padding: "12px 4px 4px" }}>
+              <div>
+                <p className="ma-h3">{t.idioma.titulo}</p>
+                <p className="ma-small ma-muted">{t.idioma.sub}</p>
+              </div>
+              <LangLinks lang={lang} hrefs={langHrefs} label={t.idioma.grupo} tone="tinta" />
+            </div>
           </section>
           {isPractice && (
             <button type="button" className="ma-link ma-small" style={{ justifySelf: "center", color: "var(--ma-err)" }} onClick={() => setSheet("borrar")}>
-              Borrar la billetera de práctica de este navegador
+              {c.borrar}
             </button>
           )}
         </div>
       </main>
 
-      <Sheet open={sheet === "salir"} onClose={() => setSheet(null)} title="¿Salir de Awanta?">
+      <Sheet open={sheet === "salir"} onClose={() => setSheet(null)} title={c.salirPregunta}>
         <p className="ma-lead">
-          Tu baúl y tu plata siguen igual. {isPractice ? "La billetera de práctica queda guardada en este navegador para que vuelvas a entrar." : "Para volver, conecta la misma billetera."}
+          {c.salirTxt} {isPractice ? c.salirPractica : c.salirExterna}
         </p>
         <Button size="lg" block busy={busy === "salir"} onClick={() => void salir(false)}>
-          Salir
+          {c.salirT}
         </Button>
         <Button variant="ghost" block onClick={() => setSheet(null)}>
-          Quedarme
+          {c.quedarme}
         </Button>
       </Sheet>
 
-      <Sheet open={sheet === "borrar"} onClose={() => setSheet(null)} title="¿Borrar la billetera de práctica?">
-        <Note tone="ojo" title="No se puede deshacer.">
-          Se borra la llave de este navegador. No podrás volver a entrar a este baúl de práctica ni a su plata de prueba.
+      <Sheet open={sheet === "borrar"} onClose={() => setSheet(null)} title={c.borrarPregunta}>
+        <Note tone="ojo" title={c.noDeshacer}>
+          {c.borrarTxt}
         </Note>
         <Button size="lg" variant="tinta" block busy={busy === "salir"} onClick={() => void salir(true)}>
-          Borrar y empezar de cero
+          {c.borrarBtn}
         </Button>
         <Button variant="ghost" block onClick={() => setSheet(null)}>
-          Cancelar
+          {t.comun.cancelar}
         </Button>
       </Sheet>
 
-      <Sheet open={sheet === "ios"} onClose={() => setSheet(null)} title="Instalar Awanta">
+      <Sheet open={sheet === "ios"} onClose={() => setSheet(null)} title={c.instalarAwanta}>
         {install.isIOS ? (
           <ol className="ma-stack ma-stack--sm" style={{ listStyle: "decimal", paddingLeft: 20 }}>
-            <li>Abre esta página en Safari.</li>
-            <li>Toca el botón Compartir (el cuadrado con la flecha hacia arriba).</li>
-            <li>Elige «Agregar a inicio» y confirma.</li>
+            <li>{c.ios1}</li>
+            <li>{c.ios2}</li>
+            <li>{c.ios3}</li>
           </ol>
         ) : (
-          <p className="ma-lead">
-            En Chrome o Edge, abre el menú del navegador y elige «Instalar app» o «Agregar a la pantalla de inicio».
-          </p>
+          <p className="ma-lead">{c.android}</p>
         )}
         <Button block onClick={() => setSheet(null)}>
-          Entendido
+          {t.comun.entendido}
         </Button>
       </Sheet>
     </>

@@ -68,9 +68,19 @@ export class VaultError extends Error {
   }
 }
 
-/** Qué pasó y qué sigue, en palabras. */
+const CALMA = new Set<VaultErrorCode>(["rejected", "no_wallet", "not_ready", "not_pending", "voided", "empty", "faucet_off", "faucet_limit"]);
+
+export function vaultErrorCode(e: unknown): VaultErrorCode {
+  return e instanceof VaultError ? e.code : "unknown";
+}
+
+export function vaultErrorTone(e: unknown): "calma" | "error" {
+  return CALMA.has(vaultErrorCode(e)) ? "calma" : "error";
+}
+
+/** Qué pasó y qué sigue, en palabras. El texto de pantalla sale del diccionario; esto queda para llamadas sin idioma. */
 export function explainError(e: unknown): { titulo: string; detalle: string; tono: "calma" | "error" } {
-  const code: VaultErrorCode = e instanceof VaultError ? e.code : "unknown";
+  const code: VaultErrorCode = vaultErrorCode(e);
   switch (code) {
     case "rejected":
       return { titulo: "No pasa nada.", detalle: "Cancelaste en tu billetera. Tu plata no se movió.", tono: "calma" };

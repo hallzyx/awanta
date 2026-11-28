@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type Ref } from "react";
+import { useAppDict, useFmt, useLang } from "@/i18n/client";
+import { nombreVisible } from "@/i18n/display";
 import { avisoPractica, relojText, resumenEspera, scaledTick, scaledWait, type ScaledWait } from "@/lib/countdown";
-import { formatFechaHora, formatRemaining, money, shortAddress } from "@/lib/format";
+import { formatRemaining, money, shortAddress } from "@/lib/format";
 import { useNow, useVault } from "@/lib/store";
 import type { PendingWithdrawal, PresetId } from "@/lib/types";
 
@@ -41,13 +43,14 @@ export function Cord({
 
 /** Cuenta regresiva simple (cambios de reglas). Los retiros usan `Countdown`, escalado. */
 export function useCountdown(desde: string, hasta: string) {
+  const lang = useLang();
   const now = useNow(1000);
   const start = new Date(desde).getTime();
   const end = new Date(hasta).getTime();
   if (now === null) return { ready: false, vencido: false, at: 0, restante: null as ReturnType<typeof formatRemaining> | null };
   const total = Math.max(1, end - start);
   const at = Math.min(1, Math.max(0, (now - start) / total));
-  return { ready: true, vencido: now >= end, at, restante: formatRemaining(end - now) };
+  return { ready: true, vencido: now >= end, at, restante: formatRemaining(end - now, lang) };
 }
 
 /**
@@ -113,6 +116,8 @@ export function Countdown({
   presetId?: PresetId | "personal";
   size?: "xl" | "md";
 }) {
+  const t = useAppDict();
+  const lang = useLang();
   const w = useScaled(r, presetId);
   const done = useWaitDone(r.saleEl);
   const textRef = useRef<HTMLSpanElement>(null);
@@ -182,11 +187,11 @@ export function Countdown({
     };
   }, [w, done]);
 
-  const aviso = avisoPractica(w);
+  const aviso = avisoPractica(w, lang);
   return (
     <div className={`ma-count ma-count--${size}`} data-done={done || undefined}>
       <p className="ma-count__label" aria-hidden="true">
-        {done ? "Ya pasó la espera" : "Sale en"}
+        {done ? t.reloj.yaPaso : t.reloj.saleEn}
       </p>
       <p className="ma-count__row" aria-hidden="true">
         <ClockGlyph ref={clockRef} factor={w.factor} done={done} />
@@ -194,9 +199,9 @@ export function Countdown({
           {done ? "00:00:00" : relojText(w.esperaMostradaSeg * 1000)}
         </span>
       </p>
-      {!done && <p className="ma-sr">{resumenEspera(w)}</p>}
+      {!done && <p className="ma-sr">{resumenEspera(w, lang)}</p>}
       <p className="ma-sr" aria-live="polite">
-        {done ? "Ya pasó la espera." : ""}
+        {done ? t.reloj.yaPasoLive : ""}
       </p>
       <Cord ref={cordRef} live at={done ? 1 : 0} />
       {aviso && !done && <p className="ma-count__note">{aviso}</p>}
@@ -247,15 +252,18 @@ export function WaitSummary({
   presetId?: PresetId | "personal";
   children?: React.ReactNode;
 }) {
+  const t = useAppDict();
+  const fmt = useFmt();
   const esperando = r.estado === "esperando";
+  const destino = nombreVisible(r.destino.nombre, t.chrome.tuBilletera);
   return (
     <section
       className={`ma-wait ${r.simulado && esperando ? "ma-wait--simulado" : ""} ${!esperando ? "ma-wait--done" : ""}`}
-      aria-label={`Retiro de ${money(r.monto)} a ${r.destino.nombre}`}
+      aria-label={t.reloj.aria(money(r.monto), destino)}
     >
-      {r.simulado && esperando && <span className="ma-wait__flag">¿No fuiste tú? Frénalo aquí.</span>}
+      {r.simulado && esperando && <span className="ma-wait__flag">{t.reloj.noFuiste}</span>}
       <p className="ma-wait__top">
-        <span>{esperando ? (r.simulado ? "Alguien pidió un retiro" : "Retiro esperando") : labelEstado(r.estado)}</span>
+        <span>{esperando ? (r.simulado ? t.reloj.alguienPidio : t.reloj.retiroEsperando) : labelEstado(r.estado, t)}</span>
         <b className="ma-amount ma-wait__monto">{money(r.monto)}</b>
       </p>
       {esperando ? (
@@ -264,20 +272,20 @@ export function WaitSummary({
         <Cord at={1} tone="on-nube" tied={r.estado === "frenado" || r.estado === "anulado"} closed={r.estado === "enviado"} />
       )}
       <p className="ma-wait__dest">
-        Hacia <b>{r.destino.nombre}</b> ({shortAddress(r.destino.direccion)}) · {esperando ? "sale el" : "pedido el"}{" "}
-        {formatFechaHora(new Date(esperando ? r.saleEl : r.pedidoEl)).replace(/\.$/, "")}.
-        {esperando && " Tú o tu persona de confianza pueden frenarlo."}
+        {t.chrome.hacia} <b>{destino}</b> ({shortAddress(r.destino.direccion)}) · {esperando ? t.reloj.saleEl : t.reloj.pedidoEl}{" "}
+        {fmt.fechaHora(new Date(esperando ? r.saleEl : r.pedidoEl)).replace(/\.$/, "")}.
+        {esperando && ` ${t.reloj.puedenFrenar}`}
       </p>
       {children}
       {href && !children && (
         <Link href={href} className="ma-btn ma-btn--light ma-btn--block">
-          Ver detalle
+          {t.reloj.verDetalle}
         </Link>
       )}
     </section>
   );
 }
 
-export function labelEstado(e: PendingWithdrawal["estado"]): string {
-  return e === "frenado" ? "Frenado" : e === "enviado" ? "Ya salió" : e === "anulado" ? "Sin efecto (pusiste todo a salvo)" : "Esperando";
+export function labelEstado(e: PendingWithdrawal["estado"], t: ReturnType<typeof useAppDict>): string {
+  return e === "frenado" ? t.estados.frenado : e === "enviado" ? t.estados.enviado : e === "anulado" ? t.estados.anulado : t.estados.esperando;
 }

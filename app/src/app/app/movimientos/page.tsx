@@ -6,18 +6,20 @@ import { MovementList, MovementSkeleton } from "@/components/app/movements";
 import { TopBar, useNeedVault } from "@/components/app/shell";
 import { EmptyState, ErrorNote, PracticePill } from "@/components/app/ui";
 import { WaitSummary } from "@/components/app/wait";
+import { useAppDict } from "@/i18n/client";
 import { useVault } from "@/lib/store";
 import type { MovementKind } from "@/lib/types";
 
-const FILTERS: { id: string; label: string; tipos: MovementKind[] | null }[] = [
-  { id: "todo", label: "Todo", tipos: null },
-  { id: "entradas", label: "Entradas", tipos: ["guardado"] },
-  { id: "salidas", label: "Salidas", tipos: ["al_toque", "enviado", "a_salvo"] },
-  { id: "frenos", label: "Frenados", tipos: ["frenado", "regla_cancelada"] },
-  { id: "reglas", label: "Reglas", tipos: ["creado", "regla_pedida", "regla_aplicada", "regla_endurecida", "regla_cancelada"] },
+const FILTERS: { id: "todo" | "entradas" | "salidas" | "frenos" | "reglas"; tipos: MovementKind[] | null }[] = [
+  { id: "todo", tipos: null },
+  { id: "entradas", tipos: ["guardado"] },
+  { id: "salidas", tipos: ["al_toque", "enviado", "a_salvo"] },
+  { id: "frenos", tipos: ["frenado", "regla_cancelada"] },
+  { id: "reglas", tipos: ["creado", "regla_pedida", "regla_aplicada", "regla_endurecida", "regla_cancelada"] },
 ];
 
 export default function MovimientosPage() {
+  const t = useAppDict();
   const { ready } = useNeedVault();
   const { vault, activity, activityError, refreshActivity } = useVault();
   const [f, setF] = useState("todo");
@@ -32,13 +34,13 @@ export default function MovimientosPage() {
 
   return (
     <>
-      <TopBar width="narrow" title="Movimientos" end={<span className="ma-only-mobile"><PracticePill /></span>} />
+      <TopBar width="narrow" title={t.movs.titulo} end={<span className="ma-only-mobile"><PracticePill /></span>} />
       <main id="contenido" className="ma-content ma-content--narrow" tabIndex={-1}>
         <div className="ma-stack ma-stack--lg">
           {esperando.length > 0 && (
             <section className="ma-stack" aria-labelledby="esperando-t">
               <h2 id="esperando-t" className="ma-h2">
-                Esperando
+                {t.movs.esperando}
               </h2>
               {esperando.map((r) => (
                 <WaitSummary key={r.id} r={r} href={`/app/retiro?id=${encodeURIComponent(r.id)}`} />
@@ -48,14 +50,14 @@ export default function MovimientosPage() {
           <section aria-labelledby="hist-t" className="ma-stack">
             <div className="ma-row ma-row--between" style={{ flexWrap: "wrap" }}>
               <h2 id="hist-t" className="ma-h2">
-                Tu cuerda
+                {t.movs.cuerda}
               </h2>
-              <p className="ma-small ma-muted">Cada nudo es un movimiento, con su recibo.</p>
+              <p className="ma-small ma-muted">{t.movs.cadaNudo}</p>
             </div>
-            <div className="ma-seg" role="group" aria-label="Filtrar movimientos">
+            <div className="ma-seg" role="group" aria-label={t.movs.filtrar}>
               {FILTERS.map((x) => (
                 <button key={x.id} type="button" aria-pressed={f === x.id} onClick={() => setF(x.id)}>
-                  {x.label}
+                  {t.movs.filtros[x.id]}
                 </button>
               ))}
             </div>
@@ -66,20 +68,20 @@ export default function MovimientosPage() {
                 <MovementSkeleton rows={6} />
               ) : items.length === 0 ? (
                 <EmptyState
-                  title={f === "todo" ? "Todavía no hay movimientos" : "Nada por aquí"}
+                  title={f === "todo" ? t.movs.vacio : t.movs.nada}
                   action={
                     f === "todo" ? (
                       <Link href="/app/guardar" className="ma-btn ma-btn--primary">
-                        Guardar plata de prueba
+                        {t.movs.guardar}
                       </Link>
                     ) : (
                       <button type="button" className="ma-btn ma-btn--outline" onClick={() => setF("todo")}>
-                        Ver todo
+                        {t.movs.verTodo}
                       </button>
                     )
                   }
                 >
-                  {f === "todo" ? "Cuando guardes, saques o frenes, cada movimiento queda aquí con su recibo." : "No hay movimientos de este tipo todavía."}
+                  {f === "todo" ? t.movs.vacioTxt : t.movs.nadaTxt}
                 </EmptyState>
               ) : (
                 <MovementList items={items} />

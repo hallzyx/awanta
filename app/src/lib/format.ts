@@ -33,32 +33,32 @@ export function initials(name: string): string {
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** "6:00 p. m." */
-export function formatHora(date: Date): string {
-  return new Intl.DateTimeFormat("es-PE", { hour: "numeric", minute: "2-digit", hour12: true })
+/** "6:00 p. m." (es-PE) o "6:00 PM" (en-US). */
+export function formatHora(date: Date, locale = "es-PE"): string {
+  return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", hour12: true })
     .format(date)
     .replace(/\s/g, "\u00A0");
 }
 
 /** "Domingo 29 nov, 6:00 p. m." (hora exacta de salida). */
-export function formatHoraSalida(date: Date): string {
-  const dia = new Intl.DateTimeFormat("es-PE", { weekday: "long" }).format(date);
-  const fecha = formatFechaCorta(date);
-  return `${capitalize(dia)} ${fecha}, ${formatHora(date)}`;
+export function formatHoraSalida(date: Date, locale = "es-PE"): string {
+  const dia = new Intl.DateTimeFormat(locale, { weekday: "long" }).format(date);
+  const fecha = formatFechaCorta(date, locale);
+  return `${capitalize(dia)} ${fecha}, ${formatHora(date, locale)}`;
 }
 
 /** "29 nov" */
-export function formatFechaCorta(date: Date): string {
-  return new Intl.DateTimeFormat("es-PE", { day: "numeric", month: "short" })
+export function formatFechaCorta(date: Date, locale = "es-PE"): string {
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" })
     .format(date)
     .replace(".", "")
     .replace(/ /g, " ");
 }
 
 /** "sáb 28 nov, 6:00 p. m." (filas del recibo). */
-export function formatFechaHora(date: Date): string {
-  const dia = new Intl.DateTimeFormat("es-PE", { weekday: "short" }).format(date).replace(".", "");
-  return `${dia} ${formatFechaCorta(date)}, ${formatHora(date)}`;
+export function formatFechaHora(date: Date, locale = "es-PE"): string {
+  const dia = new Intl.DateTimeFormat(locale, { weekday: "short" }).format(date).replace(".", "");
+  return `${dia} ${formatFechaCorta(date, locale)}, ${formatHora(date, locale)}`;
 }
 
 export interface Remaining {
@@ -73,11 +73,13 @@ export interface Remaining {
 /**
  * Granularidad (03-components §4): ≥ 1 h → "h min"; ≥ 1 min → "min s"; < 1 min → "s".
  */
-export function formatRemaining(ms: number): Remaining {
+export function formatRemaining(ms: number, lang: "es" | "en" = "es"): Remaining {
   const total = Math.max(0, Math.ceil(ms / 1000));
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
+  const en = lang === "en";
+  const y = en ? "and" : "y";
   let parts: [string, string][];
   let spoken: string;
   if (h > 0) {
@@ -85,24 +87,27 @@ export function formatRemaining(ms: number): Remaining {
       [String(h), "h"],
       [String(m).padStart(2, "0"), "min"],
     ];
-    spoken = `${h} ${h === 1 ? "hora" : "horas"} y ${m} ${m === 1 ? "minuto" : "minutos"}`;
+    const uh = en ? (h === 1 ? "hour" : "hours") : h === 1 ? "hora" : "horas";
+    const um = en ? (m === 1 ? "minute" : "minutes") : m === 1 ? "minuto" : "minutos";
+    spoken = `${h} ${uh} ${y} ${m} ${um}`;
   } else if (m > 0) {
     parts = [
       [String(m), "min"],
       [String(s).padStart(2, "0"), "s"],
     ];
-    spoken = `${m} ${m === 1 ? "minuto" : "minutos"} y ${s} segundos`;
+    const um = en ? (m === 1 ? "minute" : "minutes") : m === 1 ? "minuto" : "minutos";
+    spoken = `${m} ${um} ${y} ${s} ${en ? "seconds" : "segundos"}`;
   } else {
     parts = [[String(s), "s"]];
-    spoken = `${s} ${s === 1 ? "segundo" : "segundos"}`;
+    spoken = `${s} ${en ? (s === 1 ? "second" : "seconds") : s === 1 ? "segundo" : "segundos"}`;
   }
   return { parts, spoken, short: parts.map(([v, u]) => `${v} ${u}`).join(" ") };
 }
 
 /** "sáb 29, 6:40 p. m." (hora de salida dentro de la semana). */
-export function formatSalida(date: Date): string {
-  const dia = new Intl.DateTimeFormat("es-PE", { weekday: "short" }).format(date).replace(".", "");
-  return `${dia} ${date.getDate()}, ${formatHora(date)}`;
+export function formatSalida(date: Date, locale = "es-PE"): string {
+  const dia = new Intl.DateTimeFormat(locale, { weekday: "short" }).format(date).replace(".", "");
+  return `${dia} ${date.getDate()}, ${formatHora(date, locale)}`;
 }
 
 export function formatEsperaRegla(horas: number): string {
@@ -121,23 +126,25 @@ export function money(n: number): string {
   return `$${Number.isInteger(r) ? usdc0.format(r) : usdc2.format(r)}`;
 }
 
-/** Espera legible: "60 s", "12 h", "3 días". */
-export function formatEspera(seconds: number): string {
+/** Espera legible: "60 s", "12 h", "3 días" / "3 days". */
+export function formatEspera(seconds: number, lang: "es" | "en" = "es"): string {
   if (seconds < 120) return `${seconds} s`;
   if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
   const h = seconds / 3600;
   if (h < 48) return `${Math.round(h)} h`;
-  return `${Math.round(h / 24)} días`;
+  const d = Math.round(h / 24);
+  return `${d} ${lang === "en" ? (d === 1 ? "day" : "days") : "días"}`;
 }
 
 /** "Hoy", "Ayer" o "29 nov": encabezados de la lista de movimientos. */
-export function formatDia(date: Date, now = new Date()): string {
+export function formatDia(date: Date, now = new Date(), locale = "es-PE"): string {
   const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const d1 = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   const diff = Math.round((d0 - d1) / 86_400_000);
-  if (diff === 0) return "Hoy";
-  if (diff === 1) return "Ayer";
-  return capitalize(formatFechaCorta(date));
+  const en = locale.startsWith("en");
+  if (diff === 0) return en ? "Today" : "Hoy";
+  if (diff === 1) return en ? "Yesterday" : "Ayer";
+  return capitalize(formatFechaCorta(date, locale));
 }
 
 /** Parsea lo que la persona escribe ("1,500.5", "1500,50") a número. NaN si no es válido. */

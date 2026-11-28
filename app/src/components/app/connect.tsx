@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { useAppDict } from "@/i18n/client";
 import { phantomBrowseLink, solflareBrowseLink } from "@/lib/solana/wallets";
 import { useVault } from "@/lib/store";
 import type { WalletInfo, WalletOption } from "@/lib/types";
@@ -15,6 +16,7 @@ const noop = () => () => {};
  */
 export function ConnectOptions({ onConnected, only }: { onConnected: (w: WalletInfo) => void; only?: "practica" | "externa" }) {
   const { client, refresh } = useVault();
+  const t = useAppDict();
   const [options, setOptions] = useState<WalletOption[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -55,13 +57,13 @@ export function ConnectOptions({ onConnected, only }: { onConnected: (w: WalletI
           </span>
           <span className="ma-option__body">
             <span className="ma-option__title" style={{ display: "block" }}>
-              Billetera de práctica
+              {t.conectar.practicaT}
             </span>
             <span className="ma-option__sub" style={{ display: "block" }}>
-              Sin instalar nada. Una cuenta temporal en este navegador, con plata de prueba.
+              {t.conectar.practicaS}
             </span>
           </span>
-          {busy === "practica" ? <Spinner label="Entrando" /> : <Chevron className="ma-item__chev" />}
+          {busy === "practica" ? <Spinner label={t.conectar.entrando} /> : <Chevron className="ma-item__chev" />}
         </button>
       )}
       {only !== "practica" && (
@@ -81,33 +83,33 @@ export function ConnectOptions({ onConnected, only }: { onConnected: (w: WalletI
                   {o.nombre}
                 </span>
                 <span className="ma-option__sub" style={{ display: "block" }}>
-                  Tu billetera te pedirá confirmar. Usa la red de prueba (devnet).
+                  {t.conectar.confirma}
                 </span>
               </span>
-              {busy === o.id ? <Spinner label="Conectando" /> : <Chevron className="ma-item__chev" />}
+              {busy === o.id ? <Spinner label={t.conectar.conectando} /> : <Chevron className="ma-item__chev" />}
             </button>
           ))}
           {externas.length === 0 &&
             (isMobile ? (
               <div className="ma-card ma-card--flat ma-stack ma-stack--sm">
-                <p className="ma-h3">¿Usas Phantom o Solflare en el celular?</p>
-                <p className="ma-small ma-muted">En el celular, las billeteras abren Awanta dentro de su propia app.</p>
+                <p className="ma-h3">{t.conectar.movilT}</p>
+                <p className="ma-small ma-muted">{t.conectar.movilS}</p>
                 <div className="ma-row" style={{ flexWrap: "wrap" }}>
                   <a className="ma-btn ma-btn--outline ma-btn--sm" href={phantomBrowseLink(href)}>
-                    Abrir en Phantom <External />
+                    {t.conectar.abrirPhantom} <External />
                   </a>
                   <a className="ma-btn ma-btn--outline ma-btn--sm" href={solflareBrowseLink(href)}>
-                    Abrir en Solflare <External />
+                    {t.conectar.abrirSolflare} <External />
                   </a>
                 </div>
               </div>
             ) : (
               <Note>
-                No encontramos una billetera instalada en este navegador.{" "}
+                {t.conectar.noHayA}
                 <a className="ma-link" href="https://phantom.com/download" target="_blank" rel="noreferrer">
-                  Instalar Phantom
-                </a>{" "}
-                o entra con la billetera de práctica.
+                  {t.conectar.instalarPhantom}
+                </a>
+                {t.conectar.noHayB}
               </Note>
             ))}
         </>

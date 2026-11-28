@@ -12,13 +12,14 @@ import { useNeedVault } from "@/components/app/shell";
 import { useToast } from "@/components/app/toast";
 import { Avatar, Button, EmptyState, ErrorNote, Money, Note, PracticePill, Skeleton } from "@/components/app/ui";
 import { useCountdown, useWaitDone, WaitSummary } from "@/components/app/wait";
-import { app } from "@/copy/app";
+import { useAppDict } from "@/i18n/client";
 import { money } from "@/lib/format";
 import { useNow, useVault } from "@/lib/store";
-import { disponibleHoy, explainError, pendingChanges, riesgoHoy } from "@/lib/vault";
+import { disponibleHoy, pendingChanges, riesgoHoy, vaultErrorCode } from "@/lib/vault";
 import type { ConfigChange, PendingWithdrawal } from "@/lib/types";
 
 export default function InicioPage() {
+  const t = useAppDict();
   const { ready, readError } = useNeedVault();
   const { vault, client, activity, activityError, refreshActivity, refresh, wallet } = useVault();
   const now = useNow(5000);
@@ -52,34 +53,34 @@ export default function InicioPage() {
     <>
       <HomeTop name={vault.duena.nombre} />
       <main id="contenido" className="ma-content" tabIndex={-1}>
-        <h1 className="ma-sr">Tu baúl</h1>
+        <h1 className="ma-sr">{t.inicio.sr}</h1>
         <div className="ma-grid ma-grid--home">
           <div className="ma-stack ma-stack--lg">
-            <section className="ma-stack" aria-label="Saldo">
+            <section className="ma-stack" aria-label={t.inicio.saldo}>
               <div className="ma-balance">
-                <p className="ma-balance__label">En tu baúl</p>
+                <p className="ma-balance__label">{t.inicio.enBaul}</p>
                 <Money value={vault.saldo} />
-                {wallet?.tipo !== "simulador" && <p className="ma-balance__sub">USDC de prueba · devnet</p>}
+                {wallet?.tipo !== "simulador" && <p className="ma-balance__sub">{t.inicio.usdcPrueba}</p>}
               </div>
               <KnobRow presetId={vault.presetId} disponible={disp} />
-              <nav className="ma-actions" aria-label={app.nav.acciones}>
+              <nav className="ma-actions" aria-label={t.nav.acciones}>
                 <Link href="/app/guardar" className="ma-action">
                   <span className="ic">
                     <ArrowDown />
                   </span>
-                  {app.acciones.guardar.t}
+                  {t.acciones.guardar.t}
                 </Link>
                 <Link href="/app/sacar" className="ma-action">
                   <span className="ic">
                     <ArrowUp />
                   </span>
-                  {app.acciones.sacar.t}
+                  {t.acciones.sacar.t}
                 </Link>
                 <Link href="/app/salvar" className="ma-action ma-action--salvo">
                   <span className="ic">
                     <PalmIcon />
                   </span>
-                  {app.acciones.salvo.t}
+                  {t.acciones.salvo.t}
                 </Link>
               </nav>
             </section>
@@ -87,7 +88,7 @@ export default function InicioPage() {
             {featured && <FeaturedWait r={featured} />}
             {esperando.length > 1 && (
               <Link href="/app/movimientos?ver=esperando" className="ma-btn ma-btn--outline ma-btn--block">
-                {esperando.length - 1 === 1 ? "1 retiro más esperando" : `${esperando.length - 1} retiros más esperando`}
+                {esperando.length - 1 === 1 ? t.inicio.masUno : t.inicio.masN(esperando.length - 1)}
               </Link>
             )}
             {cambios.map((c) => (
@@ -97,14 +98,14 @@ export default function InicioPage() {
             {vacio && (
               <div className="ma-card">
                 <EmptyState
-                  title="Tu baúl está listo"
+                  title={t.inicio.listo}
                   action={
                     <Link href="/app/guardar" className="ma-btn ma-btn--primary">
-                      Guardar tu primera plata
+                      {t.inicio.primera}
                     </Link>
                   }
                 >
-                  Guarda plata de prueba y mira cómo lo chico sale al toque y lo grande espera.
+                  {t.inicio.guarda}
                 </EmptyState>
               </div>
             )}
@@ -112,17 +113,17 @@ export default function InicioPage() {
 
           <div className="ma-stack ma-stack--lg">
             {!vacio && (
-              <Note tone="ojo" title={`Hoy arriesgas como máximo ${money(riesgo)}.`}>
-                {app.ojoAlToque}
+              <Note tone="ojo" title={t.inicio.hoyArriesgas(money(riesgo))}>
+                {t.ojoAlToque}
               </Note>
             )}
             <section className="ma-card" aria-labelledby="recientes-t">
               <div className="ma-row ma-row--between">
                 <h2 id="recientes-t" className="ma-h2">
-                  Movimientos
+                  {t.nav.movimientos}
                 </h2>
                 <Link href="/app/movimientos" className="ma-btn ma-btn--ghost ma-btn--sm">
-                  Ver todos
+                  {t.inicio.verTodos}
                 </Link>
               </div>
               {activityError && !activity ? (
@@ -131,7 +132,7 @@ export default function InicioPage() {
                 <MovementSkeleton rows={3} />
               ) : activity.length === 0 ? (
                 <p className="ma-muted ma-small" style={{ paddingTop: 12 }}>
-                  Aquí aparecerá cada movimiento, con su recibo.
+                  {t.inicio.aqui}
                 </p>
               ) : (
                 <MovementList items={activity} limit={4} grouped={false} />
@@ -149,13 +150,14 @@ export default function InicioPage() {
 }
 
 function HomeTop({ name }: { name?: string }) {
+  const t = useAppDict();
   return (
     <header className="ma-top ma-top--home">
       <span className="ma-only-mobile">
         <PracticePill long />
       </span>
-      <p className="ma-only-desk ma-top__title">{name ? `Hola, ${name}` : "Tu baúl"}</p>
-      <Link href="/app/cuenta" aria-label="Tu cuenta" className="ma-only-mobile" style={{ borderRadius: "50%" }}>
+      <p className="ma-only-desk ma-top__title">{name ? t.inicio.hola(name) : t.inicio.tuBaul}</p>
+      <Link href="/app/cuenta" aria-label={t.chrome.tuCuenta} className="ma-only-mobile" style={{ borderRadius: "50%" }}>
         <Avatar name={name} />
       </Link>
     </header>
@@ -190,6 +192,7 @@ function HomeSkeleton() {
 
 /** Retiro esperando destacado: cuenta regresiva con cuerda y el gesto de frenar. */
 function FeaturedWait({ r }: { r: PendingWithdrawal }) {
+  const t = useAppDict();
   const { client, vault } = useVault();
   const router = useRouter();
   const [error, setError] = useState<unknown>(null);
@@ -225,18 +228,18 @@ function FeaturedWait({ r }: { r: PendingWithdrawal }) {
     <WaitSummary r={r} presetId={vault?.presetId}>
       {listo ? (
         <div className="ma-stack ma-stack--sm">
-          <Button variant="light" block onClick={enviar} busy={sending} busyLabel="Enviando…">
-            Enviar ahora
+          <Button variant="light" block onClick={enviar} busy={sending}>
+            {t.inicio.enviarAhora}
           </Button>
-          {puedeFrenar && <p className="ma-small" style={{ color: "var(--m-txt-on-azul)" }}>Si no lo reconoces, todavía puedes frenarlo mientras no se envíe.</p>}
+          {puedeFrenar && <p className="ma-small" style={{ color: "var(--m-txt-on-azul)" }}>{t.inicio.siNoReconoces}</p>}
           {puedeFrenar && <HoldButton onDone={frenar} />}
         </div>
       ) : (
-        puedeFrenar && <HoldButton onDone={frenar} hint={r.simulado ? "No fui yo" : undefined} />
+        puedeFrenar && <HoldButton onDone={frenar} hint={r.simulado ? t.inicio.noFuiYo : undefined} />
       )}
       <div className="ma-row ma-row--between">
         <Link href={`/app/retiro?id=${encodeURIComponent(r.id)}`} className="ma-link ma-small" style={{ color: "#fff", minHeight: 44, display: "inline-flex", alignItems: "center" }}>
-          Ver detalle
+          {t.reloj.verDetalle}
         </Link>
       </div>
       {error ? (
@@ -251,16 +254,16 @@ function FeaturedWait({ r }: { r: PendingWithdrawal }) {
 }
 
 function ErrorText({ error }: { error: unknown }) {
-  // Versión en una línea para fondos azules.
-  const e = explainError(error);
+  const copy = useAppDict().errores[vaultErrorCode(error)];
   return (
     <>
-      <b>{e.titulo}</b> {e.detalle}
+      <b>{copy.titulo}</b> {copy.detalle}
     </>
   );
 }
 
 function PendingChangeCard({ c }: { c: ConfigChange }) {
+  const t = useAppDict();
   const cd = useCountdown(c.pedidoEl, c.aplicaEl);
   return (
     <Link href="/app/reglas" className="ma-card ma-row" style={{ textDecoration: "none" }}>
@@ -269,10 +272,10 @@ function PendingChangeCard({ c }: { c: ConfigChange }) {
       </span>
       <span className="ma-item__body">
         <span className="ma-item__title" style={{ display: "block" }}>
-          Cambio de reglas esperando
+          {t.inicio.cambioEsperando}
         </span>
         <span className="ma-item__sub" style={{ display: "block" }}>
-          {cd.vencido ? "Ya puedes aplicarlo" : `Se puede aplicar en ${cd.restante?.short ?? "…"}`} · si no fuiste tú, cancélalo
+          {cd.vencido ? t.inicio.yaPuedes : t.inicio.sePuede(cd.restante?.short ?? "…")} · {t.inicio.siNoFuiste}
         </span>
       </span>
     </Link>
@@ -281,6 +284,7 @@ function PendingChangeCard({ c }: { c: ConfigChange }) {
 
 /** Modo práctica: ensayar el freno con un retiro pedido «por otra persona». */
 function PracticeIntruder() {
+  const t = useAppDict();
   const { client } = useVault();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -288,21 +292,21 @@ function PracticeIntruder() {
   return (
     <section className="ma-card ma-card--flat ma-stack ma-stack--sm" aria-labelledby="ensayo-t">
       <h2 id="ensayo-t" className="ma-h3">
-        Practica el freno
+        {t.inicio.practicaT}
       </h2>
-      <p className="ma-small ma-muted">Simula que alguien entró a tu cuenta y pidió un retiro grande. Luego frénalo con la palma.</p>
+      <p className="ma-small ma-muted">{t.inicio.practica}</p>
       <Button
         variant="tinta"
         size="sm"
         busy={busy}
-        busyLabel="Pidiendo…"
+        busyLabel={t.comun.pidiendo}
         onClick={async () => {
           if (!client) return;
           setBusy(true);
           setError(null);
           try {
             await client.simulateIntruder();
-            toast({ msg: "Alguien pidió un retiro. Mira arriba y frénalo con la palma antes de que el reloj llegue a cero." });
+            toast({ msg: t.inicio.toast });
           } catch (e) {
             setError(e);
           } finally {
@@ -311,7 +315,7 @@ function PracticeIntruder() {
         }}
         style={{ justifySelf: "start" }}
       >
-        Simular un retiro que no pediste
+        {t.inicio.simular}
       </Button>
       <ErrorNote error={error} />
     </section>
@@ -322,6 +326,7 @@ const noop = () => () => {};
 const DISMISS = "awanta:instalar:oculto";
 
 function InstallCard() {
+  const t = useAppDict();
   const { canPrompt, isIOS, installed, prompt } = useInstall();
   const hidden = useSyncExternalStore(
     noop,
@@ -343,28 +348,30 @@ function InstallCard() {
     setClosed(true);
   };
   return (
-    <section className="ma-card ma-row" aria-label="Instalar Awanta">
+    <section className="ma-card ma-row" aria-label={t.inicio.instalarAria}>
       <span className="ma-item__icon">
         <Download />
       </span>
       <span className="ma-item__body ma-small">
         {isIOS && !canPrompt ? (
           <>
-            <b>Tenla como app:</b> toca Compartir y luego «Agregar a inicio».
+            <b>{t.inicio.tenlaIos}</b>
+            {t.inicio.tenlaIosB}
           </>
         ) : (
           <>
-            <b>Tenla como app</b> en tu pantalla de inicio.
+            <b>{t.inicio.tenla}</b>
+            {t.inicio.tenlaB}
           </>
         )}
       </span>
       {canPrompt && (
         <Button size="sm" onClick={() => void prompt()}>
-          Instalar
+          {t.inicio.instalar}
         </Button>
       )}
       <button type="button" className="ma-btn ma-btn--ghost ma-btn--sm" onClick={close}>
-        Ahora no
+        {t.inicio.ahoraNo}
       </button>
     </section>
   );

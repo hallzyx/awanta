@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { Knob } from "@/components/landing/palm";
+import { useAppDict, useFmt } from "@/i18n/client";
+import { presetNombre } from "@/i18n/app";
 import { PRESET_ORDER, PRESETS } from "@/lib/presets";
-import { formatEspera, money } from "@/lib/format";
+import { money } from "@/lib/format";
 import type { PresetId } from "@/lib/types";
 
 const giroOf = (id: PresetId | "personal") => (id === "personal" ? 0 : PRESETS[id].giro);
@@ -19,19 +21,20 @@ export function KnobRow({
   disponible: number;
   href?: string;
 }) {
-  const nombre = presetId === "personal" ? "Reglas personales" : PRESETS[presetId].nombre;
+  const t = useAppDict();
+  const nombre = presetNombre(t, presetId);
   return (
-    <Link href={href} className="ma-knobrow" aria-label={`Tus reglas: ${nombre}. ${money(disponible)} pueden salir al toque hoy. Cambiar reglas`}>
+    <Link href={href} className="ma-knobrow" aria-label={t.dial.knob(nombre, money(disponible))}>
       <Knob className="knob" turn={giroOf(presetId)} />
       <span>
         <span className="ma-knobrow__t" style={{ display: "block" }}>
-          {nombre} · {money(disponible)} al toque hoy
+          {t.dial.alToqueHoy(nombre, money(disponible))}
         </span>
         <span className="ma-knobrow__s" style={{ display: "block" }}>
           {PRESET_ORDER.map((id, i) => (
             <span key={id}>
               {i > 0 && " · "}
-              {id === presetId ? <b>{PRESETS[id].nombre}</b> : PRESETS[id].nombre}
+              {id === presetId ? <b>{t.presets[id].nombre}</b> : t.presets[id].nombre}
             </span>
           ))}
         </span>
@@ -55,8 +58,11 @@ export function PresetDial({
   esperaPracticaS?: number;
   labelledBy?: string;
 }) {
+  const t = useAppDict();
+  const fmt = useFmt();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const p = PRESETS[value];
+  const copy = t.presets[value];
   const move = (i: number) => {
     const id = PRESET_ORDER[(i + PRESET_ORDER.length) % PRESET_ORDER.length];
     onChange(id);
@@ -104,23 +110,23 @@ export function PresetDial({
               }
             }}
           >
-            {PRESETS[id].nombre}
+            {t.presets[id].nombre}
           </button>
         ))}
       </div>
       <p className="ma-lead" aria-live="polite" style={{ textAlign: "center" }}>
-        {p.frase} {p.recomendado && <span className="ma-pill ma-pill--soft">Recomendado</span>}
+        {copy.frase} {p.recomendado && <span className="ma-pill ma-pill--soft">{t.dial.recomendado}</span>}
       </p>
       <div className="ma-dial__facts">
         <div className="ma-fact">
-          <p className="ma-fact__k">Sale al toque por día</p>
+          <p className="ma-fact__k">{t.dial.saleAlToque}</p>
           <p className="ma-fact__v">{money(p.limiteDiario)}</p>
-          <p className="ma-fact__s">Lo demás espera</p>
+          <p className="ma-fact__s">{t.dial.loDemas}</p>
         </div>
         <div className="ma-fact">
-          <p className="ma-fact__k">Espera de seguridad</p>
-          <p className="ma-fact__v">{formatEspera(esperaPracticaS)}</p>
-          <p className="ma-fact__s">Con plata real: {p.esperaHoras} h</p>
+          <p className="ma-fact__k">{t.dial.esperaSeguridad}</p>
+          <p className="ma-fact__v">{fmt.espera(esperaPracticaS)}</p>
+          <p className="ma-fact__s">{t.dial.conPlataReal(p.esperaHoras)}</p>
         </div>
       </div>
     </div>

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { app } from "@/copy/app";
-import { explainError } from "@/lib/vault";
+import { useAppDict } from "@/i18n/client";
+import { vaultErrorCode, vaultErrorTone } from "@/lib/vault";
 import { moneyParts } from "@/lib/format";
 import { useVault } from "@/lib/store";
 import { Alert, Check, Copy, Info, PalmIcon } from "./icons";
@@ -21,7 +21,7 @@ export function Spinner({ label }: { label?: string }) {
 export function Button({
   children,
   busy,
-  busyLabel = "Enviando…",
+  busyLabel,
   variant = "primary",
   size,
   block,
@@ -34,6 +34,8 @@ export function Button({
   size?: "sm" | "lg";
   block?: boolean;
 }) {
+  const t = useAppDict();
+  const busyText = busyLabel ?? t.chrome.enviando;
   return (
     <button
       type="button"
@@ -45,7 +47,7 @@ export function Button({
       {busy ? (
         <>
           <Spinner />
-          <span>{busyLabel}</span>
+          <span>{busyText}</span>
         </>
       ) : (
         children
@@ -70,15 +72,13 @@ export function Skeleton({ w = "100%", h = 16, r, className = "" }: { w?: number
 
 export function PracticePill({ long = false }: { long?: boolean }) {
   const { client } = useVault();
+  const t = useAppDict();
+  const note = client?.mode === "mock" ? t.practica.simulador : t.practica.corto;
   return (
-    <Link
-      href="/app/cuenta#modo-practica"
-      className="ma-pill ma-pill--practica"
-      title={client?.mode === "mock" ? app.practica.simulador : app.practica.corto}
-    >
+    <Link href="/app/cuenta#modo-practica" className="ma-pill ma-pill--practica" title={note}>
       <span className="dot" aria-hidden="true" />
-      {long ? app.practica.pillLargo : app.practica.pill}
-      <span className="ma-sr">: {client?.mode === "mock" ? app.practica.simulador : app.practica.corto}</span>
+      {long ? t.practica.pillLargo : t.practica.pill}
+      <span className="ma-sr">: {note}</span>
     </Link>
   );
 }
@@ -111,26 +111,27 @@ export function Note({
 
 /** Error que dice qué pasó y qué sigue, con reintento opcional. */
 export function ErrorNote({ error, onRetry, extra }: { error: unknown; onRetry?: () => void; extra?: ReactNode }) {
+  const t = useAppDict();
   if (!error) return null;
-  const e = explainError(error);
+  const copy = t.errores[vaultErrorCode(error)];
   const sig = (error as { signature?: string })?.signature;
   return (
     <Note
-      tone={e.tono === "calma" ? "info" : "error"}
-      title={e.titulo}
+      tone={vaultErrorTone(error) === "calma" ? "info" : "error"}
+      title={copy.titulo}
       actions={
         <>
           {onRetry && (
             <button type="button" className="ma-link" onClick={onRetry}>
-              Intentar de nuevo
+              {t.chrome.intentar}
             </button>
           )}
           {extra}
         </>
       }
     >
-      {e.detalle}
-      {sig && <span className="ma-small ma-muted"> Código: {sig.slice(0, 8)}…</span>}
+      {copy.detalle}
+      {sig && <span className="ma-small ma-muted"> {t.chrome.codigo(sig.slice(0, 8))}</span>}
     </Note>
   );
 }
@@ -197,8 +198,11 @@ export function Avatar({ name, size, soft, icon }: { name?: string; size?: "sm" 
   );
 }
 
-export function CopyButton({ value, label = "Copiar", done = "Copiado" }: { value: string; label?: string; done?: string }) {
+export function CopyButton({ value, label, done }: { value: string; label?: string; done?: string }) {
+  const t = useAppDict();
   const [ok, setOk] = useState(false);
+  const idle = label ?? t.comun.copiar;
+  const doneText = done ?? t.chrome.copiado;
   return (
     <button
       type="button"
@@ -214,12 +218,13 @@ export function CopyButton({ value, label = "Copiar", done = "Copiado" }: { valu
       }}
     >
       {ok ? <Check /> : <Copy />}
-      <span aria-live="polite">{ok ? done : label}</span>
+      <span aria-live="polite">{ok ? doneText : idle}</span>
     </button>
   );
 }
 
 export function Steps({ step, total, label }: { step: number; total: number; label: string }) {
+  const t = useAppDict();
   return (
     <div className="ma-steps">
       <div
@@ -228,7 +233,7 @@ export function Steps({ step, total, label }: { step: number; total: number; lab
         aria-valuemin={1}
         aria-valuemax={total}
         aria-valuenow={step}
-        aria-valuetext={`Paso ${step} de ${total}: ${label}`}
+        aria-valuetext={t.chrome.paso(step, total, label)}
       >
         {Array.from({ length: total }, (_, i) => (
           <span key={i} className={i + 1 < step ? "is-done" : i + 1 === step ? "is-now" : ""} />
@@ -236,7 +241,7 @@ export function Steps({ step, total, label }: { step: number; total: number; lab
       </div>
       <p className="ma-steps__label">
         <span>
-          Paso {step} de {total}
+          {t.chrome.pasoDe(step, total)}
         </span>
         <span>{label}</span>
       </p>

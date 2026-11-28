@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { app } from "@/copy/app";
+import { useAppDict } from "@/i18n/client";
 import { Wordmark } from "@/components/landing/wordmark";
 import { useVault } from "@/lib/store";
 import { shortAddress } from "@/lib/format";
@@ -13,18 +13,13 @@ import { ToastProvider } from "./toast";
 import { Avatar, PracticePill } from "./ui";
 import { InstallSetup } from "./install";
 
-const TABS = [
-  { href: "/app/inicio", label: app.nav.baul, Icon: Chest },
-  { href: "/app/movimientos", label: app.nav.movimientos, Icon: Cord },
-  { href: "/app/reglas", label: app.nav.reglas, Icon: KnobIcon },
-  { href: "/app/cuenta", label: app.nav.cuenta, Icon: Person },
-];
-const TAB_PATHS = new Set(TABS.map((t) => t.href));
-const ACTIONS = [
-  { href: "/app/guardar", ...app.acciones.guardar, Icon: ArrowDown, cls: "" },
-  { href: "/app/sacar", ...app.acciones.sacar, Icon: ArrowUp, cls: "" },
-  { href: "/app/salvar", ...app.acciones.salvo, Icon: PalmIcon, cls: "salvo" },
-];
+const TAB_HREFS = ["/app/inicio", "/app/movimientos", "/app/reglas", "/app/cuenta"] as const;
+const TAB_PATHS = new Set<string>(TAB_HREFS);
+const ACTION_HREFS = [
+  { href: "/app/guardar", Icon: ArrowDown, cls: "" },
+  { href: "/app/sacar", Icon: ArrowUp, cls: "" },
+  { href: "/app/salvar", Icon: PalmIcon, cls: "salvo" },
+] as const;
 
 export type Chrome = "tabs" | "task" | "bare";
 
@@ -34,36 +29,53 @@ function chromeFor(path: string, hasVault: boolean): Chrome {
   return "task";
 }
 
+function useChrome() {
+  const t = useAppDict();
+  const tabs = [
+    { href: TAB_HREFS[0], label: t.nav.baul, Icon: Chest },
+    { href: TAB_HREFS[1], label: t.nav.movimientos, Icon: Cord },
+    { href: TAB_HREFS[2], label: t.nav.reglas, Icon: KnobIcon },
+    { href: TAB_HREFS[3], label: t.nav.cuenta, Icon: Person },
+  ];
+  const actions = [
+    { ...ACTION_HREFS[0], t: t.acciones.guardar.t, s: t.acciones.guardar.s },
+    { ...ACTION_HREFS[1], t: t.acciones.sacar.t, s: t.acciones.sacar.s },
+    { ...ACTION_HREFS[2], t: t.acciones.salvo.t, s: t.acciones.salvo.s },
+  ];
+  return { t, tabs, actions };
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname() ?? "/app";
   const { vault, wallet } = useVault();
+  const { t, tabs, actions } = useChrome();
   const chrome = chromeFor(path, Boolean(vault));
   const [acts, setActs] = useState(false);
 
   return (
     <ToastProvider>
       <div className="ma ma-app" data-chrome={chrome}>
-        {chrome !== "bare" && <SideNav path={path} walletLabel={wallet ? `${wallet.nombre} · ${shortAddress(wallet.direccion)}` : null} name={vault?.duena.nombre} />}
+        {chrome !== "bare" && <SideNav path={path} walletLabel={wallet ? `${wallet.nombre} · ${shortAddress(wallet.direccion)}` : null} name={vault?.duena.nombre} tabs={tabs} actions={actions} />}
         <div className="ma-main">{children}</div>
         {chrome === "tabs" && (
-          <nav className="ma-tabs" aria-label={app.nav.principal}>
-            {TABS.slice(0, 2).map((t) => (
-              <Tab key={t.href} {...t} active={path === t.href} />
+          <nav className="ma-tabs" aria-label={t.nav.principal}>
+            {tabs.slice(0, 2).map((tab) => (
+              <Tab key={tab.href} {...tab} active={path === tab.href} />
             ))}
             <button type="button" className="ma-tab ma-tab--palm" aria-expanded={acts} aria-haspopup="dialog" onClick={() => setActs(true)}>
               <span className="ma-tab__btn">
                 <PalmIcon />
               </span>
-              <span>{app.nav.acciones}</span>
+              <span>{t.nav.acciones}</span>
             </button>
-            {TABS.slice(2).map((t) => (
-              <Tab key={t.href} {...t} active={path === t.href} />
+            {tabs.slice(2).map((tab) => (
+              <Tab key={tab.href} {...tab} active={path === tab.href} />
             ))}
           </nav>
         )}
-        <Sheet open={acts} onClose={() => setActs(false)} title="¿Qué quieres hacer?">
+        <Sheet open={acts} onClose={() => setActs(false)} title={t.chrome.queQuieres}>
           <ul className="ma-actsheet">
-            {ACTIONS.map((a) => (
+            {actions.map((a) => (
               <li key={a.href}>
                 <Link href={a.href} className={a.cls} onClick={() => setActs(false)}>
                   <span className="ic">
@@ -94,26 +106,39 @@ function Tab({ href, label, Icon, active }: { href: string; label: string; Icon:
   );
 }
 
-function SideNav({ path, walletLabel, name }: { path: string; walletLabel: string | null; name?: string }) {
+function SideNav({
+  path,
+  walletLabel,
+  name,
+  tabs,
+  actions,
+}: {
+  path: string;
+  walletLabel: string | null;
+  name?: string;
+  tabs: { href: string; label: string; Icon: (p: object) => ReactNode }[];
+  actions: { href: string; t: string; cls: string; Icon: (p: object) => ReactNode }[];
+}) {
+  const t = useAppDict();
   return (
     <aside className="ma-side on-dark" aria-label="Awanta">
-      <Link href="/app/inicio" className="ma-side__brand" aria-label="Awanta, ir a tu baúl">
+      <Link href="/app/inicio" className="ma-side__brand" aria-label={t.chrome.irBaul}>
         <Wordmark className="wm" title="" />
         <PalmIcon className="palm" />
       </Link>
-      <nav aria-label={app.nav.principal}>
+      <nav aria-label={t.nav.principal}>
         <ul className="ma-side__nav">
-          {TABS.map((t) => (
-            <li key={t.href}>
-              <Link href={t.href} className="ma-side__link" aria-current={path === t.href ? "page" : undefined}>
-                <t.Icon />
-                <span>{t.label}</span>
+          {tabs.map((tab) => (
+            <li key={tab.href}>
+              <Link href={tab.href} className="ma-side__link" aria-current={path === tab.href ? "page" : undefined}>
+                <tab.Icon />
+                <span>{tab.label}</span>
               </Link>
             </li>
           ))}
         </ul>
-        <ul className="ma-side__actions" aria-label={app.nav.acciones}>
-          {ACTIONS.map((a) => (
+        <ul className="ma-side__actions" aria-label={t.nav.acciones}>
+          {actions.map((a) => (
             <li key={a.href}>
               <Link
                 href={a.href}
@@ -135,7 +160,7 @@ function SideNav({ path, walletLabel, name }: { path: string; walletLabel: strin
           <Link href="/app/cuenta" className="ma-side__wallet">
             <Avatar name={name} size="sm" />
             <span>
-              {name || "Tu cuenta"}
+              {name || t.chrome.tuCuenta}
               <span className="sub" style={{ display: "block" }}>
                 {walletLabel}
               </span>
@@ -171,18 +196,19 @@ export function TopBar({
   end?: ReactNode;
 }) {
   const router = useRouter();
+  const t = useAppDict();
   const target = back ?? close;
   return (
     <header className={`ma-top ma-top--${width}`}>
       {onBack ? (
-        <button type="button" className="ma-iconbtn" aria-label="Volver" onClick={onBack}>
+        <button type="button" className="ma-iconbtn" aria-label={t.comun.volver} onClick={onBack}>
           <Back />
         </button>
       ) : target ? (
         <button
           type="button"
           className="ma-iconbtn"
-          aria-label={close ? "Cerrar" : "Volver"}
+          aria-label={close ? t.chrome.cerrar : t.comun.volver}
           onClick={() => {
             if (back && window.history.length > 1) router.back();
             else router.push(target);

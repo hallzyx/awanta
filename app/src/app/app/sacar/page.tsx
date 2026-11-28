@@ -7,9 +7,10 @@ import { Check, Clock, Wallet, Rescue, Plus } from "@/components/app/icons";
 import { Sheet } from "@/components/app/sheet";
 import { TopBar, useNeedVault } from "@/components/app/shell";
 import { Button, ErrorNote, Note, Skeleton } from "@/components/app/ui";
-import { app } from "@/copy/app";
+import { useAppDict, useFmt, useLang } from "@/i18n/client";
+import { WALLET_DESTINO } from "@/i18n/display";
 import { avisoPractica, esperaCorta } from "@/lib/countdown";
-import { formatHora, formatSalida, money, parseMonto, shortAddress } from "@/lib/format";
+import { money, parseMonto, shortAddress } from "@/lib/format";
 import { esperaPresetSegundos } from "@/lib/presets";
 import { useNow, useVault } from "@/lib/store";
 import { disponibleHoy, enEspera } from "@/lib/vault";
@@ -18,6 +19,9 @@ import type { NamedAccount } from "@/lib/types";
 type Dest = "billetera" | "rescate" | "otra";
 
 export default function SacarPage() {
+  const t = useAppDict();
+  const lang = useLang();
+  const fmt = useFmt();
   const { ready } = useNeedVault();
   const { vault, wallet, client } = useVault();
   const router = useRouter();
@@ -35,7 +39,7 @@ export default function SacarPage() {
   if (!ready || !vault || !wallet) {
     return (
       <>
-        <TopBar width="task" title="Sacar" close="/app/inicio" />
+        <TopBar width="task" title={t.sacar.titulo} close="/app/inicio" />
         <main id="contenido" className="ma-content ma-content--task">
           <div className="ma-task" aria-busy="true">
             <Skeleton h={120} r={24} />
@@ -57,17 +61,17 @@ export default function SacarPage() {
   const esperaCadena = vault.esperaSegundos;
   const esperaModo = esperaPresetSegundos(vault.presetId, esperaCadena);
   const espera = esperaCorta(esperaModo);
-  const aviso = avisoPractica({ factor: esperaModo / esperaCadena, esperaMostradaSeg: esperaModo, esperaCadenaSeg: esperaCadena });
+  const aviso = avisoPractica({ factor: esperaModo / esperaCadena, esperaMostradaSeg: esperaModo, esperaCadenaSeg: esperaCadena }, lang);
   const salida =
     now === null
       ? null
       : aviso
-        ? `${aviso.replace(/\.$/, "")}; en la red sale a las ${formatHora(new Date(now + esperaCadena * 1000))}`
-        : `Sale el ${formatSalida(new Date(now + esperaModo * 1000))}`;
+        ? t.sacar.salidaRed(aviso.replace(/\.$/, ""), fmt.hora(new Date(now + esperaCadena * 1000)))
+        : t.sacar.saleEl(fmt.salida(new Date(now + esperaModo * 1000)));
 
   const destino: NamedAccount =
     dest === "billetera"
-      ? { nombre: "Tu billetera", direccion: wallet.direccion }
+      ? { nombre: WALLET_DESTINO, direccion: wallet.direccion }
       : dest === "rescate"
         ? vault.rescate
         : otra;
@@ -81,7 +85,7 @@ export default function SacarPage() {
   };
 
   const confirmarDestino = () => {
-    if (dest === "otra" && (addressError(otra.direccion, { notSameAs: vault.direccion, what: "El destino" }) || !otra.nombre.trim())) {
+    if (dest === "otra" && (addressError(otra.direccion, { notSameAs: vault.direccion, what: t.sacar.elDestino, pega: t.campos.pega, noSolana: t.campos.noSolana, noMisma: t.campos.noMisma, estaCuenta: t.campos.estaCuenta }) || !otra.nombre.trim())) {
       setShowErrors(true);
       return;
     }
@@ -111,7 +115,7 @@ export default function SacarPage() {
   return (
     <>
       <TopBar width="task"
-        title={step === "monto" ? "Sacar" : "¿A dónde va?"}
+        title={step === "monto" ? t.sacar.titulo : t.sacar.aDonde}
         close={step === "monto" ? "/app/inicio" : undefined}
         onBack={step === "destino" ? () => setStep("monto") : undefined}
       />
@@ -120,7 +124,7 @@ export default function SacarPage() {
           <div className="ma-task">
             <div className="ma-card ma-stack" style={{ paddingBottom: 16 }}>
               <label htmlFor="monto" className="ma-label" style={{ textAlign: "center" }}>
-                ¿Cuánto quieres sacar?
+                {t.sacar.cuanto}
               </label>
               <div className="ma-amountin">
                 <span aria-hidden="true">$</span>
@@ -137,36 +141,33 @@ export default function SacarPage() {
                   onKeyDown={(e) => e.key === "Enter" && seguir()}
                 />
               </div>
-              <div className="ma-chips" aria-label="Montos rápidos">
+              <div className="ma-chips" aria-label={t.sacar.montos}>
                 {chips.map((c) => (
                   <button key={c} type="button" className="ma-chip" aria-pressed={valido && Math.abs(monto - c) < 0.005} onClick={() => setRaw(String(c))}>
-                    {c === libre ? `Todo (${money(c)})` : money(c)}
+                    {c === libre ? t.sacar.todo(money(c)) : money(c)}
                   </button>
                 ))}
               </div>
               <p className="ma-small ma-muted" style={{ textAlign: "center" }}>
-                Disponible: {money(libre)} · al toque hoy: {money(disp)}
+                {t.sacar.disponible(money(libre), money(disp))}
               </p>
             </div>
 
             <div id="monto-info" aria-live="polite">
-              {showErrors && !valido && <Note tone="error">Escribe un monto mayor a cero.</Note>}
+              {showErrors && !valido && <Note tone="error">{t.sacar.montoCero}</Note>}
               {noAlcanza && (
-                <Note tone="error" title="No te alcanza.">
-                  En tu baúl hay {money(libre)} libres{enEspera(vault) > 0 ? ` (${money(enEspera(vault))} ya están esperando)` : ""}.
+                <Note tone="error" title={t.sacar.noAlcanza}>
+                  {enEspera(vault) > 0 ? t.sacar.libres(money(libre), money(enEspera(vault))) : t.sacar.libresSolo(money(libre))}
                 </Note>
               )}
               {valido && !noAlcanza && alToque && (
-                <Note tone="ok" title="Sale al toque">
-                  a tu billetera ({shortAddress(wallet.direccion)}). Está dentro de tu límite de hoy.
+                <Note tone="ok" title={t.sacar.saleAlToque}>
+                  {t.sacar.aTuBilletera(shortAddress(wallet.direccion))}
                 </Note>
               )}
               {valido && !noAlcanza && !alToque && (
-                <Note title={`Esperará ${espera}.`}>
-                  {forzarEspera
-                    ? "Va a otra cuenta, así que espera."
-                    : `Pasa lo que sale al toque hoy (${money(disp)}).`}{" "}
-                  Mientras espera, tú o tu persona de confianza pueden frenarlo.
+                <Note title={t.sacar.esperara(espera)}>
+                  {forzarEspera ? t.sacar.vaOtra : t.sacar.pasaTope(money(disp))} {t.sacar.mientras}
                   {salida && (
                     <span className="ma-small ma-muted" style={{ display: "block", marginTop: 6 }}>
                       {salida}
@@ -177,41 +178,43 @@ export default function SacarPage() {
             </div>
             {valido && !noAlcanza && monto <= disp && (
               <button type="button" className="ma-link ma-small" style={{ justifySelf: "start" }} onClick={() => setForzarEspera((v) => !v)}>
-                {forzarEspera ? "Mejor a mi billetera, al toque" : "¿A otra cuenta? Eso espera"}
+                {forzarEspera ? t.sacar.mejorBilletera : t.sacar.aOtra}
               </button>
             )}
             <div className="ma-task__foot">
               <Button size="lg" block onClick={seguir} disabled={!raw}>
-                Seguir
+                {t.sacar.seguir}
               </Button>
             </div>
           </div>
         ) : (
           <div className="ma-task">
             <p className="ma-lead">
-              {money(monto)} esperarán {espera}. El destino queda fijo: <b>nadie puede cambiarlo</b> después.
+              {t.sacar.esperaran(money(monto), espera)}
+              <b>{t.sacar.nadieCambia}</b>
+              {t.sacar.despues}
             </p>
-            <div className="ma-options" role="radiogroup" aria-label="Destino">
-              <DestOption on={dest === "billetera"} onClick={() => setDest("billetera")} icon={<Wallet />} title="Tu billetera" sub={`${wallet.nombre} (${shortAddress(wallet.direccion)})`} />
-              <DestOption on={dest === "rescate"} onClick={() => setDest("rescate")} icon={<Rescue />} title={vault.rescate.nombre} sub={`Tu cuenta de rescate (${shortAddress(vault.rescate.direccion)})`} />
-              <DestOption on={dest === "otra"} onClick={() => setDest("otra")} icon={<Plus />} title="Otra cuenta" sub="Pega la dirección y ponle nombre" />
+            <div className="ma-options" role="radiogroup" aria-label={t.sacar.destino}>
+              <DestOption on={dest === "billetera"} onClick={() => setDest("billetera")} icon={<Wallet />} title={t.sacar.tuBilletera} sub={`${wallet.nombre} (${shortAddress(wallet.direccion)})`} />
+              <DestOption on={dest === "rescate"} onClick={() => setDest("rescate")} icon={<Rescue />} title={vault.rescate.nombre} sub={t.sacar.rescateSub(shortAddress(vault.rescate.direccion))} />
+              <DestOption on={dest === "otra"} onClick={() => setDest("otra")} icon={<Plus />} title={t.sacar.otra} sub={t.sacar.otraSub} />
             </div>
             {dest === "otra" && (
-              <AccountFields value={otra} onChange={setOtra} showErrors={showErrors} namePlaceholder="Ej.: Mi exchange" addressLabel="Dirección de destino" notSameAs={vault.direccion} what="El destino" />
+              <AccountFields value={otra} onChange={setOtra} showErrors={showErrors} namePlaceholder={t.sacar.ejExchange} addressLabel={t.sacar.dirDestino} notSameAs={vault.direccion} what={t.sacar.elDestino} />
             )}
             <div className="ma-task__foot">
               <Button size="lg" block onClick={confirmarDestino}>
-                Revisar
+                {t.sacar.revisar}
               </Button>
               <Button variant="ghost" block onClick={() => setStep("monto")}>
-                Cambiar el monto
+                {t.sacar.cambiarMonto}
               </Button>
             </div>
           </div>
         )}
       </main>
 
-      <Sheet open={confirm} onClose={() => !busy && setConfirm(false)} title={alToque ? "¿Sacas al toque?" : "¿Pides el retiro?"} dismissable={!busy}>
+      <Sheet open={confirm} onClose={() => !busy && setConfirm(false)} title={alToque ? t.sacar.sacas : t.sacar.pides} dismissable={!busy}>
         <div className="ma-stack">
           <p className="ma-amount ma-amount--lg" style={{ textAlign: "center" }}>
             {money(monto)}
@@ -219,30 +222,30 @@ export default function SacarPage() {
           <p className="ma-lead" style={{ textAlign: "center" }}>
             {alToque ? (
               <>
-                Va a <b>tu billetera</b> ({shortAddress(wallet.direccion)}) ahora mismo. Esto no espera ni se puede frenar.
+                {t.sacar.vaAhora(shortAddress(wallet.direccion))}
               </>
             ) : (
               <>
-                Va a <b>{destino.nombre}</b> ({shortAddress(destino.direccion)}). Sale en {espera}; hasta entonces puedes frenarlo con la palma.
+                {t.sacar.vaEn(destino.nombre === WALLET_DESTINO ? t.chrome.tuBilletera : destino.nombre, shortAddress(destino.direccion), espera)}
               </>
             )}
           </p>
           {!alToque && (
             <ul className="ma-stack ma-stack--sm ma-small">
               <li className="ma-row">
-                <Clock width={18} height={18} style={{ flex: "none" }} /> {salida ?? `Espera ${espera}.`}
+                <Clock width={18} height={18} style={{ flex: "none" }} /> {salida ?? t.sacar.esperaX(espera)}
               </li>
               <li className="ma-row">
-                <Check width={18} height={18} style={{ flex: "none" }} /> {app.hold.frenar.replace("Mantén", "Si cambias de idea: mantén")}.
+                <Check width={18} height={18} style={{ flex: "none" }} /> {t.sacar.siCambias}
               </li>
             </ul>
           )}
           <ErrorNote error={error} onRetry={enviar} />
-          <Button size="lg" block onClick={enviar} busy={busy} busyLabel={client?.mode === "devnet" ? "Confirmando en devnet…" : "Enviando…"}>
-            {alToque ? `Sacar ${money(monto)}` : "Pedir retiro"}
+          <Button size="lg" block onClick={enviar} busy={busy} busyLabel={client?.mode === "devnet" ? t.sacar.confirmando : t.chrome.enviando}>
+            {alToque ? t.sacar.sacarX(money(monto)) : t.sacar.pedir}
           </Button>
           <Button variant="ghost" block onClick={() => setConfirm(false)} disabled={busy}>
-            Volver
+            {t.comun.volver}
           </Button>
         </div>
       </Sheet>

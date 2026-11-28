@@ -6,12 +6,16 @@ import { HoldButton } from "@/components/app/hold";
 import { Rescue } from "@/components/app/icons";
 import { TopBar, useNeedVault } from "@/components/app/shell";
 import { EmptyState, ErrorNote, Money, Note, Skeleton, Success } from "@/components/app/ui";
-import { formatFechaCorta, money, shortAddress } from "@/lib/format";
+import { useAppDict, useFmt } from "@/i18n/client";
+import { money, shortAddress } from "@/lib/format";
 import { useVault } from "@/lib/store";
 import { enEspera, pendingChanges } from "@/lib/vault";
 import type { Movement } from "@/lib/types";
 
 export default function SalvarPage() {
+  const s = useAppDict().salvar;
+  const fmt = useFmt();
+  const volver = useAppDict().comun.volverBaul;
   const { ready } = useNeedVault();
   const { vault, client } = useVault();
   const [error, setError] = useState<unknown>(null);
@@ -20,18 +24,20 @@ export default function SalvarPage() {
   if (done) {
     return (
       <>
-        <TopBar width="task" title="Poner a salvo" close="/app/inicio" />
+        <TopBar width="task" title={s.titulo} close="/app/inicio" />
         <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
           <div className="ma-task">
-            <Success title="Listo. Tu plata está a salvo." tone="frenado">
-              {money(done.monto ?? 0)} llegaron a <b>{done.destino?.nombre}</b>. Tu plata sigue siendo tuya: solo cambió de lugar.
+            <Success title={s.listoT} tone="frenado">
+              {s.listoA(money(done.monto ?? 0))}
+              <b>{done.destino?.nombre}</b>
+              {s.listoB}
             </Success>
             <div className="ma-task__foot">
               <Link href={`/app/recibo/${encodeURIComponent(done.id)}`} className="ma-btn ma-btn--primary ma-btn--lg ma-btn--block">
-                Ver recibo
+                {s.verRecibo}
               </Link>
               <Link href="/app/inicio" className="ma-btn ma-btn--ghost ma-btn--block">
-                Volver a mi baúl
+                {volver}
               </Link>
             </div>
           </div>
@@ -43,7 +49,7 @@ export default function SalvarPage() {
   if (!ready || !vault) {
     return (
       <>
-        <TopBar width="task" title="Poner a salvo" close="/app/inicio" />
+        <TopBar width="task" title={s.titulo} close="/app/inicio" />
         <main id="contenido" className="ma-content ma-content--task">
           <div className="ma-task" aria-busy="true">
             <Skeleton h={40} />
@@ -70,66 +76,67 @@ export default function SalvarPage() {
 
   return (
     <>
-      <TopBar width="task" title="Poner a salvo" close="/app/inicio" />
+      <TopBar width="task" title={s.titulo} close="/app/inicio" />
       <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
         <div className="ma-task">
           <div className="ma-stack ma-stack--sm">
-            <h1 className="ma-title">Respira. Tu plata sigue siendo tuya.</h1>
-            <p className="ma-lead">Si algo huele mal, manda todo a tu cuenta de rescate ahora mismo. Sin espera.</p>
+            <h1 className="ma-title">{s.respira}</h1>
+            <p className="ma-lead">{s.bajada}</p>
           </div>
 
           {esperando.length > 0 && (
             <Note
-              title="¿Solo quieres frenar un retiro?"
+              title={s.soloFrenarT}
               actions={
                 <Link className="ma-link" href={`/app/retiro?id=${encodeURIComponent(esperando[0].id)}`}>
-                  Frenar {money(esperando[0].monto)}
+                  {s.frenarX(money(esperando[0].monto))}
                 </Link>
               }
             >
-              Frenarlo deja el resto de tu plata donde está.
+              {s.soloFrenar}
             </Note>
           )}
 
           {vault.saldo <= 0 ? (
             <div className="ma-card">
-              <EmptyState title="No hay nada que poner a salvo">Tu baúl está vacío. Lo que guardes aparecerá aquí.</EmptyState>
+              <EmptyState title={s.vacioT}>{s.vacio}</EmptyState>
             </div>
           ) : (
             <section className="ma-card ma-card--tinta ma-stack on-dark" aria-labelledby="salvo-t">
               <p id="salvo-t" style={{ color: "var(--m-txt-on-tinta)" }}>
-                Todo lo de tu baúl
+                {s.todo}
               </p>
               <Money value={vault.saldo} size="lg" />
               <div className="ma-row" style={{ alignItems: "flex-start" }}>
                 <Rescue width={22} height={22} style={{ color: "var(--m-lima)", flex: "none", marginTop: 2 }} />
                 <p style={{ color: "var(--m-nube)" }}>
-                  Irá a <b>«{vault.rescate.nombre}»</b> ({shortAddress(vault.rescate.direccion)})
-                  {vault.rescate.registradaEl ? `, la cuenta que elegiste el ${formatFechaCorta(new Date(vault.rescate.registradaEl))}` : ", tu cuenta de rescate"}.
-                  Nadie puede cambiar este destino ahora.
+                  {s.iraA}
+                  <b>«{vault.rescate.nombre}»</b> ({shortAddress(vault.rescate.direccion)})
+                  {vault.rescate.registradaEl ? s.elegidaEl(fmt.fechaCorta(new Date(vault.rescate.registradaEl))) : s.tuRescate}
+                  {s.nadieCambia}
                 </p>
               </div>
               {(esperando.length > 0 || cambios.length > 0) && (
                 <p className="ma-small" style={{ color: "var(--m-txt-on-tinta)" }}>
-                  {esperando.length === 1 && `El retiro esperando (${money(enEspera(vault))}) queda sin efecto. `}
-                  {esperando.length > 1 && `Los ${esperando.length} retiros esperando (${money(enEspera(vault))}) quedan sin efecto. `}
-                  {cambios.length > 0 && "Los cambios de reglas pendientes también."}
+                  {esperando.length === 1 && s.retiroSinEfecto(money(enEspera(vault)))}
+                  {esperando.length > 1 && s.retirosSinEfecto(esperando.length, money(enEspera(vault)))}
+                  {cambios.length > 0 && s.cambiosTambien}
                 </p>
               )}
               <HoldButton
                 ms={3000}
-                label="Mantén 3 s para poner todo a salvo"
-                holdingLabel="Sigue manteniendo…"
-                doneLabel="Poniendo a salvo…"
-                hint="No se puede deshacer"
-                instructions="Mantén presionado tres segundos para mandar todo a tu cuenta de rescate. Si sueltas antes, no pasa nada."
+                label={s.mantener}
+                holdingLabel={s.manteniendo}
+                doneLabel={s.poniendo}
+                hint={s.noDeshacer}
+                instructions={s.instrucciones}
                 onDone={salvar}
               />
             </section>
           )}
           <ErrorNote error={error} />
           <p className="ma-small ma-muted">
-            Tu persona de confianza también puede hacerlo, pero el destino siempre es tu cuenta de rescate. Para cambiar esa cuenta hay espera.
+            {s.pie}
           </p>
         </div>
       </main>

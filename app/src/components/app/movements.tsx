@@ -1,24 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { formatDia, formatHora, money } from "@/lib/format";
+import { useAppDict, useFmt } from "@/i18n/client";
+import { detalleVisible, nombreVisible } from "@/i18n/display";
+import { money } from "@/lib/format";
 import type { Movement, MovementKind } from "@/lib/types";
 import { Chevron } from "./icons";
 import { Skeleton } from "./ui";
-
-export const MOV_TEXT: Record<MovementKind, string> = {
-  creado: "Creaste tu baúl",
-  guardado: "Guardaste",
-  al_toque: "Sacaste al toque",
-  pedido: "Pediste un retiro",
-  frenado: "Retiro frenado",
-  enviado: "Salió un retiro",
-  a_salvo: "Pusiste todo a salvo",
-  regla_pedida: "Pediste aflojar tus reglas",
-  regla_aplicada: "Cambio de reglas aplicado",
-  regla_cancelada: "Cambio de reglas cancelado",
-  regla_endurecida: "Endureciste tus reglas",
-};
 
 /** + entra al baúl · − sale · sin signo: no movió plata. */
 export function signOf(t: MovementKind): "+" | "-" | "" {
@@ -27,16 +15,21 @@ export function signOf(t: MovementKind): "+" | "-" | "" {
   return "";
 }
 
-function subOf(m: Movement): string {
-  const h = formatHora(new Date(m.creadoEl));
-  if (m.detalle) return `${m.detalle} · ${h}`;
-  if (m.destino) return `${m.tipo === "pedido" || m.tipo === "frenado" ? "Hacia" : "A"} ${m.destino.nombre} · ${h}`;
-  if (m.quien && m.quien !== "Tú") return `${m.quien} · ${h}`;
-  return h;
+function subOf(m: Movement, t: ReturnType<typeof useAppDict>, hora: string, lang: ReturnType<typeof useFmt>["lang"]): string {
+  if (m.detalle) return `${detalleVisible(m.detalle, t, lang)} · ${hora}`;
+  if (m.destino) {
+    const hacia = m.tipo === "pedido" || m.tipo === "frenado" ? t.chrome.hacia : t.chrome.a;
+    return `${hacia} ${nombreVisible(m.destino.nombre, t.chrome.tuBilletera)} · ${hora}`;
+  }
+  if (m.quien && m.quien !== "Tú") return `${m.quien} · ${hora}`;
+  return hora;
 }
 
 export function MovementRow({ m }: { m: Movement }) {
+  const t = useAppDict();
+  const fmt = useFmt();
   const sign = signOf(m.tipo);
+  const hora = fmt.hora(new Date(m.creadoEl));
   return (
     <Link href={`/app/recibo/${encodeURIComponent(m.id)}`} className="ma-item">
       <span className="ma-mov__knot" data-t={m.tipo} aria-hidden="true">
@@ -44,17 +37,17 @@ export function MovementRow({ m }: { m: Movement }) {
       </span>
       <span className="ma-item__body">
         <span className="ma-item__title" style={{ display: "block" }}>
-          {MOV_TEXT[m.tipo]}
+          {t.movs.tipos[m.tipo]}
         </span>
         <span className="ma-item__sub" style={{ display: "block" }}>
-          {subOf(m)}
+          {subOf(m, t, hora, fmt.lang)}
         </span>
       </span>
       {m.monto !== undefined && (
         <span className={`ma-item__end ${sign === "+" ? "ma-plus" : ""}`}>
           {sign === "+" ? "+" : sign === "-" ? "−" : ""}
           {money(m.monto)}
-          {sign === "" && <span className="ma-sr"> (no movió plata)</span>}
+          {sign === "" && <span className="ma-sr"> {t.chrome.noMovio}</span>}
         </span>
       )}
       <Chevron className="ma-item__chev" />
@@ -64,6 +57,7 @@ export function MovementRow({ m }: { m: Movement }) {
 
 /** Lista agrupada por día («Hoy», «Ayer», «27 nov»): la cuerda del baúl. */
 export function MovementList({ items, limit, grouped = true }: { items: Movement[]; limit?: number; grouped?: boolean }) {
+  const fmt = useFmt();
   const list = limit ? items.slice(0, limit) : items;
   if (!grouped) {
     return (
@@ -78,7 +72,7 @@ export function MovementList({ items, limit, grouped = true }: { items: Movement
   }
   const groups: { day: string; items: Movement[] }[] = [];
   for (const m of list) {
-    const day = formatDia(new Date(m.creadoEl));
+    const day = fmt.dia(new Date(m.creadoEl));
     const g = groups[groups.length - 1];
     if (g && g.day === day) g.items.push(m);
     else groups.push({ day, items: [m] });

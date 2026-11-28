@@ -6,11 +6,14 @@ import { Qr } from "@/components/app/qr";
 import { TopBar, useNeedVault } from "@/components/app/shell";
 import { useToast } from "@/components/app/toast";
 import { Button, CopyButton, ErrorNote, Note, Skeleton } from "@/components/app/ui";
+import { useAppDict } from "@/i18n/client";
 import { money, parseMonto, shortAddress } from "@/lib/format";
 import { useVault } from "@/lib/store";
 import type { FundResult } from "@/lib/vault";
 
 export default function GuardarPage() {
+  const g = useAppDict().guardar;
+  const pedirLabel = useAppDict().comun.pidiendo;
   const { ready } = useNeedVault();
   const { vault, wallet, client, refresh } = useVault();
   const router = useRouter();
@@ -26,7 +29,7 @@ export default function GuardarPage() {
   if (!ready || !vault || !wallet) {
     return (
       <>
-        <TopBar width="task" title="Guardar" close="/app/inicio" />
+        <TopBar width="task" title={g.titulo} close="/app/inicio" />
         <main id="contenido" className="ma-content ma-content--task">
           <div className="ma-task" aria-busy="true">
             <Skeleton h={48} r={24} />
@@ -62,7 +65,7 @@ export default function GuardarPage() {
     try {
       const r: FundResult = await client.fund({ usdc: true });
       await refresh();
-      if (r.usdc === "ok") toast({ msg: "Llegaron $100 de USDC de prueba a tu billetera." });
+      if (r.usdc === "ok") toast({ msg: g.llegaron });
       else if (r.usdc === "apagado") setFaucetOff(true);
       else setFundError(new Error("faucet"));
     } catch (e) {
@@ -76,15 +79,15 @@ export default function GuardarPage() {
 
   return (
     <>
-      <TopBar width="task" title="Guardar" close="/app/inicio" />
+        <TopBar width="task" title={g.titulo} close="/app/inicio" />
       <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
         <div className="ma-task">
-          <div className="ma-seg" role="tablist" aria-label="Cómo guardar" style={{ justifySelf: "center" }}>
+          <div className="ma-seg" role="tablist" aria-label={g.como} style={{ justifySelf: "center" }}>
             <button type="button" role="tab" aria-selected={tab === "billetera"} aria-controls="p-billetera" id="t-billetera" onClick={() => setTab("billetera")}>
-              Desde mi billetera
+              {g.desdeBilletera}
             </button>
             <button type="button" role="tab" aria-selected={tab === "recibir"} aria-controls="p-recibir" id="t-recibir" onClick={() => setTab("recibir")}>
-              Recibir de otra cuenta
+              {g.recibir}
             </button>
           </div>
 
@@ -92,13 +95,11 @@ export default function GuardarPage() {
             <section id="p-billetera" role="tabpanel" aria-labelledby="t-billetera" className="ma-stack">
               {enBilletera <= 0 ? (
                 <div className="ma-card ma-stack">
-                  <h1 className="ma-h2">Tu billetera no tiene USDC de prueba</h1>
-                  <p className="ma-muted">
-                    Para guardar, primero necesitas USDC de prueba en {wallet.nombre} ({shortAddress(wallet.direccion)}). No es dinero real.
-                  </p>
+                  <h1 className="ma-h2">{g.sinUsdcT}</h1>
+                  <p className="ma-muted">{g.sinUsdc(`${wallet.nombre} (${shortAddress(wallet.direccion)})`)}</p>
                   {!faucetOff && (
-                    <Button onClick={pedir} busy={fundBusy} busyLabel="Pidiendo USDC de prueba…">
-                      Pedir USDC de prueba
+                    <Button onClick={pedir} busy={fundBusy} busyLabel={g.pidiendoUsdc}>
+                      {g.pedirUsdc}
                     </Button>
                   )}
                   <ErrorNote error={fundError} onRetry={pedir} />
@@ -108,7 +109,7 @@ export default function GuardarPage() {
                 <>
                   <div className="ma-card ma-stack" style={{ paddingBottom: 16 }}>
                     <label htmlFor="monto" className="ma-label" style={{ textAlign: "center" }}>
-                      ¿Cuánto guardas?
+                      {g.cuanto}
                     </label>
                     <div className="ma-amountin">
                       <span aria-hidden="true">$</span>
@@ -125,29 +126,29 @@ export default function GuardarPage() {
                         onKeyDown={(e) => e.key === "Enter" && guardar()}
                       />
                     </div>
-                    <div className="ma-chips" aria-label="Montos rápidos">
+                    <div className="ma-chips" aria-label={g.rapidos}>
                       {chips.map((c) => (
                         <button key={c} type="button" className="ma-chip" aria-pressed={valido && Math.abs(monto - c) < 0.005} onClick={() => setRaw(String(c))}>
-                          {c === enBilletera ? `Todo (${money(c)})` : money(c)}
+                          {c === enBilletera ? g.todo(money(c)) : money(c)}
                         </button>
                       ))}
                     </div>
                     <p id="g-info" className="ma-small ma-muted" style={{ textAlign: "center" }}>
-                      En tu billetera: {money(enBilletera)} de USDC de prueba
+                      {g.enBilletera(money(enBilletera))}
                     </p>
                   </div>
                   {noAlcanza && (
-                    <Note tone="error" title="No te alcanza.">
-                      Tu billetera tiene {money(enBilletera)}.
+                    <Note tone="error" title={g.noAlcanzaT}>
+                      {g.noAlcanza(money(enBilletera))}
                     </Note>
                   )}
                   <ErrorNote error={error} onRetry={guardar} />
                   <div className="ma-task__foot">
-                    <Button size="lg" block onClick={guardar} disabled={!valido || noAlcanza} busy={busy} busyLabel={client?.mode === "devnet" ? "Confirmando en devnet…" : "Guardando…"}>
-                      {valido ? `Guardar ${money(monto)}` : "Guardar"}
+                    <Button size="lg" block onClick={guardar} disabled={!valido || noAlcanza} busy={busy} busyLabel={client?.mode === "devnet" ? g.confirmandoDevnet : g.guardando}>
+                      {valido ? g.guardarX(money(monto)) : g.titulo}
                     </Button>
                     <button type="button" className="ma-link ma-small" style={{ justifySelf: "center" }} onClick={pedir} disabled={fundBusy}>
-                      {fundBusy ? "Pidiendo…" : "Pedir más USDC de prueba"}
+                      {fundBusy ? pedirLabel : g.pedirMas}
                     </button>
                     {faucetOff && <FaucetOff address={wallet.direccion} />}
                     <ErrorNote error={fundError} />
@@ -157,17 +158,17 @@ export default function GuardarPage() {
             </section>
           ) : (
             <section id="p-recibir" role="tabpanel" aria-labelledby="t-recibir" className="ma-stack">
-              <h1 className="ma-h2">Dirección de tu baúl</h1>
-              <p className="ma-muted">Para que otra cuenta te envíe USDC de prueba directo al baúl. Lo que llega entra a tus reglas.</p>
-              <Qr value={vault.direccion} label="Código QR con la dirección de tu baúl" />
+              <h1 className="ma-h2">{g.dirT}</h1>
+              <p className="ma-muted">{g.dir}</p>
+              <Qr value={vault.direccion} label={g.qr} />
               <p className="ma-mono" style={{ textAlign: "center" }}>
                 {vault.direccion}
               </p>
               <div style={{ justifySelf: "center" }}>
-                <CopyButton value={vault.direccion} label="Copiar dirección" />
+                <CopyButton value={vault.direccion} label={g.copiarDir} />
               </div>
-              <Note tone="ojo" title="Solo USDC de prueba en devnet.">
-                Si alguien envía otra moneda u otra red, no llega a tu baúl.
+              <Note tone="ojo" title={g.soloDevnetT}>
+                {g.soloDevnet}
               </Note>
             </section>
           )}
@@ -178,14 +179,15 @@ export default function GuardarPage() {
 }
 
 function FaucetOff({ address }: { address: string }) {
+  const g = useAppDict().guardar;
   return (
-    <Note title="El grifo de USDC de prueba no está activo aquí.">
-      Pide USDC de prueba al equipo de Awanta, o envíalo desde otra billetera de devnet a esta dirección:
+    <Note title={g.grifoOffT}>
+      {g.grifoOff}
       <span className="ma-mono" style={{ display: "block", marginTop: 6 }}>
         {address}
       </span>
       <span style={{ display: "block", marginTop: 8 }}>
-        <CopyButton value={address} label="Copiar mi dirección" />
+        <CopyButton value={address} label={g.copiarMia} />
       </span>
     </Note>
   );

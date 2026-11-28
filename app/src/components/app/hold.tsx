@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import { app } from "@/copy/app";
+import { useAppDict } from "@/i18n/client";
 import { useHold } from "@/components/landing/use-hold";
 import { Check, PalmIcon } from "./icons";
 
@@ -11,11 +11,11 @@ import { Check, PalmIcon } from "./icons";
  * pantalla. Soltar antes no hace nada. Si la acción falla, el botón vuelve a su estado inicial.
  */
 export function HoldButton({
-  label = app.hold.frenar,
-  holdingLabel = app.hold.frenando,
-  doneLabel = app.hold.frenandoRed,
+  label,
+  holdingLabel,
+  doneLabel,
   hint,
-  instructions = app.hold.instrucciones,
+  instructions,
   ms = 1000,
   onDone,
   variant = "white",
@@ -34,6 +34,11 @@ export function HoldButton({
   disabled?: boolean;
   msgTone?: "azul" | "nube";
 }) {
+  const t = useAppDict();
+  const labelText = label ?? t.hold.frenar;
+  const holdingText = holdingLabel ?? t.hold.frenando;
+  const doneText = doneLabel ?? t.hold.frenandoRed;
+  const help = instructions ?? t.hold.instrucciones;
   const id = useId();
   const running = useRef(false);
   const resetRef = useRef<() => void>(() => {});
@@ -55,8 +60,8 @@ export function HoldButton({
     if (disabled && phase !== "idle" && !running.current) reset();
   }, [disabled, phase, reset]);
 
-  const text = phase === "done" ? doneLabel : phase === "holding" ? holdingLabel : label;
-  const live = phase === "holding" ? holdingLabel : phase === "cancelled" ? app.hold.soltaste : phase === "done" ? doneLabel : "";
+  const text = phase === "done" ? doneText : phase === "holding" ? holdingText : labelText;
+  const live = phase === "holding" ? holdingText : phase === "cancelled" ? t.hold.soltaste : phase === "done" ? doneText : "";
   const segs = Math.round(ms / 1000);
 
   return (
@@ -74,14 +79,14 @@ export function HoldButton({
         <span className="ma-hold__label">
           {text}
           {hint && phase === "idle" && <span className="ma-hold__hint">{hint}</span>}
-          {phase === "idle" && !hint && segs > 1 && <span className="ma-hold__hint">{segs} segundos</span>}
+          {phase === "idle" && !hint && segs > 1 && <span className="ma-hold__hint">{t.chrome.segundos(segs)}</span>}
         </span>
       </button>
       <p className={`ma-hold-msg ${msgTone === "nube" ? "ma-hold-msg--nube" : ""}`} aria-hidden="true">
-        {phase === "cancelled" ? app.hold.soltaste : ""}
+        {phase === "cancelled" ? t.hold.soltaste : ""}
       </p>
       <p id={`${id}-i`} className="ma-sr">
-        {instructions}
+        {help}
       </p>
       <p className="ma-sr" role="status" aria-live="polite">
         {live}
