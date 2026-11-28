@@ -10,6 +10,7 @@ Next.js 16 (App Router) + TypeScript + Tailwind 3. Solo modo claro.
 | Fuentes (`next/font`): Figtree (interfaz), Bricolage Grotesque opsz+wdth (titulares, wordmark, la palabra), IBM Plex Mono (solo recibos). Fraunces ya no se usa | `src/app/layout.tsx` |
 | `<Estiron horas size="hero"\|"inline">`: la palabra estirada. Ajuste al ancho por CSS (`100cqw ÷ ancho natural`), estimación en el servidor y medida real cuando carga la fuente; nunca se parte ni desborda; `role="img"` + `aria-label` con el dato real; las «a» son `aria-hidden`; sin bucles; `prefers-reduced-motion` sin estirón ni transición | `src/components/estiron.tsx` |
 | `<Recibo>`, `<ReciboFila>`, `<ReciboTotal>`, `<Sello>`: comprobante compartido por P6 y la landing | `src/components/recibo.tsx` |
+| `<Mas resumen>`: divulgación progresiva con `<details>/<summary>` (teclado y lector de pantalla, resumen ≥ 44 px). Criterios y tabla antes/después en `docs/design/redesign/03-carga-cognitiva.md` | `src/components/mas.tsx` |
 | Fondo «panza de burro» con grano | landing y P1 (`.bg-cielo-grano`, `html[data-cielo]`) |
 
 > **Modo práctica.** La app de hoy es una **simulación en el navegador**: no se conecta a Phantom ni a ninguna red, y no mueve dinero real. Todo se rotula así en la interfaz.
@@ -54,7 +55,7 @@ Hace scroll por toda la página antes de cada captura. Se guardan en `docs-scree
 
 | Ruta | Pantalla |
 |---|---|
-| `/` | Landing en cinco momentos: 1) la palabra + «Pruébalo: cada "a" es una hora de espera» (monto × preset), 2) el diálogo del sábado (botón «No fui yo, frenar» que funciona en Modo práctica y deja un recibo con sello), 3) «Lo que queda escrito»: el comprobante con partidas, «LO PEOR QUE PUEDE PASAR HOY 30.00», «NO INCLUYE» (`#que-no-hace`), 4) preguntas como conversación, 5) cierre «Awanta.» + aviso de Modo práctica (`#modo-practica`) |
+| `/` | Landing en cinco momentos: 1) la palabra + «Pruébalo: cada "a" es una hora de espera» (monto × preset), 2) el diálogo del sábado (botón «No fui yo, frenar» que funciona en Modo práctica y deja un recibo con sello), 3) «Lo que queda escrito»: el comprobante con partidas, «LO PEOR QUE PUEDE PASAR HOY 30.00», «NO INCLUYE» con 3 límites visibles y el resto plegado (`#que-no-hace`), 4) 5 preguntas abiertas + «Ver 4 preguntas más», 5) cierre «Awanta.» + aviso de Modo práctica (`#modo-practica`) |
 | `/app` | P1 Bienvenida sobre cielo: la palabra se estira una vez (24 «a», 1.2 s). `/app?probar=1` carga el baúl de ejemplo y entra al panel |
 | `/app/crear` | Onboarding O2–O8: conectar (simulado) → reglas (cada preset con su línea de «a»: 12/24/72) → cuenta de rescate → persona de confianza → alertas → confirmar → listo → guardar |
 | `/app/panel` | P3 Panel: saldo en Bricolage 800, «LO PEOR QUE PUEDE PASAR HOY» como línea de comprobante, retiros en espera, estado, Recibir/Sacar/Llevar a soles, Poner todo a salvo, simulador de «retiro que no hiciste» |

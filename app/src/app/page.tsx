@@ -4,6 +4,7 @@ import { Estiron } from "@/components/estiron";
 import { IconExternal } from "@/components/icons";
 import { LandingHero } from "@/components/landing-hero";
 import { LandingSabado } from "@/components/landing-sabado";
+import { Mas } from "@/components/mas";
 import { Recibo, ReciboBarras, ReciboFila, ReciboRegla, ReciboTotal } from "@/components/recibo";
 import { Reveal } from "@/components/reveal";
 import { landing as L, REPO_URL } from "@/copy/landing";
@@ -111,37 +112,27 @@ export default function Landing() {
                 <p className="font-recibo text-[14px] font-bold tracking-[0.06em]">{R.noIncluyeTitulo}</p>
                 <ul className="mt-2 grid gap-1.5">
                   {R.noIncluye.map((n) => (
-                    <li key={n} className="flex gap-2 text-[16px] leading-snug">
-                      <span aria-hidden="true" className="font-recibo font-bold">
-                        –
-                      </span>
-                      <span>{n}</span>
-                    </li>
+                    <NoIncluye key={n}>{n}</NoIncluye>
                   ))}
                 </ul>
+                <Mas resumen={R.noIncluyeMasLabel(R.noIncluyeMas.length)} className="mt-1" resumenClassName="text-[15px] text-tinta-700">
+                  <ul className="grid gap-1.5 pb-1">
+                    {R.noIncluyeMas.map((n) => (
+                      <NoIncluye key={n}>{n}</NoIncluye>
+                    ))}
+                  </ul>
+                </Mas>
 
                 <ReciboRegla />
                 <p className="text-center font-recibo text-[13px] font-semibold tracking-[0.04em] text-practica-700">{R.practica}</p>
                 <ReciboRegla />
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="btn btn-tinta font-recibo text-[16px]">
-                    {R.verCodigo}
-                    <IconExternal size={16} />
-                    <span className="sr-only">(se abre en otra pestaña)</span>
-                  </a>
-                  <button
-                    type="button"
-                    disabled
-                    aria-describedby="prueba-nota"
-                    className="btn border-2 border-dashed border-recibo-raya bg-transparent font-recibo text-[16px] disabled:bg-transparent disabled:text-recibo-gris"
-                  >
-                    {R.verPrueba}
-                  </button>
-                </div>
-                <p id="prueba-nota" className="mt-2.5 text-[15px] leading-snug text-recibo-gris">
-                  {R.pruebaNota}
-                </p>
+                <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="btn btn-tinta font-recibo text-[16px]">
+                  {R.verCodigo}
+                  <IconExternal size={16} />
+                  <span className="sr-only">(se abre en otra pestaña)</span>
+                </a>
+                <p className="mt-2.5 text-center text-[15px] leading-snug text-recibo-gris">{R.pruebaNota}</p>
                 <p className="mt-5 text-center font-recibo text-[13px] leading-relaxed tracking-[0.04em] text-recibo-gris">
                   {R.pie}
                   <br />
@@ -159,14 +150,18 @@ export default function Landing() {
             <h2 id="faq-title" className="t-oral text-[40px] sm:text-display-xl">
               {L.faq.titulo}
             </h2>
-            <dl className="mt-10 grid gap-x-16 gap-y-10 md:grid-cols-2">
+            <dl className="mt-10 grid gap-x-16 gap-y-8 md:grid-cols-2">
               {L.faq.items.map((f) => (
-                <div key={f.q} className="border-t-2 border-cielo-2 pt-4">
-                  <dt className="font-display text-[24px] font-bold leading-[1.1] sm:text-[28px]">{f.q}</dt>
-                  <dd className="mt-2.5 text-[17px] leading-relaxed text-tinta-700 sm:text-lg">{f.a}</dd>
-                </div>
+                <Pregunta key={f.q} q={f.q} a={f.a} />
               ))}
             </dl>
+            <Mas resumen={L.faq.masLabel(L.faq.mas.length)} className="mt-8 border-t-2 border-cielo-2 pt-2" resumenClassName="text-lg text-tinta-900">
+              <dl className="mt-4 grid gap-x-16 gap-y-8 md:grid-cols-2">
+                {L.faq.mas.map((f) => (
+                  <Pregunta key={f.q} q={f.q} a={f.a} />
+                ))}
+              </dl>
+            </Mas>
           </div>
         </section>
 
@@ -180,11 +175,11 @@ export default function Landing() {
                   {L.final.titulo}
                 </h2>
                 <p className="mt-3 max-w-[36ch] text-lg text-tinta-700 sm:text-xl">{L.final.sub}</p>
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                <div className="mt-6 flex flex-col items-center gap-2 sm:flex-row sm:gap-6">
                   <Link href="/app?probar=1" className="btn btn-pill btn-tinta min-h-[56px] sm:w-auto">
                     {L.ctaProbar}
                   </Link>
-                  <Link href="/app/crear" className="btn btn-pill btn-linea min-h-[56px] sm:w-auto">
+                  <Link href="/app/crear" className="btn-link text-tinta-900">
                     {L.ctaCrear}
                   </Link>
                 </div>
@@ -195,10 +190,10 @@ export default function Landing() {
                   Modo práctica
                 </p>
                 <h3 className="mt-3 text-xl font-bold">{L.practica.titulo}</h3>
-                <p className="mt-2">{L.practica.cuerpo}</p>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {L.practica.puntos.map((p) => (
-                    <li key={p} className="rounded-pill bg-white/80 px-3 py-1.5 text-sm font-semibold">
+                <ul className="mt-2 grid gap-1.5">
+                  {L.practica.cuerpo.map((p) => (
+                    <li key={p} className="flex gap-2">
+                      <span aria-hidden="true">·</span>
                       {p}
                     </li>
                   ))}
@@ -229,6 +224,26 @@ export default function Landing() {
           </ul>
         </div>
       </footer>
+    </div>
+  );
+}
+
+function NoIncluye({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="flex gap-2 text-[16px] leading-snug">
+      <span aria-hidden="true" className="font-recibo font-bold">
+        –
+      </span>
+      <span>{children}</span>
+    </li>
+  );
+}
+
+function Pregunta({ q, a }: { q: string; a: string }) {
+  return (
+    <div className="border-t-2 border-cielo-2 pt-4">
+      <dt className="font-display text-[24px] font-bold leading-[1.1] sm:text-[28px]">{q}</dt>
+      <dd className="mt-2.5 max-w-[46ch] text-[17px] leading-relaxed text-tinta-700 sm:text-lg">{a}</dd>
     </div>
   );
 }

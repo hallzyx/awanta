@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AccountField, validateAccount, type AccountValue } from "@/components/account-field";
@@ -148,19 +147,6 @@ export default function SacarPage() {
                   <b className="text-practica-700">{t.global.practicaEspera}</b>
                 </span>
               </p>
-              {hoy > 0 && (
-                <div className="card grid gap-2">
-                  <p>{t.sacar.dividir(formatUSDC(hoy))}</p>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => sacarInstante(hoy)}
-                    disabled={busy}
-                  >
-                    {t.sacar.dividirCta(formatUSDC(hoy))}
-                  </button>
-                </div>
-              )}
               <p className="flex items-start gap-2 text-tinta-700">
                 <IconInfo size={20} className="mt-0.5 shrink-0" />
                 {t.sacar.urgente}
@@ -198,10 +184,12 @@ export default function SacarPage() {
               )}
             </button>
           )}
+          {grande && !excede && hoy > 0 && (
+            <button type="button" className="btn-link justify-center" onClick={() => sacarInstante(hoy)} disabled={busy}>
+              {t.sacar.dividirCta(formatUSDC(hoy))}
+            </button>
+          )}
           <p className="text-center text-xs text-tinta-500">{t.global.costo}</p>
-          <Link href="/app/panel" className="btn-link justify-center">
-            {t.global.miBaul}
-          </Link>
         </div>
       </Screen>
     </>

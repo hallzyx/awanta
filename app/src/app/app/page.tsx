@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Estiron } from "@/components/estiron";
+import { Mas } from "@/components/mas";
 import { Screen, Spinner, TopBar } from "@/components/ui";
 import { t } from "@/copy/es-PE";
 import { useVault } from "@/lib/store";
@@ -56,16 +57,19 @@ function Welcome() {
           <h1 className="t-oral text-[34px]">{t.p1.titulo}</h1>
           <p className="text-md text-tinta-700">{t.p1.sub}</p>
         </div>
-        <ol className="grid gap-2.5 border-t-2 border-tinta-900 pt-4" aria-label={t.p1.pasosLabel}>
-          {t.p1.pasos.map((p, i) => (
-            <li key={p} className="flex items-baseline gap-3">
-              <span className="font-recibo text-sm font-bold text-tinta-700" aria-hidden="true">
-                0{i + 1}
-              </span>
-              <span>{p}</span>
-            </li>
-          ))}
-        </ol>
+        {/* «Cómo funciona en 30 s»: detrás de un toque; el subtítulo ya lo dice */}
+        <Mas resumen={t.p1.pasosLabel} className="border-t-2 border-tinta-900 pt-1" resumenClassName="text-tinta-900">
+          <ol className="grid gap-2.5 pb-1 pt-1">
+            {t.p1.pasos.map((p, i) => (
+              <li key={p} className="flex items-baseline gap-3">
+                <span className="font-recibo text-sm font-bold text-tinta-700" aria-hidden="true">
+                  0{i + 1}
+                </span>
+                <span>{p}</span>
+              </li>
+            ))}
+          </ol>
+        </Mas>
 
         <div className="mt-auto grid gap-3 pt-2">
           {loading ? (

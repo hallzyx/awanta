@@ -80,6 +80,21 @@
     @apply inline-flex min-h-touch items-center gap-1 font-semibold text-calma-700 underline underline-offset-[3px] hover:text-calma-800;
   }
 
+  /* ---------- Divulgación progresiva (<details>/<summary>): lo secundario detrás de un toque ---------- */
+  .mas > summary {
+    @apply inline-flex min-h-touch cursor-pointer list-none items-center gap-1.5 font-semibold underline underline-offset-[3px];
+  }
+  .mas > summary::-webkit-details-marker {
+    display: none;
+  }
+  .mas > summary .mas-chevron {
+    transition: transform var(--dur-base, 200ms) ease;
+    transform: rotate(90deg);
+  }
+  .mas[open] > summary .mas-chevron {
+    transform: rotate(-90deg);
+  }
+
   /* ---------- Chips ---------- */
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-semibold leading-tight;
@@ -234,7 +249,7 @@
   font-weight: 700;
   font-stretch: 82%;
   font-variation-settings: "wdth" 82;
-  font-size: clamp(28px, 3.6vw, 52px);
+  font-size: clamp(26px, 3vw, 42px);
   line-height: 1.04;
   letter-spacing: -0.03em;
   max-width: 22ch;
@@ -490,5 +505,26 @@ dialog.sheet[open] {
   .hold[data-holding="true"] .hold-fill {
     transform: scaleX(0);
     transition: none !important;
+  }
+}
+
+/* «No fui yo, frenar» de la landing: el mayor peso de la sección del sábado.
+   Botón físico (canto inferior en ladrillo oscuro) que se hunde al tocarlo. Sin bucles. */
+.frenar-grande {
+  box-shadow: 0 6px 0 var(--frenar-700), 0 14px 28px -10px rgba(134, 53, 45, 0.55);
+  transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease, background-color var(--dur-base) ease;
+}
+.frenar-grande:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--frenar-700), 0 6px 14px -8px rgba(134, 53, 45, 0.5);
+}
+.frenar-grande:focus-visible {
+  box-shadow: var(--ring-focus), 0 6px 0 var(--frenar-700);
+}
+@media (prefers-reduced-motion: reduce) {
+  .frenar-grande,
+  .frenar-grande:active {
+    transition: none;
+    transform: none;
   }
 }

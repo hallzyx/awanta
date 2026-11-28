@@ -188,12 +188,12 @@ function ReceiptView() {
                 <span className="sr-only">(se abre en otra pestaña)</span>
               </a>
             ) : (
-              <p className="flex items-start gap-2 rounded-md bg-practica-100 p-3 text-xs text-practica-700">
-                <IconInfo size={18} className="shrink-0" />
+              <p className="flex items-center justify-center gap-2 text-center text-xs font-semibold text-practica-700">
+                <IconInfo size={16} className="shrink-0" />
                 {t.p6.pruebaSimulada}
               </p>
             )}
-            <p className="text-xs text-recibo-gris">{t.p6.pruebaNota}</p>
+            {r.firma && <p className="text-xs text-recibo-gris">{t.p6.pruebaNota}</p>}
           </div>
         )}
         <p className="mt-5 text-center font-recibo text-[12px] leading-relaxed tracking-[0.05em] text-recibo-gris">

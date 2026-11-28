@@ -19,19 +19,17 @@ export const landing = {
   hero: {
     titulo: "Aguanta. Espérate un toque.",
     tituloB: "Lo grande no sale de golpe.",
-    lead: "Tu app de pagos es para gastar; Awanta es para guardar. Los retiros grandes esperan, y si no fuiste tú, los frenas. Awanta nunca puede mover tu plata.",
+    lead: "Los retiros grandes esperan. Si no fuiste tú, los frenas. Awanta nunca puede mover tu plata.",
   },
   pruebalo: {
     titulo: "Pruébalo: cada «a» es una hora de espera",
-    chip: "Ejemplo · sin dinero",
-    monto: "¿Cuánto quieres sacar?",
-    preset: "¿Qué tan estricto es tu baúl?",
-    contexto: "Como si lo pidieras el sábado a las 11:41 p. m.",
+    chip: "Ejemplo",
+    monto: "¿Cuánto sacas?",
+    preset: "Tu baúl",
     espera: (monto: string, horas: number, sale: string) => `${monto} USDC espera ${horas} h: sale ${sale}`,
-    esperaSub: "Mientras espera, sigue en tu baúl y lo puedes frenar.",
+    esperaSub: "Mientras espera, lo puedes frenar.",
     instante: (monto: string) => `${monto} USDC sale al instante. Lo pequeño no espera.`,
-    instanteSub: (limite: string) => `Con este baúl salen hasta ${limite} USDC al día sin esperar.`,
-    asimetria: "Hacer tu baúl más flojo también espera. Más estricto es inmediato.",
+    instanteSub: (limite: string) => `Hasta ${limite} USDC al día salen sin esperar.`,
   },
   sabado: {
     titulo: "Sábado, 11:41 p. m. · A Camila le robaron la laptop",
@@ -44,12 +42,12 @@ export const landing = {
     avisoSub: "Mientras tanto, tu plata sigue en tu baúl.",
     pregunta: "¿No fuiste tú? Frénalo aquí.",
     frenar: "No fui yo, frenar",
-    frenarNota: "Es un ejemplo: tócalo, no se mueve nada.",
+    frenarNota: "Es un ejemplo: no se mueve nada.",
     noFuiYo: "No fui yo.",
     listo: "Ya está. Frenado. Tu plata no se movió.",
     listoSub: "Te dejamos un recibo con la hora y quién lo frenó.",
     otraVez: "Volver a ver el ejemplo",
-    cierre: "Lo peor que pudo pasar ese día: 30 USDC, lo que sale al instante. Lo demás esperó.",
+    cierre: "Lo peor que pudo pasar ese día: 30 USDC. Lo demás esperó.",
     nota: "Camila es una persona de ejemplo, no un caso real.",
     recibo: {
       encabezado: "RECIBO DE EJEMPLO",
@@ -67,10 +65,10 @@ export const landing = {
   },
   escrito: {
     titulo: "Lo que queda escrito.",
-    lead: "No te pedimos que nos creas. Te damos cómo comprobarlo: el código es abierto, las reglas de tu baúl viven en un registro público y cada movimiento deja un recibo.",
+    lead: "No te pedimos que nos creas. El código es abierto y cada movimiento deja un recibo.",
     peorNumero: "30",
     peorUnidad: "USDC",
-    peorLabel: "Lo peor que puede pasar hoy si alguien entra a tu cuenta, con el baúl Equilibrado. Lo demás espera.",
+    peorLabel: "Lo peor que puede pasar hoy si alguien entra a tu cuenta (baúl Equilibrado). Lo demás espera.",
     recibo: {
       encabezado: "BAÚL DE DÓLARES DIGITALES (USDC)",
       meta: ["COMPROBANTE 000001", "EJEMPLO"] as [string, string],
@@ -78,50 +76,62 @@ export const landing = {
         { label: "Lo pequeño", value: "sale al instante" },
         { label: "Lo grande", value: "espera 24 h", tono: "espera" as const },
         { label: "Si no fuiste tú", value: "lo frenas" },
-        { label: "Si algo huele mal", value: "todo a tu cuenta de rescate" },
         { label: "Awanta mueve tu plata", value: "NUNCA", tono: "nunca" as const },
       ],
       total: "LO PEOR QUE PUEDE PASAR HOY",
       totalMonto: "30.00",
       noIncluyeTitulo: "NO INCLUYE",
+      /** Las tres limitaciones más importantes, siempre visibles (PRD §9). */
       noIncluye: [
-        "Auditoría externa: las reglas aún no la tienen. Por eso hoy es solo Modo práctica.",
+        "Lo que sale al instante: eso puede perderse.",
+        "Avisos que no miras: sin alertas, la espera no sirve.",
+        "Auditoría externa: aún no la hay. Por eso es solo Modo práctica.",
+      ],
+      /** Plegadas detrás de un toque: no desaparecen. */
+      noIncluyeMasLabel: (n: number) => `Ver ${n} cosas más que no incluye`,
+      noIncluyeMas: [
         "Lo que está fuera de tu baúl: solo protege lo que está dentro.",
-        "Lo que sale al instante (hasta tu límite del día): eso no se frena.",
-        "Avisos que no miras: sin alertas, la espera no te sirve.",
         "Cambio a soles: Awanta no es un banco ni un exchange.",
+        "Respaldo de un banco o regulación: ningún diseño reemplaza eso.",
       ],
       practica: "MODO PRÁCTICA · DINERO DE PRUEBA",
       pie: "*** CÓDIGO ABIERTO · REGLAS PÚBLICAS ***",
       pie2: "Gracias por guardar. Vuelva pronto.",
       verCodigo: "Ver el código",
-      verPrueba: "Ver prueba pública",
-      pruebaNota:
-        "Cada recibo tendrá su prueba pública en un registro que nadie puede borrar. Hoy Awanta es una simulación en tu navegador: todavía no hay prueba que enseñar.",
+      pruebaNota: "Simulación en tu navegador: aún no hay prueba pública que enseñar.",
     },
   },
   faq: {
     titulo: "Lo que la gente nos pregunta.",
+    /** Las esenciales, abiertas. */
     items: [
       {
         q: "¿Awanta se queda con mi plata?",
-        a: "No. Tu baúl es tuyo y se rige por reglas públicas. El equipo de Awanta no puede mover tu plata ni cambiar tus reglas. Solo tú confirmas desde tu app de pagos.",
+        a: "No. Tu baúl es tuyo. Nadie de Awanta puede mover tu plata ni cambiar tus reglas.",
       },
       {
-        q: "¿Por qué tengo que esperar para sacar plata grande?",
-        a: "Porque esa espera es tu tiempo para reaccionar. Si alguien entra a tu cuenta y pide sacar todo, no sale nada al momento: te llega un aviso y lo frenas. Siempre ves la hora exacta de salida.",
+        q: "¿Por qué tengo que esperar?",
+        a: "Esa espera es tu tiempo para reaccionar. Si alguien pide sacar todo, te llega un aviso y lo frenas.",
       },
       {
         q: "¿Y si necesito plata urgente?",
-        a: "Lo pequeño sale al instante, hasta tu límite del día. Y lo que tienes en tu app de pagos sigue disponible para gastar. La espera solo aplica a lo grande que sale del baúl.",
+        a: "Lo pequeño sale al instante. Lo que tienes en tu app de pagos sigue disponible.",
       },
       {
         q: "¿Qué pasa si me roban el celular?",
-        a: "Quien lo tenga solo podría sacar al instante lo de tu límite del día (por ejemplo, 30 USDC). Lo demás espera, y tú o tu persona de confianza lo pueden frenar o poner todo a salvo desde otro dispositivo.",
+        a: "Solo podrían sacar tu límite del día (por ejemplo, 30 USDC). Lo demás espera, y lo puedes frenar desde otro dispositivo.",
       },
       {
+        q: "¿Es dinero real?",
+        a: "Todavía no. Es Modo práctica, con dinero de prueba. Las reglas aún no tienen auditoría externa: no guardes dinero real todavía.",
+      },
+    ],
+    masLabel: (n: number) => `Ver ${n} preguntas más`,
+    /** Plegadas: detrás de un toque. */
+    mas: [
+      {
         q: "¿Qué es la cuenta de rescate?",
-        a: "Es una cuenta que eliges al crear tu baúl y que no está en tu celular, como tu cuenta de un exchange o la de un familiar. Si pones todo a salvo, la plata va ahí. Nadie puede cambiar ese destino de golpe: cambiarlo también espera.",
+        a: "Una cuenta que no está en tu celular, como tu Binance o la de un familiar. Si pones todo a salvo, la plata va ahí. Cambiarla también espera.",
       },
       {
         q: "¿Qué puede hacer mi persona de confianza?",
@@ -129,27 +139,25 @@ export const landing = {
       },
       {
         q: "¿Puedo llevar mi plata a soles?",
-        a: "Awanta no cambia dinero. Mandas tus dólares digitales a tu exchange de confianza y ahí los vendes por soles. En la app verás una vista previa de ese camino, rotulada como tal: no estamos conectados a ningún exchange.",
+        a: "Awanta no cambia dinero. Mandas tus dólares digitales a tu exchange y ahí los vendes. En la app hay una vista previa, rotulada como tal.",
       },
       {
         q: "¿Cuánto cuesta?",
-        a: "Cada movimiento tiene un costo de la operación de menos de 1 centavo. En Modo práctica usas dinero de prueba, así que no pagas nada real.",
-      },
-      {
-        q: "¿Es dinero real?",
-        a: "Todavía no. Awanta está en Modo práctica: funciona con dinero de prueba en la red de prueba de Solana. Las reglas aún no tienen auditoría externa, así que no guardes dinero real todavía.",
+        a: "Cada movimiento cuesta menos de 1 centavo. En Modo práctica no pagas nada real.",
       },
     ],
   },
   practica: {
     titulo: "Estás viendo Awanta en Modo práctica",
-    cuerpo:
-      "Hoy Awanta funciona con dinero de prueba. Esta versión es una simulación en tu navegador: nada de lo que hagas mueve dólares reales. Las reglas del baúl aún no tienen auditoría externa: por eso todavía no es para guardar dinero real.",
-    puntos: ["Dinero de prueba", "La espera dura 60 s para que la veas", "Sin auditoría externa todavía"],
+    cuerpo: [
+      "Usas dinero de prueba, en una simulación en tu navegador.",
+      "La espera dura 60 s para que la veas.",
+      "Las reglas aún no tienen auditoría externa: no guardes dinero real todavía.",
+    ],
   },
   final: {
     titulo: "Pruébalo sin dinero.",
-    sub: "En dos minutos ves cómo se siente frenar un retiro que no hiciste.",
+    sub: "En dos minutos sientes cómo es frenar un retiro que no hiciste.",
   },
   footer: {
     hecho: "Hecho en Lima para la Dev3Pack Global Hackathon 2026.",

@@ -19,7 +19,7 @@ import {
 } from "@/components/icons";
 import { InfoNote, Screen, Sheet, Skeleton, Spinner, TopBar } from "@/components/ui";
 import { t } from "@/copy/es-PE";
-import { formatFechaCorta, formatFechaHora, formatHoraSalida, formatUSDC, ult4 } from "@/lib/format";
+import { formatFechaHora, formatHoraSalida, formatUSDC, ult4 } from "@/lib/format";
 import { MOCK_ADDRESSES, PRESETS } from "@/lib/mock";
 import { useNow, useVault } from "@/lib/store";
 import { disponibleHoy } from "@/lib/vault";
@@ -191,7 +191,7 @@ export default function PanelPage() {
             icon={vault.alertas.telegram ? <IconCheck size={18} strokeWidth={2.4} /> : <IconBell size={18} />}
             tone={vault.alertas.telegram ? "safe" : "wait"}
             title={vault.alertas.telegram ? t.p3.alertasOk : t.p3.alertasPantalla}
-            sub={vault.alertas.telegram ? t.p3.alertasOkSub : t.p3.alertasPantallaSub}
+            sub={vault.alertas.telegram ? undefined : t.p3.alertasPantallaSub}
           />
           <StatusRow
             icon={<IconUser size={18} />}
@@ -202,8 +202,7 @@ export default function PanelPage() {
           <StatusRow
             icon={<IconShield size={18} />}
             tone="safe"
-            title={t.p3.rescate(vault.rescate.nombre)}
-            sub={t.p3.rescateSub(ult4(vault.rescate.direccion), formatFechaCorta(new Date(vault.rescate.registradaEl)))}
+            title={`${t.p3.rescate(vault.rescate.nombre)} (…${ult4(vault.rescate.direccion)})`}
           />
         </ul>
 
@@ -227,7 +226,6 @@ export default function PanelPage() {
             <h2 id="sim" className="font-semibold">
               {t.p3.simTitulo}
             </h2>
-            <p className="text-tinta-700">{t.p3.simCuerpo}</p>
             <button type="button" className="btn btn-secondary" onClick={simular} disabled={simBusy} aria-busy={simBusy}>
               {simBusy && <Spinner />}
               {t.p3.simCta}
@@ -287,13 +285,13 @@ function StatusRow({
 }: {
   icon: React.ReactNode;
   title: string;
-  sub: string;
+  sub?: string;
   tone: "safe" | "wait" | "neutral";
 }) {
   const toneCls =
     tone === "safe" ? "bg-calma-100 text-calma-700" : tone === "wait" ? "bg-espera-100 text-espera-700" : "bg-arena-100 text-tinta-700";
   return (
-    <li className="flex items-start gap-3 border-t border-arena-200 py-2.5 first:border-t-0">
+    <li className="flex items-center gap-3 border-t border-arena-200 py-2.5 first:border-t-0">
       <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] ${toneCls}`}>{icon}</span>
       <p className="text-[15px] text-tinta-700">
         <b className="block text-base text-tinta-900">{title}</b>

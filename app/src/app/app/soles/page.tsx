@@ -29,7 +29,6 @@ function PreviewBand({ position }: { position: "top" | "bottom" }) {
 export default function SolesPage() {
   const { vault } = useVault();
   const [monto, setMonto] = useState("500");
-  const [visto, setVisto] = useState(false);
   const n = Number(monto) || 0;
   const preset = PRESETS[vault?.presetId ?? "equilibrado"];
   const destino = vault?.rescate.nombre ?? "Mi Binance";
@@ -81,7 +80,6 @@ export default function SolesPage() {
                 value={monto}
                 onChange={(e) => {
                   setMonto(e.target.value.replace(/[^0-9.]/g, ""));
-                  setVisto(false);
                 }}
               />
               <span className="font-semibold text-tinta-700">USDC</span>
@@ -90,18 +88,10 @@ export default function SolesPage() {
               ≈ S/ {soles} <span className="text-xs font-semibold text-practica-700">{t.global.ejemplo}</span>
             </p>
           </div>
-          <p className="text-xs text-tinta-500">{t.p7.tc}</p>
-          <button type="button" className="btn btn-secondary" onClick={() => setVisto(true)}>
-            {t.p7.cta}
-          </button>
-          {visto && (
-            <p role="status" className="rounded-md bg-practica-100 p-3 text-practica-700">
-              {t.p7.resultado(formatUSDC(n), soles)}
-            </p>
-          )}
+          <p className="text-xs text-tinta-700">{t.p7.tc}</p>
         </div>
 
-        <Link href="/app/sacar" className="btn-link self-start">
+        <Link href="/app/sacar" className="btn btn-primary">
           {t.p7.irSacar}
         </Link>
       </Screen>

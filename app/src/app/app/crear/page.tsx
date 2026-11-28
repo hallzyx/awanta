@@ -167,14 +167,6 @@ export default function CrearPage() {
               {t.o2.titulo}
             </h1>
             <p className="text-md text-tinta-700">{t.o2.cuerpo}</p>
-            <ul className="grid gap-2 rounded-lg border border-calma-100 bg-calma-50 p-4">
-              {[t.o2.check1, t.o2.check2].map((c) => (
-                <li key={c} className="flex items-start gap-2">
-                  <IconCheck size={20} className="mt-0.5 shrink-0 text-calma-700" />
-                  {c}
-                </li>
-              ))}
-            </ul>
             {connectState === "ok" && wallet ? (
               <>
                 <p className="chip chip-safe animate-pop self-start px-3 py-2 text-sm" role="status">
@@ -204,6 +196,10 @@ export default function CrearPage() {
               </>
             ) : (
               <div className="mt-auto grid gap-3">
+                <p className="flex items-start gap-2 rounded-lg bg-calma-50 p-4 font-semibold">
+                  <IconCheck size={20} className="mt-0.5 shrink-0 text-calma-700" />
+                  {t.o2.check1}
+                </p>
                 {error && <InfoNote>{error}</InfoNote>}
                 <button
                   type="button"
@@ -240,7 +236,6 @@ export default function CrearPage() {
             <h1 ref={headingRef} tabIndex={-1} className={titleCls}>
               {t.o3.titulo}
             </h1>
-            <p className="text-md text-tinta-700">{t.o3.cuerpo}</p>
             <PresetPicker value={presetId} onChange={setPresetId} />
             <p className="flex items-start gap-2 rounded-md bg-calma-50 p-3 font-semibold" aria-live="polite">
               <IconLock size={20} className="mt-0.5 shrink-0 text-calma-700" />
@@ -250,7 +245,7 @@ export default function CrearPage() {
               <IconInfo size={20} className="mt-0.5 shrink-0" />
               {t.o3.asimetria}
             </p>
-            <p className="text-xs font-semibold text-practica-700">{t.o3.practica}</p>
+            <p className="text-xs font-semibold text-practica-700">{t.global.practicaEspera}</p>
             <button type="button" className="btn btn-primary mt-auto" onClick={() => go(2)}>
               {t.onb.seguir}
             </button>
@@ -354,7 +349,7 @@ export default function CrearPage() {
               </button>
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="btn-link justify-center"
                 onClick={() => {
                   setConConfianza(false);
                   go(4);
@@ -373,29 +368,10 @@ export default function CrearPage() {
               {t.o6.titulo}
             </h1>
             <p className="text-md text-tinta-700">{t.o6.cuerpo}</p>
-            <ol className="grid gap-4">
-              <li className="card grid gap-3">
-                <p className="font-semibold">1. {t.o6.paso1}</p>
-                {process.env.NEXT_PUBLIC_BOT_USERNAME ? (
-                  <a
-                    className="btn btn-secondary"
-                    href={`https://t.me/${process.env.NEXT_PUBLIC_BOT_USERNAME}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={probarAlerta}
-                  >
-                    {t.o6.cta}
-                  </a>
-                ) : (
-                  <button type="button" className="btn btn-secondary" onClick={probarAlerta}>
-                    {t.o6.simular}
-                  </button>
-                )}
-              </li>
-              <li className="card">
-                <p className="font-semibold">2. {t.o6.paso2}</p>
-              </li>
-            </ol>
+            {/* Un solo botón primario a la vez: primero probar el aviso, luego «Seguir» */}
+            {process.env.NEXT_PUBLIC_BOT_USERNAME && alertas !== "ok" && alertas !== "pantalla" && (
+              <p className="text-tinta-700">{t.o6.paso2}</p>
+            )}
             <div aria-live="polite">
               {alertas === "esperando" && (
                 <p className="flex items-center gap-2 rounded-md bg-espera-100 p-3 text-tinta-900">
@@ -413,21 +389,40 @@ export default function CrearPage() {
                   </p>
                 </div>
               )}
-              {alertas === "err" && <InfoNote>{t.o6.err}</InfoNote>}
               {alertas === "pantalla" && <InfoNote>{t.o6.planbNota}</InfoNote>}
             </div>
             <div className="mt-auto grid gap-3">
-              <button
-                type="button"
-                className="btn btn-primary"
-                aria-disabled={alertas !== "ok" && alertas !== "pantalla"}
-                onClick={() => (alertas === "ok" || alertas === "pantalla" ? go(5) : setAlertas("err"))}
-              >
-                {t.onb.seguir}
-              </button>
-              <button type="button" className="btn-link justify-center" onClick={() => setAlertas("pantalla")}>
-                {t.o6.planb}
-              </button>
+              {alertas === "ok" || alertas === "pantalla" ? (
+                <button type="button" className="btn btn-primary" onClick={() => go(5)}>
+                  {t.onb.seguir}
+                </button>
+              ) : process.env.NEXT_PUBLIC_BOT_USERNAME ? (
+                <a
+                  className="btn btn-primary"
+                  href={`https://t.me/${process.env.NEXT_PUBLIC_BOT_USERNAME}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={probarAlerta}
+                  aria-busy={alertas === "esperando"}
+                >
+                  {t.o6.cta}
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={probarAlerta}
+                  disabled={alertas === "esperando"}
+                  aria-busy={alertas === "esperando"}
+                >
+                  {t.o6.simular}
+                </button>
+              )}
+              {alertas !== "ok" && alertas !== "pantalla" && (
+                <button type="button" className="btn-link justify-center" onClick={() => setAlertas("pantalla")}>
+                  {t.o6.planb}
+                </button>
+              )}
             </div>
           </>
         )}

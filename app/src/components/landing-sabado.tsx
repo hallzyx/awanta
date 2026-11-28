@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { landing as L } from "@/copy/landing";
+import { IconHand } from "./icons";
 import { Recibo, ReciboFila, ReciboRegla, Sello } from "./recibo";
 
 /**
@@ -49,15 +50,17 @@ export function LandingSabado() {
             </Linea>
             {!frenado ? (
               <Linea who={S.camila} meta={S.hora}>
+                {/* El elemento de mayor peso de la sección: el ladrillo, grande, con la mano que dice «espera» */}
                 <button
                   ref={btnRef}
                   type="button"
                   onClick={frenar}
-                  className="btn btn-stop btn-pill min-h-[60px] px-8 text-[19px] sm:w-auto"
+                  className="btn btn-stop btn-pill frenar-grande min-h-[80px] px-8 font-display text-[26px] font-extrabold tracking-[-0.01em] sm:min-h-[100px] sm:w-auto sm:px-16 sm:text-[36px]"
                 >
+                  <IconHand size={34} strokeWidth={2.4} />
                   {S.frenar}
                 </button>
-                <p className="mt-2 text-[15px] text-tinta-700">{S.frenarNota}</p>
+                <p className="mt-3 text-[15px] text-tinta-700">{S.frenarNota}</p>
               </Linea>
             ) : (
               <>

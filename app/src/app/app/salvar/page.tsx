@@ -150,12 +150,9 @@ export default function SalvarPage() {
             <div className="grid gap-2.5 rounded-lg border-[1.5px] border-calma-100 bg-white p-4">
               <div className="flex items-center gap-3">
                 <DestAvatar name={vault.rescate.nombre} />
-                <div>
-                  <p className="text-lg font-bold">
-                    {vault.rescate.nombre} <span className="num font-medium text-tinta-700">(…{u4})</span>
-                  </p>
-                  <p className="text-xs text-tinta-500">{t.p5.destinoSub(fecha)}</p>
-                </div>
+                <p className="text-lg font-bold">
+                  {vault.rescate.nombre} <span className="num font-medium text-tinta-700">(…{u4})</span>
+                </p>
               </div>
               <p>{t.p5.destinoTexto(vault.rescate.nombre, u4, fecha)}</p>
               <p className="flex items-center gap-2 text-xs font-semibold text-calma-700">

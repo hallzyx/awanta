@@ -42,11 +42,11 @@ export function LandingHero() {
               {L.hero.titulo} <span className="text-tinta-600">{L.hero.tituloB}</span>
             </h1>
             <p className="mt-4 max-w-[38ch] text-lg text-tinta-700 sm:text-[21px] sm:leading-[1.45]">{L.hero.lead}</p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6 flex flex-col items-center gap-2 sm:flex-row sm:gap-6">
               <Link href="/app?probar=1" className="btn btn-pill btn-tinta min-h-[56px] sm:w-auto">
                 {L.ctaProbar}
               </Link>
-              <Link href="/app/crear" className="btn btn-pill btn-linea min-h-[56px] sm:w-auto">
+              <Link href="/app/crear" className="btn-link text-tinta-900">
                 {L.ctaCrear}
               </Link>
             </div>
@@ -88,7 +88,7 @@ export function LandingHero() {
                   : P.instante(formatUSDC(monto))}
               </p>
               <p className="mt-1 text-[15px] text-tinta-700">
-                {espera ? P.esperaSub : P.instanteSub(formatUSDC(p.limiteDiario))} {P.contexto}
+                {espera ? P.esperaSub : P.instanteSub(formatUSDC(p.limiteDiario))}
               </p>
             </div>
           </div>

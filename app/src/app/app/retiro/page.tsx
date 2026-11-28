@@ -178,7 +178,6 @@ function Withdrawal({ wd }: { wd: PendingWithdrawal }) {
             <button type="button" className="btn btn-secondary" onClick={() => setFuiYo(true)}>
               {t.p4.fuiYo}
             </button>
-            <p className="text-center text-xs text-tinta-500">{t.p4.fuiYoNota}</p>
             <p className="text-center text-xs font-semibold text-practica-700">{t.global.practicaEspera}</p>
             <Link href="/app/salvar" className="btn-link justify-center">
               {t.p4.aSalvoLink}
