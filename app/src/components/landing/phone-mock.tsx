@@ -36,9 +36,11 @@ export function PhoneMock({ label }: { label: string }) {
           </span>
         </div>
         <div className="m-phone__top">
-          <span className="m-chip-practica">
-            <i />
-            {p.practica}
+          <span className="m-phone__mode">
+            <Knob className="m-phone__knob" />
+            <span>
+              {p.modoLabel} <b>{p.modo}</b>
+            </span>
           </span>
           <span className="m-phone__avatar">{p.avatar}</span>
         </div>
@@ -47,20 +49,6 @@ export function PhoneMock({ label }: { label: string }) {
           {p.saldo}
           <span>{p.centavos}</span>
         </p>
-        <div className="m-phone__rules">
-          <Knob className="m-phone__knob" />
-          <div>
-            <p className="m-phone__rule">{p.regla}</p>
-            <p className="m-phone__rule-opts">
-              {p.reglas.map((r, i) => (
-                <span key={r}>
-                  {i > 0 && " · "}
-                  {i === 1 ? <b>{r}</b> : r}
-                </span>
-              ))}
-            </p>
-          </div>
-        </div>
         <div className="m-phone__acts">
           {p.acciones.map((a, i) => (
             <span key={a} className="m-phone__act">
