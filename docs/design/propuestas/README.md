@@ -16,22 +16,38 @@ Deck (artifact privado de Slides): https://claude.ai/artifact/MXmQ7Vb3bH3Z2qdQN7
 
 En los cinco, «Modo práctica» se rotula siempre en la pantalla de inicio, con el lenguaje de cada territorio: cinta, píldora, LED, rótulo de esfera o etiqueta punteada. Ningún texto promete «seguro» ni «garantizado».
 
-## Recomendación
+## Híbridos sobre La Mano (segunda ronda)
 
-**La Mano** como marca principal, con el **nudo abierto del Quipu** en el recibo on-chain y en el relato del pitch. Chicha puede vivir como capa de campaña (afiches y stickers para WhatsApp) sin ser la marca de la app.
+El equipo eligió La Mano como base. Hay dos híbridos, y en los dos el gesto firma es **mantener presionada la palma 1 s para frenar**. La palma se llena con vibración suave mientras se llena y fuerte al frenar; si se suelta antes, no pasa nada. El texto del botón es «Mantén la palma para frenar»: enseña el gesto antes de intentarlo (un tap no hace nada) y repite la marca.
 
-Por qué: es la única que explica el producto sin texto (palma = «aguanta»), funciona para Camila y para Don Julio, tiene el ícono más fuerte en tamaño chico y se siente fintech de primer nivel sin caer en morado (Yape, Nubank, Phantom) ni en verde (Wise, Cash App). Además, mantener para frenar pone fricción buena justo donde importa.
+| | Entra | Se queda afuera | Mejor para | Riesgo |
+|---|---|---|---|---|
+| **03A La Mano + Quipu** (`07-mano-quipu`) | Nudo abierto = retiro en espera, solo donde hay tiempo (cuenta regresiva, historial «Mi cuerda», recibo on-chain verificable como cuerda); IBM Plex Mono en montos, horas y hashes; franja «El primer ledger fue peruano» en la landing y un slide del pitch | Índigo y cochinilla (quinto color), Instrument Serif, cuerdas decorativas, nudos en el ícono | Camila y el pitch, sin perder a Don Julio | Dos metáforas si el nudo sale del «tiempo» |
+| **03B La Mano + Tablero** (`08-mano-tablero`) | Tecla roja única con canto y la palma encima; perilla de reglas Tranquilo · Equilibrado · Estricto; módulos y teclas con canto; Geist Mono y barra segmentada | Aluminio dominante, tornillos, LED verde, relieve en todo, lima en el freno, rojo sobre azul | Don Julio, con acabado premium | Tres acentos (azul, rojo, lima) que pueden volverse juguete o parecerse a Teenage Engineering |
 
-## Decisiones para pasar a la landing
+En 03B cada color tiene un solo trabajo: el rojo es solo para frenar y siempre va sobre superficie clara; la lima queda como luz de «Modo práctica». Nuevo ícono con canto de tecla: `svg/08-mano-tablero-icono.svg`. Sistema de nudos de 03A: `svg/07-mano-quipu-nudos.svg`. El wordmark no cambia en ninguno de los dos.
 
-1. Elegir territorio: uno solo, o La Mano con préstamos (el nudo del Quipu, la tecla roja del Tablero).
-2. Validar con 3 a 5 personas reales que la palma se lea como «espérate» y no como «prohibido».
-3. Fijar el texto del botón de frenar («Frenar», «No fui yo, frenar») y si frenar es tocar o mantener.
-4. Definir cómo se rotula «Modo práctica» en la landing y en la app.
-5. Confirmar fuentes (todas son Google Fonts con licencia OFL) y si el wordmark se dibuja a medida.
+## Veredicto final
+
+**La Mano + Quipu, sumando del Tablero solo la perilla de reglas con palabras.**
+
+- **Frente a La Mano pura:** a La Mano pura le falta una forma de mostrar el tiempo y la prueba on-chain, que es lo que distingue a Awanta frente a los jueces de Solana. El nudo lo resuelve sin tocar la paleta ni el ícono.
+- **Frente a Mano + Tablero completo:** la tecla roja suma un tercer acento que le disputa el freno a la lima y empuja hacia Teenage Engineering.
+
+Chicha puede seguir como capa de campaña.
+
+## Decisiones pendientes
+
+1. Validar con 3 a 5 personas que «Mantén la palma para frenar» se entienda a la primera y que la palma no se lea como «prohibido».
+2. Probar la duración del mantener (0,8 / 1 / 1,5 s) y la vibración en Android de gama baja.
+3. Texto de los avisos de Telegram («No fui yo: mantén para frenar»).
+4. Nombre del historial: «Mi cuerda» o «Movimientos».
+5. Qué verificador on-chain abre el recibo.
+6. Si el nudo aparece también en el Modo simple de Don Julio.
+7. Fuentes (todas de Google Fonts, licencia OFL) y si el wordmark se dibuja a medida.
 
 ## Archivos
 
 - `svg/`: wordmark e ícono de app de cada propuesta (`NN-nombre-wordmark.svg`, `NN-nombre-icono.svg`). El texto está convertido a trazos, así que no dependen de fuentes.
-- `maquetas/`: un HTML de 1920×1080 por slide (`00-portada` … `06-comparacion`). Cargan Google Fonts y referencian `../svg/`.
-- `capturas/`: PNG @2x de cada slide, hechos con Playwright (`00-portada.png` … `06-comparacion.png`).
+- `maquetas/`: un HTML de 1920×1080 por slide (`00-portada` … `06-comparacion`, más los híbridos `07-mano-quipu` y `08-mano-tablero`). Cargan Google Fonts y referencian `../svg/`.
+- `capturas/`: PNG @2x de cada slide, hechos con Playwright (`00-portada.png` … `08-mano-tablero.png`; `06-comparacion.png` ya incluye los híbridos).

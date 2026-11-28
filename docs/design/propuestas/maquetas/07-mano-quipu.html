@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Awanta · 07 La Mano + Quipu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--azu:#1E3CFF;--nub:#F4F6FF;--tin:#0A0E33;--lim:#D8FF3C;--soft:#C9D0FF;--hair:#DCE0F5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;background:var(--azu);color:var(--nub);font-family:'Inter',sans-serif;overflow:hidden;position:relative}
+.mono{font-family:'IBM Plex Mono',monospace}
+.ghost{position:absolute;opacity:.07}
+.board{position:absolute;inset:0;padding:56px 72px;display:grid;grid-template-columns:600px 430px minmax(0,1fr);gap:62px}
+.eyebrow{font:600 15px 'Inter';letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+h1{font:800 92px/0.9 'Bricolage Grotesque';font-variation-settings:'opsz' 96;letter-spacing:-.045em;margin:14px 0 18px -4px}
+h1 span{color:var(--lim)}
+.idea{font:700 25px/1.15 'Bricolage Grotesque';letter-spacing:-.015em;max-width:590px}
+.sect{margin-top:20px}
+.sect .eyebrow{margin-bottom:10px}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.io div{border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.38;color:#DDE2FF;background:rgba(10,14,51,.28)}
+.io div.in{background:rgba(244,246,255,.1);box-shadow:inset 0 0 0 1.5px rgba(216,255,60,.55)}
+.io b{display:block;font:700 13px 'Inter';letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;color:var(--lim)}
+.io div.out b{color:#FFB4C0}
+.io ul{list-style:none}
+.io li{padding-left:14px;position:relative;margin-top:3px}
+.io li:before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;border:1.5px solid currentColor}
+.io .in li:before{background:var(--lim);border-color:var(--lim)}
+.io li i{font-style:normal;color:#fff;font-weight:600}
+.pal{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:10px}
+.sw{height:70px;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end;font:600 13.5px 'IBM Plex Mono';border:2px solid rgba(255,255,255,.35)}
+.sw small{display:block;font:500 12.5px 'Inter';opacity:.85}
+.why{margin-top:8px;font-size:15px;line-height:1.45;color:#DDE2FF}
+.type{display:flex;gap:22px;align-items:center}
+.type .big{font:800 72px/0.9 'Bricolage Grotesque';letter-spacing:-.05em}
+.type .meta{font-size:16px;line-height:1.5;color:#DDE2FF}
+.type .meta b{color:#fff}
+.type .s{font:500 18px 'IBM Plex Mono';color:var(--lim);margin-top:4px}
+
+.phone{width:420px;height:880px;margin-top:44px;border-radius:58px;background:var(--tin);padding:12px;box-shadow:0 50px 100px rgba(5,10,80,.55)}
+.scr{width:100%;height:100%;border-radius:47px;background:var(--nub);color:var(--tin);overflow:hidden;position:relative;padding:18px 22px}
+.status{display:flex;justify-content:space-between;font:600 15px 'Inter';padding:2px 12px 0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.prac{background:var(--lim);color:var(--tin);font:700 13px 'Inter';padding:7px 12px;border-radius:20px;display:flex;align-items:center;gap:7px}
+.prac i{width:8px;height:8px;border-radius:50%;background:var(--tin)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--azu);color:#fff;display:flex;align-items:center;justify-content:center;font:700 14px 'Inter'}
+.bal-l{margin-top:18px;font:500 15px 'Inter';color:#4A5080}
+.bal{font:800 72px/1 'Bricolage Grotesque';letter-spacing:-.045em;margin-top:4px}
+.bal span{color:#9AA0C8}
+.today{display:flex;gap:8px;align-items:center;margin-top:10px;font:500 14.5px 'Inter';color:#2A3070}
+.today b{background:#E3E7FF;border-radius:20px;padding:3px 10px;font:600 13.5px 'IBM Plex Mono';color:var(--azu)}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+.act{display:flex;flex-direction:column;align-items:center;gap:6px;font:600 13.5px 'Inter'}
+.act .c{width:58px;height:58px;border-radius:50%;background:#E3E7FF;display:flex;align-items:center;justify-content:center}
+.act .c.k{background:var(--tin)}
+.wait{margin-top:16px;border-radius:26px;background:var(--azu);color:#fff;padding:16px 18px 14px}
+.wait .t{font:600 13.5px 'Inter';color:var(--soft);display:flex;justify-content:space-between;align-items:center}
+.wait .t span:first-child{display:flex;align-items:center;gap:7px}
+.wait .amt{font:800 44px/1 'Bricolage Grotesque';letter-spacing:-.04em;margin-top:8px}
+.wait .d{font:400 13px 'IBM Plex Mono';color:#DDE2FF;margin-top:6px}
+.cord{margin-top:10px}
+.cordl{display:flex;justify-content:space-between;font:500 11.5px 'IBM Plex Mono';color:var(--soft);margin-top:2px}
+.hold{margin-top:10px;height:60px;border-radius:30px;background:#fff;color:var(--tin);display:flex;align-items:center;gap:12px;padding:0 6px;font:700 16.5px 'Inter';position:relative;overflow:hidden;transform:scale(.985);box-shadow:0 0 0 4px rgba(216,255,60,.45)}
+.hold .fill{position:absolute;left:0;top:0;bottom:0;width:62%;background:var(--lim)}
+.hold .p{position:relative;width:48px;height:48px;border-radius:50%;background:var(--tin);display:flex;align-items:center;justify-content:center}
+.hold span{position:relative}
+.vib{display:flex;align-items:center;gap:8px;margin-top:8px;font:500 12.5px 'IBM Plex Mono';color:#E9EDFF}
+.mov{margin-top:12px;position:relative}
+.mov:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:#C3C9EC}
+.mov .r{display:flex;justify-content:space-between;align-items:center;padding:8px 2px 8px 28px;font:500 14.5px 'Inter';position:relative}
+.mov .r:before{content:"";position:absolute;left:3px;top:50%;margin-top:-6px;width:12px;height:12px;border-radius:50%;background:var(--tin)}
+.mov .r.open:before{background:var(--nub);border:3px solid var(--azu);width:10px;height:10px;left:1px;margin-top:-8px}
+.mov .r b{font:600 14px 'IBM Plex Mono'}
+.mov .r small{display:block;font:400 12px 'IBM Plex Mono';color:#6D739E}
+.tab{position:absolute;left:22px;right:22px;bottom:20px;display:flex;justify-content:space-around;font:600 14px Inter;color:#8A90B8;border-top:1px solid var(--hair);padding-top:13px}.tab .on{color:var(--azu)}
+
+.right{display:flex;flex-direction:column;gap:20px;min-width:0}
+.logos{display:flex;gap:22px;align-items:center}
+.logos .wm{height:78px;display:block}
+.logos .ic{width:88px;height:88px;filter:drop-shadow(0 14px 30px rgba(5,10,80,.5));border-radius:24px}
+.hero{border-radius:22px;overflow:hidden;background:var(--nub);color:var(--tin)}
+.hero .bar{height:32px;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid var(--hair)}
+.hero .bar i{width:10px;height:10px;border-radius:50%;background:#C9CEEB}
+.hero .bar span{margin-left:10px;font:500 13px 'IBM Plex Mono';color:#6D739E}
+.hero .in{padding:20px 22px 18px;display:grid;grid-template-columns:minmax(0,1fr) 186px;gap:18px;align-items:center}
+.hero h2{font:800 46px/0.95 'Bricolage Grotesque';letter-spacing:-.045em}
+.hero h2 span{color:var(--azu)}
+.hero p{font:500 16px/1.45 'Inter';color:#3A4070;margin-top:12px}
+.hero .cta{display:flex;gap:10px;margin-top:14px}
+.hero .cta b{background:var(--azu);color:#fff;border-radius:30px;padding:11px 18px;font:700 15px 'Inter'}
+.rcpt{background:#fff;border-radius:16px;box-shadow:0 0 0 1px var(--hair),0 14px 30px rgba(10,14,51,.12);padding:14px 14px 12px;font:500 12px 'IBM Plex Mono';color:#4A5080}
+.rcpt h4{font:700 12px 'Inter';letter-spacing:.1em;text-transform:uppercase;color:var(--tin)}
+.rcpt .k{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:start;margin-top:8px;line-height:1.3}
+.rcpt .k em{font-style:normal;color:var(--tin);font-weight:600}
+.rcpt .v{margin-top:10px;padding-top:8px;border-top:1px dashed #C3C9EC;color:var(--azu);font-weight:600}
+.story{display:flex;align-items:center;gap:14px;background:var(--tin);color:#DDE2FF;padding:12px 22px;font:500 15px/1.4 'Inter'}
+.story b{color:#fff}
+.sig p{font-size:16px;line-height:1.45;color:#DDE2FF}
+.sig p b{color:#fff}
+.states{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.st{border-radius:28px;height:52px;display:flex;align-items:center;gap:8px;padding:0 6px;font:700 13px 'Inter';position:relative;overflow:hidden}
+.st .p{position:relative;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.st span{position:relative;line-height:1.15}
+.st small{display:block;font:500 11px 'IBM Plex Mono';opacity:.75}
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fit div{background:rgba(10,14,51,.28);border-radius:18px;padding:14px 16px;font-size:15.5px;line-height:1.42;color:#DDE2FF}
+.fit div b{display:block;font:700 12.5px 'Inter';letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px;color:var(--lim)}
+.fit div.risk b{color:#FFB4C0}
+.fit div strong{color:#fff}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="palm" viewBox="0 0 100 118">
+  <rect x="22.5" y="14" width="15" height="52" rx="7.5"/><rect x="40.5" y="4" width="15" height="62" rx="7.5"/>
+  <rect x="58.5" y="10" width="15" height="56" rx="7.5"/><rect x="76.25" y="26" width="13.5" height="44" rx="6.75"/>
+  <rect x="22.5" y="46" width="68" height="70" rx="28"/><rect x="-7.5" y="-48" width="15" height="54" rx="7.5" transform="translate(32 96) rotate(-40)"/>
+</symbol></defs></svg>
+<svg class="ghost" width="700" height="826" viewBox="0 0 100 118" aria-hidden="true" style="left:1240px;top:520px"><use href="#palm" fill="#fff"/></svg>
+<div class="board">
+  <div>
+    <div class="eyebrow">Awanta · Híbrido A · sobre La Mano</div>
+    <h1>La Mano<br><span>+ Quipu</span></h1>
+    <p class="idea">La palma frena; el nudo cuenta el tiempo. Del Quipu solo entra lo que ayuda a leer la espera.</p>
+    <div class="sect">
+      <div class="eyebrow">Qué entra y qué se queda afuera</div>
+      <div class="io">
+        <div class="in"><b>Entra</b><ul>
+          <li><i>Nudo abierto</i> = retiro en espera; vive solo donde hay tiempo: cuenta regresiva, historial, recibo.</li>
+          <li><i>La cuerda</i> como historial y recibo verificable on-chain.</li>
+          <li><i>IBM Plex Mono</i> en montos, horas y hashes: tono de libro contable.</li>
+          <li><i>«El primer ledger fue peruano»</i>: una franja en la landing, un slide del pitch.</li></ul></div>
+        <div class="out"><b>Se queda afuera</b><ul>
+          <li>Índigo y cochinilla: un quinto color le resta al azul y a la lima.</li>
+          <li>Instrument Serif: la marca ya tiene una sola voz, Bricolage.</li>
+          <li>Cuerdas decorativas y nudos en el ícono: la palma no se toca.</li>
+          <li>El quipu como protagonista: no se explica, se usa.</li></ul></div>
+      </div>
+    </div>
+    <div class="sect">
+      <div class="eyebrow">Paleta (sin cambios)</div>
+      <div class="pal">
+        <div class="sw" style="background:#1E3CFF;color:#fff">#1E3CFF<small>Azul Awanta · dom.</small></div>
+        <div class="sw" style="background:#F4F6FF;color:#0A0E33">#F4F6FF<small>Nube</small></div>
+        <div class="sw" style="background:#0A0E33;color:#fff">#0A0E33<small>Tinta · nudos</small></div>
+        <div class="sw" style="background:#D8FF3C;color:#0A0E33">#D8FF3C<small>Lima · mantener</small></div>
+      </div>
+      <p class="why">El nudo no trae color propio: nudo cerrado en tinta, nudo abierto en anillo azul. La lima queda solo para el gesto de mantener, así nunca compite con la espera.</p>
+    </div>
+    <div class="sect">
+      <div class="eyebrow">Tipografía</div>
+      <div class="type"><div class="big">Aa</div>
+        <div class="meta"><b>Bricolage Grotesque</b> marca, saldo, titulares<br><b>Inter</b> interfaz · <b>IBM Plex Mono</b> montos, horas, hashes
+          <div class="s">sale sáb 29 · 18:40 · 5hTq…q2Lm</div></div></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top"><div class="prac"><i></i>Modo práctica · plata de prueba</div><div class="avatar">CA</div></div>
+      <div class="bal-l">En tu baúl</div>
+      <div class="bal">$2,140<span>.50</span></div>
+      <div class="today">Sale al toque hoy <b>$200 de $200</b></div>
+      <div class="acts">
+        <div class="act"><div class="c"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 4v15M5 12l7 7 7-7" stroke="#1E3CFF" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Guardar</div>
+        <div class="act"><div class="c"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7" stroke="#1E3CFF" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Sacar</div>
+        <div class="act"><div class="c k"><svg width="24" height="28"><use href="#palm" fill="#D8FF3C"/></svg></div>Poner a salvo</div>
+      </div>
+      <div class="wait">
+        <div class="t"><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="#fff" stroke-width="2.5"/></svg>Nudo abierto · retiro en espera</span><span class="mono">21:14:08</span></div>
+        <div class="amt">$1,000.00</div>
+        <div class="d">→ 7xQp…9fK2 · sale sáb 29, 18:40</div>
+        <svg class="cord" width="340" height="24" viewBox="0 0 340 24" aria-label="Cuerda de espera">
+          <line x1="6" y1="12" x2="334" y2="12" stroke="#5A72FF" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="6" y1="12" x2="96" y2="12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="8" cy="12" r="5" fill="#fff"/>
+          <circle cx="98" cy="12" r="8" fill="#1E3CFF" stroke="#fff" stroke-width="3"/>
+          <circle cx="330" cy="12" r="5" fill="none" stroke="#5A72FF" stroke-width="2"/>
+        </svg>
+        <div class="cordl"><span>pedido 21:26</span><span>se cierra al salir</span></div>
+        <div class="hold"><div class="fill"></div><div class="p"><svg width="22" height="26"><use href="#palm" fill="#fff"/></svg></div><span>Mantén la palma para frenar</span></div>
+        <div class="vib"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M2 3v8M6 1v12M12 1v12M16 3v8" stroke="#D8FF3C" stroke-width="2" stroke-linecap="round"/></svg>0,6 s de 1 s · vibra mientras se llena</div>
+      </div>
+      <div class="mov">
+        <div class="r open"><span>Retiro grande<small>nudo abierto · espera</small></span><b>−$1,000.00</b></div>
+        <div class="r"><span>Cliente Madrid<small>nudo cerrado · ayer</small></span><b>+$850.00</b></div>
+        <div class="r"><span>Retiro al toque<small>nudo cerrado · lun</small></span><b>−$20.00</b></div>
+      </div>
+      <div class="tab"><span class="on">Baúl</span><span>Mi cuerda</span><span>Mi gente</span></div>
+    </div></div>
+  </div>
+
+  <div class="right">
+    <div><div class="eyebrow" style="margin-bottom:10px">Wordmark y app (sin cambios: la palma manda)</div>
+      <div class="logos"><img class="wm" src="../svg/03-mano-wordmark.svg" alt="Wordmark awanta con palma"><img class="ic" src="../svg/03-mano-icono.svg" alt="Ícono palma"><img src="../svg/07-mano-quipu-nudos.svg" alt="Sistema de nudos" style="height:66px"></div></div>
+    <div><div class="eyebrow" style="margin-bottom:10px">Hero de la landing</div>
+      <div class="hero"><div class="bar"><i></i><i></i><i></i><span>awanta.app</span></div>
+        <div class="in"><div>
+          <h2>Tu plata sabe decir <span>«espérate».</span></h2>
+          <p>Lo pequeño sale al toque. Lo grande espera unas horas, y en ese rato tú decides si sale.</p>
+          <div class="cta"><b>Probar sin plata real</b></div></div>
+          <div class="rcpt"><h4>Recibo · frenado</h4>
+            <div class="k"><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="#0A0E33"/></svg><span>Pedido <em>$1,000</em><br>sáb 28 · 21:26</span></div>
+            <div class="k"><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="#D8FF3C" stroke="#0A0E33" stroke-width="2"/></svg><span>Frenado por <em>ti</em><br>sáb 28 · 21:40</span></div>
+            <div class="v">Ver la cuerda en Solana ↗</div></div>
+        </div>
+        <div class="story"><svg width="22" height="34" viewBox="0 0 22 34"><line x1="11" y1="0" x2="11" y2="34" stroke="#C9D0FF" stroke-width="2"/><circle cx="11" cy="8" r="4" fill="#C9D0FF"/><circle cx="11" cy="22" r="6" fill="#0A0E33" stroke="#D8FF3C" stroke-width="2.5"/></svg><span><b>El primer ledger fue peruano.</b> El quipu llevaba cuentas con nudos; Awanta lleva las tuyas en Solana.</span></div>
+      </div></div>
+    <div class="sig">
+      <p><b>Gesto firma: mantener la palma.</b> Se apoya el dedo, la palma se llena de lima en 1 segundo y el teléfono vibra suave mientras se llena, fuerte al frenar. Al soltar antes, no pasa nada. Al frenar, el nudo abierto se corta y el recibo queda en la cuerda.</p>
+      <div class="states">
+        <div class="st" style="background:#fff;color:#0A0E33"><div class="p" style="background:#0A0E33"><svg width="18" height="21"><use href="#palm" fill="#fff"/></svg></div><span>Reposo<small>mantén 1 s</small></span></div>
+        <div class="st" style="background:#fff;color:#0A0E33"><div style="position:absolute;left:0;top:0;bottom:0;width:60%;background:#D8FF3C"></div><div class="p" style="background:#0A0E33"><svg width="18" height="21"><use href="#palm" fill="#fff"/></svg></div><span>Llenando<small>0,6 s · vibra</small></span></div>
+        <div class="st" style="background:#0A0E33;color:#fff"><div class="p" style="background:#D8FF3C"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M2 7l5 5 9-10" stroke="#0A0E33" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>Frenado<small>recibo listo</small></span></div>
+      </div>
+    </div>
+    <div class="fit">
+      <div><b>Funciona mejor para</b><strong>Camila y el pitch</strong>, sin perder a Don Julio: él solo ve la palma; ella y los jueces descubren la cuerda y la prueba on-chain.</div>
+      <div class="risk"><b>Riesgo principal</b><strong>Dos metáforas.</strong> Si el nudo sale del «tiempo» y aparece en todos lados, compite con la palma. «Nudo» también puede sonar a problema.</div>
+    </div>
+  </div>
+</div>
+</body></html>

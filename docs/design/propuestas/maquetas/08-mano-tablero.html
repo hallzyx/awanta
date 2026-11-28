@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Awanta · 08 La Mano + Tablero</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--azu:#1E3CFF;--nub:#F4F6FF;--tin:#0A0E33;--lim:#D8FF3C;--roj:#FF2E25;--soft:#C9D0FF;--hair:#D6DBF2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;background:var(--azu);color:var(--nub);font-family:'Inter',sans-serif;overflow:hidden;position:relative}
+.mono{font-family:'Geist Mono',monospace}
+.ghost{position:absolute;opacity:.07}
+.board{position:absolute;inset:0;padding:56px 72px;display:grid;grid-template-columns:600px 430px minmax(0,1fr);gap:62px}
+.eyebrow{font:600 15px 'Inter';letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+h1{font:800 92px/0.9 'Bricolage Grotesque';font-variation-settings:'opsz' 96;letter-spacing:-.045em;margin:14px 0 18px -4px}
+h1 span{color:#C9D0FF}
+.idea{font:700 25px/1.15 'Bricolage Grotesque';letter-spacing:-.015em;max-width:590px}
+.sect{margin-top:20px}
+.sect .eyebrow{margin-bottom:10px}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.io div{border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.38;color:#DDE2FF;background:rgba(10,14,51,.28)}
+.io div.in{background:rgba(244,246,255,.1);box-shadow:inset 0 0 0 1.5px rgba(244,246,255,.55)}
+.io b{display:block;font:700 13px 'Inter';letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;color:#fff}
+.io div.out b{color:#FFB4C0}
+.io ul{list-style:none}
+.io li{padding-left:14px;position:relative;margin-top:3px}
+.io li:before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;border:1.5px solid currentColor}
+.io .in li:before{background:#fff;border-color:#fff}
+.io li i{font-style:normal;color:#fff;font-weight:600}
+.pal{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:8px}
+.sw{height:70px;border-radius:14px;padding:9px 10px;display:flex;flex-direction:column;justify-content:flex-end;font:600 13px 'Geist Mono';border:2px solid rgba(255,255,255,.35)}
+.sw small{display:block;font:500 12px 'Inter';opacity:.85}
+.why{margin-top:8px;font-size:15px;line-height:1.45;color:#DDE2FF}
+.type{display:flex;gap:22px;align-items:center}
+.type .big{font:800 72px/0.9 'Bricolage Grotesque';letter-spacing:-.05em}
+.type .meta{font-size:16px;line-height:1.5;color:#DDE2FF}
+.type .meta b{color:#fff}
+.type .s{font:500 18px 'Geist Mono';color:#fff;margin-top:4px}
+
+.phone{width:420px;height:880px;margin-top:44px;border-radius:58px;background:linear-gradient(145deg,#1B2160,#070A24);padding:12px;box-shadow:0 50px 100px rgba(5,10,80,.55),inset 0 1px 0 rgba(255,255,255,.25)}
+.scr{width:100%;height:100%;border-radius:47px;background:#E9ECF8;color:var(--tin);overflow:hidden;position:relative;padding:18px 18px}
+.status{display:flex;justify-content:space-between;font:600 15px 'Inter';padding:2px 14px 0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.led{display:flex;align-items:center;gap:8px;font:500 12.5px 'Geist Mono';letter-spacing:.04em;text-transform:uppercase;background:var(--tin);color:#E9ECF8;border-radius:8px;padding:7px 10px}
+.led i{width:8px;height:8px;border-radius:50%;background:var(--lim);box-shadow:0 0 8px var(--lim)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--azu);color:#fff;display:flex;align-items:center;justify-content:center;font:700 13px 'Inter'}
+.mod{background:linear-gradient(180deg,#FAFBFF,#F1F3FC);border-radius:20px;padding:14px 16px;margin-top:10px;box-shadow:0 0 0 1px var(--hair),inset 0 1px 0 #fff,0 2px 0 #D3D8EE}
+.lab{font:500 11.5px 'Geist Mono';letter-spacing:.06em;text-transform:uppercase;color:#5A6190;display:flex;justify-content:space-between}
+.bal{font:800 66px/1 'Bricolage Grotesque';letter-spacing:-.045em;margin-top:6px}
+.bal span{color:#9AA0C8}
+.todayt{font:500 12.5px 'Geist Mono';color:#5A6190;margin-top:8px}
+.todayt b{color:var(--azu)}
+.keys{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.key{height:66px;border-radius:16px;background:linear-gradient(180deg,#FFFFFF,#E6E9F7);box-shadow:0 0 0 1px #C8CEEA,0 4px 0 #BCC3E4;display:flex;flex-direction:column;justify-content:space-between;padding:9px 12px;font:600 14px 'Inter'}
+.key small{font:500 11px 'Geist Mono';color:#6D739E}
+.key.dk{background:linear-gradient(180deg,#2A3BFF,#1A33E8);color:#fff;box-shadow:0 0 0 1px #1428C2,0 4px 0 #0F22A8}
+.key.dk small{color:#C9D0FF}
+.wait .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
+.wait .amt{font:800 40px 'Bricolage Grotesque';letter-spacing:-.04em}
+.wait .cd{font:500 22px 'Geist Mono';color:var(--tin)}
+.seg{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin-top:8px}
+.seg i{height:12px;border-radius:2px;background:#D3D8EE}
+.seg i.on{background:var(--azu)}
+.wait .d{font:400 12px 'Geist Mono';color:#5A6190;margin-top:7px}
+.redkey{margin-top:12px;height:62px;border-radius:18px;background:linear-gradient(180deg,#FF4A40,#E5221A);box-shadow:0 0 0 1px #B81911,0 2px 0 #A3150E,0 4px 10px rgba(229,34,26,.3);color:#fff;display:flex;align-items:center;gap:12px;padding:0 8px;font:700 16px 'Inter';position:relative;overflow:hidden;transform:translateY(2px)}
+.redkey .fill{position:absolute;left:0;top:0;bottom:0;width:62%;background:rgba(120,0,0,.28)}
+.redkey .p{position:relative;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.redkey span{position:relative}
+.vib{display:flex;align-items:center;gap:8px;margin-top:9px;font:500 11.5px 'Geist Mono';color:#5A6190}
+.rules{display:flex;align-items:center;gap:14px}
+.rules .t{font:700 17px 'Inter'}
+.rules .o{font:500 11.5px 'Geist Mono';color:#5A6190;margin-top:3px;letter-spacing:.03em}
+.tab{position:absolute;left:20px;right:20px;bottom:20px;display:flex;justify-content:space-around;font:500 12.5px 'Geist Mono';text-transform:uppercase;color:#8A90B8;border-top:1px solid var(--hair);padding-top:13px}.tab .on{color:var(--azu)}
+
+.right{display:flex;flex-direction:column;gap:20px;min-width:0}
+.logos{display:flex;gap:20px;align-items:center}
+.logos .wm{height:78px;display:block}
+.logos .ic{width:88px;height:88px;filter:drop-shadow(0 14px 30px rgba(5,10,80,.5))}
+.hero{border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#FAFBFF,#EEF1FC);color:var(--tin)}
+.hero .bar{height:32px;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid var(--hair)}
+.hero .bar i{width:10px;height:10px;border-radius:50%;background:#C9CEEB}
+.hero .bar span{margin-left:10px;font:500 13px 'Geist Mono';color:#6D739E}
+.hero .in{padding:22px 24px 22px;display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:18px;align-items:center}
+.hero h2{font:800 48px/0.95 'Bricolage Grotesque';letter-spacing:-.045em}
+.hero h2 span{color:var(--azu)}
+.hero p{font:500 16px/1.45 'Inter';color:#3A4070;margin-top:12px}
+.hero .cta{display:flex;gap:10px;margin-top:14px;align-items:center}
+.hero .cta b{background:var(--tin);color:#fff;border-radius:14px;padding:11px 16px;font:700 15px 'Inter';box-shadow:0 3px 0 #000}
+.hero .cta span{font:500 12px 'Geist Mono';color:#6D739E}
+.bigkey{width:180px;height:150px;border-radius:34px;background:linear-gradient(180deg,#FF4A40,#E5221A);box-shadow:0 0 0 1px #B81911,0 10px 0 #A3150E,0 22px 30px rgba(229,34,26,.35);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.sig p{font-size:16px;line-height:1.45;color:#DDE2FF}
+.sig p b{color:#fff}
+.states{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;background:#F4F6FF;border-radius:22px;padding:12px 12px 15px;box-shadow:0 0 0 1px #D6DBF2}
+.st{border-radius:16px;height:54px;display:flex;align-items:center;gap:8px;padding:0 6px;font:700 13px 'Inter';position:relative;overflow:hidden;color:#fff}
+.st .p{position:relative;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.st span{position:relative;line-height:1.15}
+.st small{display:block;font:500 11px 'Geist Mono';opacity:.8}
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fit div{background:rgba(10,14,51,.28);border-radius:18px;padding:14px 16px;font-size:15.5px;line-height:1.42;color:#DDE2FF}
+.fit div b{display:block;font:700 12.5px 'Inter';letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px;color:var(--lim)}
+.fit div.risk b{color:#FFB4C0}
+.fit div strong{color:#fff}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="palm" viewBox="0 0 100 118">
+  <rect x="22.5" y="14" width="15" height="52" rx="7.5"/><rect x="40.5" y="4" width="15" height="62" rx="7.5"/>
+  <rect x="58.5" y="10" width="15" height="56" rx="7.5"/><rect x="76.25" y="26" width="13.5" height="44" rx="6.75"/>
+  <rect x="22.5" y="46" width="68" height="70" rx="28"/><rect x="-7.5" y="-48" width="15" height="54" rx="7.5" transform="translate(32 96) rotate(-40)"/>
+</symbol>
+<symbol id="knob" viewBox="0 0 150 150">
+  <g stroke="currentColor" stroke-width="6" stroke-linecap="round"><line x1="22" y1="112" x2="13" y2="119"/><line x1="75" y1="14" x2="75" y2="4"/><line x1="128" y1="112" x2="137" y2="119"/></g>
+  <circle cx="75" cy="78" r="56" fill="#0A0E33"/><circle cx="75" cy="78" r="44" fill="none" stroke="#1D2350" stroke-width="3"/>
+  <line x1="75" y1="66" x2="75" y2="32" stroke="#4D66FF" stroke-width="12" stroke-linecap="round"/>
+</symbol></defs></svg>
+<svg class="ghost" width="700" height="826" viewBox="0 0 100 118" aria-hidden="true" style="left:1240px;top:520px"><use href="#palm" fill="#fff"/></svg>
+<div class="board">
+  <div>
+    <div class="eyebrow">Awanta · Híbrido B · sobre La Mano</div>
+    <h1>La Mano<br><span>+ Tablero</span></h1>
+    <p class="idea">Tu plata tiene freno de mano: una perilla para tus reglas y una sola tecla roja, con la palma encima.</p>
+    <div class="sect">
+      <div class="eyebrow">Qué entra y qué se queda afuera</div>
+      <div class="io">
+        <div class="in"><b>Entra</b><ul>
+          <li><i>Tecla roja única</i> para frenar, con canto y sombra, y la palma blanca encima.</li>
+          <li><i>Perilla</i> de reglas con palabras: Tranquilo · Equilibrado · Estricto.</li>
+          <li><i>Módulos y teclas</i> con canto: acabado de instrumento sobre el mismo azul.</li>
+          <li><i>Geist Mono</i> en rótulos y la <i>barra segmentada</i> de la espera.</li></ul></div>
+        <div class="out"><b>Se queda afuera</b><ul>
+          <li>Aluminio como color dominante: apagaría el azul.</li>
+          <li>Tornillos, LED verde y relieve en todo: disfraz de hardware, se vuelve juguete.</li>
+          <li>La lima en el freno: ahí manda el rojo. La lima pasa a luz de «encendido».</li>
+          <li>Rojo sobre azul: vibran. El rojo siempre va sobre nube.</li></ul></div>
+      </div>
+    </div>
+    <div class="sect">
+      <div class="eyebrow">Paleta · cada color con un solo trabajo</div>
+      <div class="pal">
+        <div class="sw" style="background:#1E3CFF;color:#fff">#1E3CFF<small>Azul · dom.</small></div>
+        <div class="sw" style="background:#F4F6FF;color:#0A0E33">#F4F6FF<small>Nube</small></div>
+        <div class="sw" style="background:#0A0E33;color:#fff">#0A0E33<small>Tinta</small></div>
+        <div class="sw" style="background:#FF2E25;color:#fff">#FF2E25<small>Solo frenar</small></div>
+        <div class="sw" style="background:#D8FF3C;color:#0A0E33">#D8FF3C<small>Solo encendido</small></div>
+      </div>
+      <p class="why">El rojo vive solo en la tecla de freno y siempre sobre superficie clara. La lima se encoge a un LED: «Modo práctica» y «activo». Nunca aparecen en el mismo módulo.</p>
+    </div>
+    <div class="sect">
+      <div class="eyebrow">Tipografía</div>
+      <div class="type"><div class="big">Aa</div>
+        <div class="meta"><b>Bricolage Grotesque</b> marca, saldo, titulares<br><b>Inter</b> interfaz · <b>Geist Mono</b> rótulos y tiempos
+          <div class="s">ESPERA 24H · 21:14:08</div></div></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top"><div class="led"><i></i>Modo práctica · plata de prueba</div><div class="avatar">CA</div></div>
+      <div class="mod">
+        <div class="lab"><span>Baúl · USDC</span><span>devnet</span></div>
+        <div class="bal">$2,140<span>.50</span></div>
+        <div class="todayt">AL TOQUE HOY · <b>$200 / $200</b></div>
+      </div>
+      <div class="keys">
+        <div class="key"><small>01</small>Guardar</div>
+        <div class="key"><small>02</small>Sacar</div>
+        <div class="key dk"><small>03</small>A salvo</div>
+      </div>
+      <div class="mod wait">
+        <div class="lab"><span>Retiro en espera</span><span>→ 7xQp…9fK2</span></div>
+        <div class="row"><span class="amt">$1,000.00</span><span class="cd">21:14:08</span></div>
+        <div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="d">SALE SÁB 29 · 18:40 · TÚ O TU CONTADOR PUEDEN FRENAR</div>
+        <div class="redkey"><div class="fill"></div>
+          <div class="p"><svg width="46" height="46" viewBox="0 0 46 46" style="position:absolute;left:0;top:0"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"/><circle cx="23" cy="23" r="20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="78 126" transform="rotate(-90 23 23)"/></svg><svg width="20" height="24" style="position:relative"><use href="#palm" fill="#fff"/></svg></div>
+          <span>Mantén la palma para frenar</span></div>
+        <div class="vib"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M2 3v8M6 1v12M12 1v12M16 3v8" stroke="#E5221A" stroke-width="2" stroke-linecap="round"/></svg>0,6 S DE 1 S · LA TECLA BAJA Y VIBRA</div>
+      </div>
+      <div class="mod rules">
+        <svg width="62" height="62" style="color:#0A0E33"><use href="#knob"/></svg>
+        <div><div class="lab"><span>Reglas</span></div><div class="t">Equilibrado</div><div class="o">TRANQUILO · <b style="color:#1E3CFF">EQUILIBRADO</b> · ESTRICTO</div></div>
+      </div>
+      <div class="tab"><span class="on">Baúl</span><span>Registro</span><span>Reglas</span></div>
+    </div></div>
+  </div>
+
+  <div class="right">
+    <div><div class="eyebrow" style="margin-bottom:10px">Wordmark y app</div>
+      <div class="logos"><img class="wm" src="../svg/03-mano-wordmark.svg" alt="Wordmark awanta con palma"><img class="ic" src="../svg/08-mano-tablero-icono.svg" alt="Ícono palma sobre tecla"><span style="font-size:14px;line-height:1.4;color:#DDE2FF;max-width:170px">Wordmark igual. El ícono gana canto de tecla y pierde el punto lima.</span></div></div>
+    <div><div class="eyebrow" style="margin-bottom:10px">Hero de la landing</div>
+      <div class="hero"><div class="bar"><i></i><i></i><i></i><span>awanta.app</span></div>
+        <div class="in"><div>
+          <h2>Tu plata tiene <span>freno de mano.</span></h2>
+          <p>Lo pequeño sale al toque. Lo grande espera, y una tecla lo frena: tú o tu persona de confianza.</p>
+          <div class="cta"><b>Probar sin plata real</b><span>SOLANA · DEVNET</span></div></div>
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div class="bigkey"><svg width="66" height="78"><use href="#palm" fill="#fff"/></svg></div>
+            <svg width="96" height="96" style="color:#0A0E33"><use href="#knob"/></svg>
+          </div>
+        </div></div></div>
+    <div class="sig">
+      <p><b>Gesto firma: mantener la palma sobre la tecla roja.</b> Al apoyar el dedo la tecla baja, un anillo blanco rodea la palma en 1 segundo y el teléfono vibra suave mientras se llena, fuerte al frenar. Al soltar antes, no pasa nada.</p>
+      <div class="states">
+        <div class="st" style="background:linear-gradient(180deg,#FF4A40,#E5221A);box-shadow:0 4px 0 #A3150E"><div class="p" style="border:3px solid rgba(255,255,255,.35)"><svg width="18" height="21"><use href="#palm" fill="#fff"/></svg></div><span>Reposo<small>mantén 1 s</small></span></div>
+        <div class="st" style="background:linear-gradient(180deg,#F23A30,#D21C14);box-shadow:0 1px 0 #A3150E;transform:translateY(3px)"><div class="p"><svg width="40" height="40" viewBox="0 0 46 46" style="position:absolute"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"/><circle cx="23" cy="23" r="20" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="78 126" transform="rotate(-90 23 23)"/></svg><svg width="18" height="21" style="position:relative"><use href="#palm" fill="#fff"/></svg></div><span>Llenando<small>0,6 s · vibra</small></span></div>
+        <div class="st" style="background:#0A0E33"><div class="p" style="background:#fff"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M2 7l5 5 9-10" stroke="#0A0E33" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>Frenado<small>recibo listo</small></span></div>
+      </div>
+    </div>
+    <div class="fit">
+      <div><b>Funciona mejor para</b><strong>Don Julio</strong> (una tecla roja y una perilla con palabras se entienden sin leer), con un acabado premium que a Camila y a los jueces también les vende.</div>
+      <div class="risk"><b>Riesgo principal</b><strong>Tres acentos.</strong> Azul, rojo y lima pueden volverse juguete o Teenage Engineering. Exige disciplina: rojo solo en el freno, nunca sobre azul.</div>
+    </div>
+  </div>
+</div>
+</body></html>
