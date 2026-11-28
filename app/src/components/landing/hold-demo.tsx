@@ -1,0 +1,95 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { mano } from "@/copy/landing-mano";
+import { Cord, Palm } from "./palm";
+import { useHold } from "./use-hold";
+
+/**
+ * Demo real del gesto firma: mantener la palma 1 s para frenar un retiro de ejemplo.
+ * Puntero y teclado (Espacio o Enter mantenidos), vibración si existe y anuncios para lector
+ * de pantalla. Soltar antes cancela sin hacer nada.
+ */
+export function HoldDemo() {
+  const d = mano.demo;
+  const t = d.tarjeta;
+  const { phase, fillRef, bind, reset } = useHold();
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const holdRef = useRef<HTMLButtonElement>(null);
+  const wasDone = useRef(false);
+
+  // Al frenar, el foco pasa a «Volver a probar»; al reiniciar, vuelve a la palma.
+  useEffect(() => {
+    if (phase === "done") {
+      wasDone.current = true;
+      retryRef.current?.focus({ preventScroll: true });
+    } else if (phase === "idle" && wasDone.current) {
+      wasDone.current = false;
+      holdRef.current?.focus({ preventScroll: true });
+    }
+  }, [phase]);
+
+  const isDone = phase === "done";
+  const label = isDone ? d.boton.frenado : phase === "holding" ? d.boton.llenando : d.boton.reposo;
+  const live = phase === "holding" ? d.vivo.llenando : phase === "cancelled" ? d.vivo.cancelado : isDone ? d.vivo.frenado : "";
+  const visibleMsg = phase === "cancelled" ? d.cancelado : isDone ? t.sigue : d.nota;
+
+  return (
+    <div className="m-demo" data-phase={phase}>
+      <div className="m-demo__device">
+        <p className="m-demo__alert">
+          <span className="m-demo__alert-dot" aria-hidden="true" />
+          {t.aviso}
+        </p>
+        <div className="m-demo__card">
+          <p className="m-demo__card-t">
+            <span>{isDone ? t.frenado : t.espera}</span>
+            <span>{isDone ? "" : t.sale}</span>
+          </p>
+          <p className={`m-demo__amt ${isDone ? "is-done" : ""}`}>{t.monto}</p>
+          <Cord at={0.04} tied={isDone} className="m-demo__cord" />
+          <p className="m-demo__dest">
+            {t.destinoA} <b>{t.destinoB}</b> {t.destinoC}
+          </p>
+          <button
+            ref={holdRef}
+            type="button"
+            className="m-hold m-hold--demo"
+            data-phase={phase}
+            aria-describedby="demo-instrucciones"
+            aria-disabled={isDone || undefined}
+            {...bind}
+          >
+            <span className="m-hold__fill" ref={fillRef} />
+            <span className="m-hold__palm">
+              {isDone ? (
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M5 12.5 10 17.5 19 7" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ) : (
+                <Palm />
+              )}
+            </span>
+            <span className="m-hold__label">{label}</span>
+          </button>
+        </div>
+        <div className="m-demo__foot">
+          <p className="m-demo__msg" aria-hidden="true">
+            {visibleMsg}
+          </p>
+          {isDone && (
+            <button ref={retryRef} type="button" className="m-btn m-btn--outline-tinta m-btn--sm" onClick={reset}>
+              {d.reintentar}
+            </button>
+          )}
+        </div>
+      </div>
+      <p id="demo-instrucciones" className="m-sr">
+        {d.boton.instrucciones}
+      </p>
+      <p className="m-sr" role="status" aria-live="polite">
+        {live}
+      </p>
+    </div>
+  );
+}

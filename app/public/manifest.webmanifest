@@ -1,0 +1,16 @@
+{
+  "name": "Awanta",
+  "short_name": "Awanta",
+  "description": "Tu baúl de dólares digitales (USDC): lo pequeño sale al toque, lo grande espera. Prototipo en Modo práctica.",
+  "lang": "es-PE",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1E3CFF",
+  "theme_color": "#1E3CFF",
+  "icons": [
+    { "src": "/mano-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/mano-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/mano-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

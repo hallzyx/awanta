@@ -70,3 +70,7 @@ Conteo hecho con Playwright sobre el texto visible de cada zona. Los elementos s
 - `svg/`: wordmark e ícono de app de cada propuesta (`NN-nombre-wordmark.svg`, `NN-nombre-icono.svg`). El texto está convertido a trazos, así que no dependen de fuentes.
 - `maquetas/`: un HTML de 1920×1080 por slide (`00-portada` … `06-comparacion`, más los híbridos `07-mano-quipu`, `08-mano-tablero` y la versión final `09-mano-final`). Cargan Google Fonts y referencian `../svg/`.
 - `capturas/`: PNG @2x de cada slide, hechos con Playwright (`00-portada.png` … `09-mano-final.png`; `06-comparacion.png` ya incluye los híbridos).
+
+## Landing (`10-landing.md`)
+
+La landing de producción con La Mano vive en `app/src/app/(inicio)/` y `app/src/components/landing/`. Estructura, tokens, componentes, Lighthouse medido y decisiones: `10-landing.md`.

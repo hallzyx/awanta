@@ -9,6 +9,9 @@ const ui = Atkinson_Hyperlegible({
   weight: ["400", "700"],
   variable: "--font-atkinson",
   display: "swap",
+  // Sin preload global: la landing (/) usa La Mano y no debe descargar estas fuentes.
+  // /app las sigue cargando desde su CSS (@font-face) con el mismo swap.
+  preload: false,
 });
 // Titulares y montos: Fraunces variable con SOFT 100 (letrero pintado, cálido) y WONK en la landing.
 const display = Fraunces({
@@ -16,6 +19,7 @@ const display = Fraunces({
   axes: ["SOFT", "WONK", "opsz"],
   variable: "--font-fraunces",
   display: "swap",
+  preload: false,
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
