@@ -48,13 +48,22 @@ Chicha puede seguir como capa de campaña.
 
 ## La Mano · versión final (`09-mano-final`)
 
-Decisión del dueño del producto: La Mano original domina, con su paleta de siempre (`#1E3CFF` azul, `#F4F6FF` nube, `#0A0E33` tinta, `#D8FF3C` lima), Bricolage Grotesque e Inter, y el wordmark y el ícono originales sin cambios. El slide es mínimo, con mucho aire y poco texto, para que «palma = espérate» se entienda de lejos.
+Tiene la misma estructura y la misma densidad que el slide original de La Mano (`03-mano`). La paleta (`#1E3CFF` azul, `#F4F6FF` nube, `#0A0E33` tinta, `#D8FF3C` lima), la tipografía (Bricolage Grotesque e Inter), el wordmark y el ícono son los originales. Sobre esa base suma dos cosas:
 
-- **Móvil:** Modo práctica, saldo, tres acciones, un retiro en espera con el botón «Mantén la palma para frenar» (se llena de lima en 1 s y vibra) y la perilla de reglas.
-- **Quipu:** solo un guiño. Una cuerda fina con un nudo abierto marca el progreso del retiro en espera, en un único lugar.
-- **Tablero:** solo la perilla de reglas (Tranquilo · Equilibrado · Estricto), con el indicador en forma de cápsula como los dedos de la palma y en lima porque marca la opción activa.
-- **Hero:** «Tu plata sabe decir «espérate».» y un solo botón: «Probar sin plata real».
-- **Fuera:** la tecla roja, el aluminio, los tornillos, IBM Plex Mono y Geist Mono, el historial como cuerda, la franja «el primer ledger fue peruano» (queda para el pitch) y la lista de movimientos.
+- **Perilla de reglas:** va junto al saldo, en el lugar de la antigua línea «Sale al toque hoy». Dice «Equilibrado · $200 al toque hoy» y debajo «Tranquilo · Equilibrado · Estricto». El indicador es una cápsula lima, con la misma forma que los dedos de la palma.
+- **Quipu simbólico:** aparece en un solo lugar. Es una cuerda fina dentro del retiro en espera, con un nudo abierto blanco que marca el avance.
+
+El gesto sigue siendo el mismo: «Mantén la palma para frenar», 1 segundo, con vibración. Se recuperaron «En 3 segundos», «Gesto firma», «Funciona mejor para» y «Riesgo principal», adaptados a lo nuevo. Quedan fuera la tecla roja, el aluminio y los tornillos.
+
+### Densidad: 03 original frente a 09 final
+
+Conteo hecho con Playwright sobre el texto visible de cada zona. Los elementos son nodos con texto, más las imágenes y los SVG.
+
+| Zona | Palabras 03 | Palabras 09 | Δ | Elementos 03 | Elementos 09 | Δ |
+|---|---|---|---|---|---|---|
+| Izquierda (título, bajada, En 3 segundos, paleta, tipografía) | 105 | 107 | +2 % | 22 | 22 | 0 % |
+| Centro (móvil completo) | 65 | 61 | −6 % | 29 | 31 | +7 % |
+| Derecha (wordmark e ícono, hero, gesto firma, para quién, riesgo) | 127 | 124 | −2 % | 20 | 20 | 0 % |
 
 ## Archivos
 
