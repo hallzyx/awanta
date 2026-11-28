@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Awanta · 01 Quipu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--ind:#0E1027;--ind2:#151938;--ind3:#1D2247;--hue:#ECEEF4;--coch:#FF2D6F;--turq:#35E0C8;--lino:#8F96C8;--line:#2A305C}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;background:var(--ind);color:var(--hue);font-family:'Instrument Sans',sans-serif;overflow:hidden;position:relative}
+.serif{font-family:'Instrument Serif',serif}
+.mono{font-family:'IBM Plex Mono',monospace}
+/* cuerdas de fondo */
+.cords{position:absolute;inset:0;pointer-events:none}
+.board{position:absolute;inset:0;padding:64px 72px;display:grid;grid-template-columns:600px 430px 1fr;gap:64px}
+.eyebrow{font:500 16px 'IBM Plex Mono';letter-spacing:.14em;text-transform:uppercase;color:var(--lino)}
+h1{font:400 172px/0.86 'Instrument Serif';letter-spacing:-.02em;margin:18px 0 18px -6px}
+h1 i{color:var(--coch)}
+.idea{font:italic 400 38px/1.12 'Instrument Serif';color:var(--hue);max-width:560px}
+.feel{margin-top:22px;font-size:20px;line-height:1.45;color:#C3C7DE;max-width:540px}
+.feel b{color:var(--hue);font-weight:600}
+.sect{margin-top:34px}
+.sect .eyebrow{margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.sect .eyebrow:after{content:"";flex:1;height:1px;background:var(--line)}
+.pal{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:10px}
+.sw{height:96px;border-radius:4px;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end;font:500 14px 'IBM Plex Mono';border:1px solid var(--line)}
+.sw small{display:block;font:400 14px 'Instrument Sans';opacity:.85}
+.why{margin-top:12px;font-size:18px;line-height:1.45;color:#B4B9D6}
+.type{display:flex;gap:28px;align-items:flex-end}
+.type .big{font:italic 400 96px/0.9 'Instrument Serif'}
+.type .meta{font-size:17px;line-height:1.5;color:#B4B9D6}
+.type .meta b{color:var(--hue);font-weight:500}
+.type .num{font:400 26px 'IBM Plex Mono';color:var(--turq);margin-top:6px}
+
+/* teléfono */
+.phone{width:420px;height:880px;margin-top:40px;border-radius:58px;background:#05060F;padding:12px;box-shadow:0 0 0 1px #2B3160,0 40px 90px rgba(0,0,0,.55)}
+.scr{width:100%;height:100%;border-radius:47px;background:linear-gradient(180deg,#14183A 0%,#0E1027 60%);overflow:hidden;position:relative;padding:20px 24px}
+.status{display:flex;justify-content:space-between;font:600 15px 'Instrument Sans';padding:2px 10px 0}
+.practice{margin:18px 0 0;display:flex;align-items:center;gap:8px;font:500 13px 'IBM Plex Mono';letter-spacing:.08em;color:var(--turq);text-transform:uppercase}
+.practice span{white-space:nowrap;border:1.5px dashed var(--turq);border-radius:20px;padding:5px 10px}
+.bal-l{margin-top:26px;font-size:16px;color:#AEB3D3}
+.bal{font:400 76px/1 'Instrument Serif';letter-spacing:-.02em;margin-top:6px}
+.bal small{font:400 18px 'IBM Plex Mono';color:#AEB3D3;letter-spacing:0;margin-left:6px}
+.today{font:400 14px 'IBM Plex Mono';color:var(--turq);margin-top:10px}
+.ledger{margin-top:22px;position:relative;height:40px}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:8px}
+.act{background:var(--ind3);border:1px solid #2E3466;border-radius:16px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:500}
+.act svg{display:block}
+.wait{margin-top:20px;border-radius:22px;background:#1A1636;border:1px solid #3F2650;padding:18px 18px 16px;position:relative}
+.wait .t{display:flex;align-items:center;gap:10px;font:500 13px 'IBM Plex Mono';letter-spacing:.08em;text-transform:uppercase;color:var(--coch)}
+.wait .amt{font:400 44px/1 'Instrument Serif';margin-top:12px}
+.wait .to{font:400 14px 'IBM Plex Mono';color:#AEB3D3;margin-top:6px}
+.wait .when{font-size:15px;margin-top:12px;color:var(--hue)}
+.wait .when b{font-weight:600}
+.cordbar{height:3px;background:#3A3F6E;border-radius:2px;margin:14px 0 16px;position:relative}
+.cordbar i{position:absolute;left:0;top:0;height:3px;width:12%;background:var(--coch);border-radius:2px}
+.cordbar em{position:absolute;left:12%;top:-6px;width:15px;height:15px;margin-left:-7px;border-radius:50%;border:3px solid var(--coch);background:#1A1636}
+.btn-coch{display:flex;justify-content:center;align-items:center;height:52px;border-radius:26px;background:var(--coch);color:#16050C;font-weight:600;font-size:17px}
+.mov{margin-top:18px}
+.mov .r{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid #262B55;font-size:15px}
+.mov .r span.m{font:400 15px 'IBM Plex Mono'}
+.mov .r .k{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px;background:var(--turq)}
+
+.tab{position:absolute;left:24px;right:24px;bottom:22px;display:flex;justify-content:space-around;font-size:14px;color:#7E85B8;border-top:1px solid #262B55;padding-top:14px}.tab .on{color:var(--hue);font-weight:600}
+/* columna derecha */
+.right{display:flex;flex-direction:column;gap:26px;padding-top:4px}
+.logos{display:flex;gap:22px;align-items:center}
+.logos .wm{height:120px;border:1px solid var(--line);border-radius:6px;display:block}
+.logos .ic{width:120px;height:120px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))}
+.hero{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0A0C20}
+.hero .bar{height:34px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:0 14px}
+.hero .bar i{width:10px;height:10px;border-radius:50%;background:#2E3466}
+.hero .bar span{margin-left:12px;font:400 13px 'IBM Plex Mono';color:#7E85B8}
+.hero .in{padding:28px 32px 30px;position:relative;overflow:hidden}
+.hero h2{font:400 64px/0.98 'Instrument Serif';letter-spacing:-.015em;max-width:520px}
+.hero h2 i{color:var(--coch)}
+.hero p{font-size:18px;line-height:1.45;color:#C3C7DE;margin-top:14px;max-width:470px}
+.hero .cta{display:flex;gap:14px;margin-top:20px;align-items:center}
+.hero .cta .b{background:var(--hue);color:var(--ind);border-radius:26px;padding:13px 22px;font-weight:600;font-size:16px}
+.hero .cta .l{font:400 14px 'IBM Plex Mono';color:var(--turq)}
+.sig{display:grid;grid-template-columns:96px 1fr;gap:20px;align-items:center}
+.sig p{font-size:19px;line-height:1.45;color:#C3C7DE}
+.sig p b{color:var(--hue);font-weight:600}
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fit div{border-top:2px solid var(--line);padding-top:12px;font-size:18px;line-height:1.42;color:#C3C7DE}
+.fit div b{display:block;font:500 14px 'IBM Plex Mono';letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;color:var(--turq)}
+.fit div.risk b{color:var(--coch)}
+.fit div strong{color:var(--hue);font-weight:600}
+</style></head>
+<body>
+<svg class="cords" width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true">
+  <line x1="0" y1="22" x2="1920" y2="22" stroke="#2A305C" stroke-width="2"/>
+  <line x1="0" y1="1046" x2="1920" y2="1046" stroke="#2A305C" stroke-width="2"/>
+  <g><circle cx="140" cy="1046" r="5" fill="#2A305C"/><circle cx="420" cy="1046" r="5" fill="#35E0C8" opacity=".6"/><circle cx="700" cy="1046" r="5" fill="#2A305C"/><circle cx="1240" cy="1046" r="5" fill="#35E0C8" opacity=".6"/><circle cx="1560" cy="1046" r="5" fill="#2A305C"/><circle cx="1790" cy="1046" r="9" fill="#0E1027" stroke="#FF2D6F" stroke-width="3"/></g>
+</svg>
+<div class="board">
+  <!-- Columna A -->
+  <div>
+    <div class="eyebrow">Awanta · Territorio 01 / 05</div>
+    <h1>Quipu<i>.</i></h1>
+    <p class="idea">El primer libro contable del mundo se hizo con nudos, en los Andes. Awanta es su versión on-chain.</p>
+    <p class="feel"><b>En 3 segundos:</b> inteligente, sobrio, un poco misterioso. «Esto lo hizo gente que piensa». Se siente como un fondo de inversión cripto, no como una billetera de feria.</p>
+
+    <div class="sect">
+      <div class="eyebrow">Paleta</div>
+      <div class="pal">
+        <div class="sw" style="background:#0E1027">#0E1027<small>Noche índigo · dominante</small></div>
+        <div class="sw" style="background:#ECEEF4;color:#0E1027">#ECEEF4<small>Hueso frío</small></div>
+        <div class="sw" style="background:#FF2D6F;color:#16050C">#FF2D6F<small>Cochinilla</small></div>
+        <div class="sw" style="background:#35E0C8;color:#05201C">#35E0C8<small>Turquesa</small></div>
+      </div>
+      <p class="why">Índigo y cochinilla son los tintes de los textiles andinos, llevados a pantalla. Cochinilla = lo que espera y se puede frenar. Turquesa = lo que ya llegó o sale al toque.</p>
+    </div>
+
+    <div class="sect">
+      <div class="eyebrow">Tipografía</div>
+      <div class="type">
+        <div class="big">Aa</div>
+        <div class="meta"><b>Instrument Serif</b> titulares y saldo<br><b>Instrument Sans</b> interfaz<br><b>IBM Plex Mono</b> montos y direcciones
+          <div class="num">$2,140.50 · 7xQp…9fK2</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Columna B: teléfono -->
+  <div>
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="practice"><span>Modo práctica</span> dinero de prueba</div>
+      <div class="bal-l">En tu baúl</div>
+      <div class="bal">$2,140<span style="color:#7E85B8">.50</span><small>USDC</small></div>
+      <div class="today">Al toque hoy: $200.00 disponibles</div>
+      <svg class="ledger" width="372" height="40" viewBox="0 0 372 40" aria-label="Cuerda de movimientos">
+        <line x1="0" y1="20" x2="372" y2="20" stroke="#3A3F6E" stroke-width="2"/>
+        <circle cx="40" cy="20" r="6" fill="#35E0C8"/><circle cx="96" cy="20" r="6" fill="#ECEEF4"/><circle cx="150" cy="20" r="6" fill="#35E0C8"/>
+        <circle cx="214" cy="20" r="6" fill="#ECEEF4"/><circle cx="262" cy="20" r="6" fill="#35E0C8"/>
+        <circle cx="330" cy="20" r="11" fill="#14183A" stroke="#FF2D6F" stroke-width="3.5"/>
+      </svg>
+      <div class="acts">
+        <div class="act"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 3v14M5 11l6 6 6-6" stroke="#ECEEF4" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Guardar</div>
+        <div class="act"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 19V5M5 11l6-6 6 6" stroke="#ECEEF4" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Sacar</div>
+        <div class="act"><svg width="22" height="22" viewBox="0 0 22 22"><line x1="11" y1="2" x2="11" y2="13" stroke="#FF2D6F" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="16" r="4" fill="none" stroke="#FF2D6F" stroke-width="2"/></svg>Poner a salvo</div>
+      </div>
+      <div class="wait">
+        <div class="t"><svg width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="#FF2D6F" stroke-width="2.5"/></svg>Nudo abierto · retiro en espera</div>
+        <div class="amt">$1,000.00</div>
+        <div class="to">→ 7xQp…9fK2 (tu Phantom)</div>
+        <div class="when">Sale el <b>sáb 29, 18:40</b> · faltan <b>21 h 14 min</b></div>
+        <div class="cordbar"><i></i><em></em></div>
+        <div class="btn-coch">No fui yo, frenar</div>
+      </div>
+      <div class="mov">
+        <div class="r"><span><i class="k"></i>Cliente Madrid</span><span class="m">+$850.00</span></div>
+        <div class="r"><span><i class="k" style="background:#ECEEF4"></i>Retiro al toque</span><span class="m">−$20.00</span></div>
+      </div>
+      <div class="tab"><span class="on">Baúl</span><span>Movimientos</span><span>Confianza</span></div>
+    </div></div>
+  </div>
+
+  <!-- Columna C -->
+  <div class="right">
+    <div>
+      <div class="eyebrow" style="margin-bottom:14px">Wordmark y app</div>
+      <div class="logos"><img class="wm" src="../svg/01-quipu-wordmark.svg" alt="Wordmark Awanta Quipu"><img class="ic" src="../svg/01-quipu-icono.svg" alt="Ícono"></div>
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom:14px">Hero de la landing</div>
+      <div class="hero"><div class="bar"><i></i><i></i><i></i><span>awanta.app</span></div>
+        <div class="in">
+          <h2>Tu plata, anudada <i>a tus reglas.</i></h2>
+          <p>Lo pequeño sale al toque. Lo grande espera, y tú —o alguien de tu confianza— puede frenarlo.</p>
+          <div class="cta"><span class="b">Probar en Modo práctica</span><span class="l">Hecho en Solana</span></div>
+        </div></div>
+    </div>
+    <div class="sig">
+      <svg width="96" height="96" viewBox="0 0 96 96" aria-label="Nudo abierto"><line x1="48" y1="0" x2="48" y2="96" stroke="#ECEEF4" stroke-width="3"/><circle cx="48" cy="18" r="7" fill="#ECEEF4"/><circle cx="48" cy="58" r="16" fill="#0E1027" stroke="#FF2D6F" stroke-width="5"/></svg>
+      <p><b>Gesto firma: el nudo abierto.</b> Cada movimiento es un nudo en tu cuerda. Un retiro grande queda como nudo abierto: se ajusta cuando sale, o lo cortas con «Frenar». El recibo es una cuerda que se puede verificar on-chain.</p>
+    </div>
+    <div class="fit">
+      <div><b>Funciona mejor para</b><strong>Camila.</strong> Cobra afuera, usa Phantom, valora el diseño y la historia. El relato «el primer ledger fue peruano» gana pitches.</div>
+      <div class="risk"><b>Riesgo principal</b><strong>Abstracto.</strong> Don Julio no sabe qué es un quipu. Mal ejecutado se va a museo o artesanía. Exige mucho oficio digital.</div>
+    </div>
+  </div>
+</div>
+</body></html>

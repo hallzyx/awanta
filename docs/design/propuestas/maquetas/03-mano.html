@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Awanta · 03 La Mano</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--azu:#1E3CFF;--azu2:#1730E0;--nub:#F4F6FF;--tin:#0A0E33;--lim:#D8FF3C;--soft:#C9D0FF}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;background:var(--azu);color:var(--nub);font-family:'Inter',sans-serif;overflow:hidden;position:relative}
+.brico{font-family:'Bricolage Grotesque',sans-serif}
+.ghost{position:absolute;opacity:.07}
+.board{position:absolute;inset:0;padding:60px 72px;display:grid;grid-template-columns:600px 430px 1fr;gap:62px}
+.eyebrow{font:600 15px 'Inter';letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+h1{font:800 170px/0.86 'Bricolage Grotesque';font-variation-settings:'opsz' 96;letter-spacing:-.045em;margin:16px 0 22px -6px}
+.idea{font:700 38px/1.08 'Bricolage Grotesque';letter-spacing:-.02em;max-width:580px}
+.idea span{background:var(--lim);color:var(--tin);padding:0 8px;border-radius:8px}
+.feel{margin-top:20px;font-size:19px;line-height:1.5;color:#DDE2FF;max-width:560px}
+.feel b{color:#fff}
+.sect{margin-top:30px}
+.sect .eyebrow{margin-bottom:12px}
+.pal{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:10px}
+.sw{height:100px;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end;font:700 14px 'Inter';border:2px solid rgba(255,255,255,.35)}
+.sw small{display:block;font:500 13px 'Inter';opacity:.85}
+.why{margin-top:12px;font-size:17.5px;line-height:1.48;color:#DDE2FF}
+.type{display:flex;gap:26px;align-items:center}
+.type .big{font:800 112px/0.9 'Bricolage Grotesque';letter-spacing:-.05em}
+.type .meta{font-size:17px;line-height:1.5;color:#DDE2FF}
+.type .meta b{color:#fff}
+.type .s{font:600 22px 'Bricolage Grotesque';font-variation-settings:'opsz' 14;color:var(--lim);margin-top:6px}
+
+.phone{width:420px;height:880px;margin-top:40px;border-radius:58px;background:var(--tin);padding:12px;box-shadow:0 50px 100px rgba(5,10,80,.55)}
+.scr{width:100%;height:100%;border-radius:47px;background:var(--nub);color:var(--tin);overflow:hidden;position:relative;padding:18px 22px}
+.status{display:flex;justify-content:space-between;font:600 15px 'Inter';padding:2px 12px 0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.prac{background:var(--lim);color:var(--tin);font:700 13px 'Inter';padding:7px 12px;border-radius:20px;display:flex;align-items:center;gap:7px}
+.prac i{width:8px;height:8px;border-radius:50%;background:var(--tin)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--azu);color:#fff;display:flex;align-items:center;justify-content:center;font:700 15px 'Inter'}
+.bal-l{margin-top:26px;font:500 16px 'Inter';color:#4A5080}
+.bal{font:800 78px/1 'Bricolage Grotesque';letter-spacing:-.045em;margin-top:6px}
+.bal span{color:#9AA0C8}
+.today{display:flex;gap:8px;align-items:center;margin-top:12px;font:500 15px 'Inter';color:#2A3070}
+.today b{background:#E3E7FF;border-radius:20px;padding:4px 10px;font-weight:600;color:var(--azu)}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:22px}
+.act{display:flex;flex-direction:column;align-items:center;gap:8px;font:600 14px 'Inter'}
+.act .c{width:64px;height:64px;border-radius:50%;background:#E3E7FF;display:flex;align-items:center;justify-content:center}
+.act .c.k{background:var(--tin)}
+.wait{margin-top:24px;border-radius:28px;background:var(--azu);color:#fff;padding:20px 20px 20px;position:relative;overflow:hidden}
+.wait .t{font:600 14px 'Inter';color:var(--soft);display:flex;justify-content:space-between}
+.wait .amt{font:800 50px/1 'Bricolage Grotesque';letter-spacing:-.04em;margin-top:10px}
+.wait .d{font:500 15px/1.4 'Inter';color:#DDE2FF;margin-top:8px}
+.wait .d b{color:#fff}
+.hold{margin-top:16px;height:64px;border-radius:32px;background:#fff;color:var(--tin);display:flex;align-items:center;gap:12px;padding:0 8px;font:700 17px 'Inter';position:relative;overflow:hidden}
+.hold .fill{position:absolute;left:0;top:0;bottom:0;width:38%;background:var(--lim)}
+.hold .p{position:relative;width:48px;height:48px;border-radius:50%;background:var(--tin);display:flex;align-items:center;justify-content:center}
+.hold span{position:relative}
+.mov{margin-top:18px}
+.mov .r{display:flex;justify-content:space-between;padding:11px 2px;border-top:1px solid #DCE0F5;font:500 15px 'Inter'}
+.mov .r b{font-weight:700}
+
+.tab{position:absolute;left:22px;right:22px;bottom:22px;display:flex;justify-content:space-around;font:600 14px Inter;color:#8A90B8;border-top:1px solid #DCE0F5;padding-top:14px}.tab .on{color:#1E3CFF}
+.right{display:flex;flex-direction:column;gap:24px}
+.logos{display:flex;gap:22px;align-items:center}
+.logos .wm{height:104px;display:block}
+.logos .ic{width:118px;height:118px;filter:drop-shadow(0 14px 30px rgba(5,10,80,.5));border-radius:26px}
+.hero{border-radius:22px;overflow:hidden;background:var(--nub);color:var(--tin)}
+.hero .bar{height:34px;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid #DCE0F5}
+.hero .bar i{width:10px;height:10px;border-radius:50%;background:#C9CEEB}
+.hero .bar span{margin-left:10px;font:500 13px 'Inter';color:#6D739E}
+.hero .in{padding:26px 30px 28px;display:grid;grid-template-columns:1fr 132px;gap:20px;align-items:center}
+.hero h2{font:800 66px/0.95 'Bricolage Grotesque';letter-spacing:-.045em}
+.hero h2 span{color:var(--azu)}
+.hero p{font:500 17.5px/1.45 'Inter';color:#3A4070;margin-top:14px}
+.hero .cta{display:flex;gap:10px;margin-top:18px}
+.hero .cta b{background:var(--azu);color:#fff;border-radius:30px;padding:13px 20px;font:700 16px 'Inter'}
+.hero .cta s{text-decoration:none;border:2px solid var(--tin);border-radius:30px;padding:11px 18px;font:700 16px 'Inter'}
+.sig{display:grid;grid-template-columns:120px 1fr;gap:22px;align-items:center}
+.sig .ring{width:120px;height:120px;border-radius:50%;background:var(--tin);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(216,255,60,.35),0 0 0 22px rgba(216,255,60,.15)}
+.sig p{font-size:18.5px;line-height:1.45;color:#DDE2FF}
+.sig p b{color:#fff}
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fit div{background:rgba(10,14,51,.28);border-radius:18px;padding:16px 18px;font-size:17px;line-height:1.42;color:#DDE2FF}
+.fit div b{display:block;font:700 13px 'Inter';letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;color:var(--lim)}
+.fit div.risk b{color:#FFB4C0}
+.fit div strong{color:#fff}
+</style></head>
+<body>
+<svg class="ghost" width="760" height="897" viewBox="0 0 100 118" aria-hidden="true" style="left:1180px;top:430px">
+  <g fill="#ffffff">
+  <rect x="22.5" y="14" width="15" height="52" rx="7.5"/><rect x="40.5" y="4" width="15" height="62" rx="7.5"/>
+  <rect x="58.5" y="10" width="15" height="56" rx="7.5"/><rect x="76.25" y="26" width="13.5" height="44" rx="6.75"/>
+  <rect x="22.5" y="46" width="68" height="70" rx="28"/>
+  <rect x="-7.5" y="-48" width="15" height="54" rx="7.5" transform="translate(32 96) rotate(-40)"/></g>
+</svg>
+<div class="board">
+  <div>
+    <div class="eyebrow">Awanta · Territorio 03 / 05</div>
+    <h1>La Mano</h1>
+    <p class="idea">El gesto que todo peruano entiende: la palma que dice <span>«espérate un toque».</span></p>
+    <p class="feel"><b>En 3 segundos:</b> confianza simpática e inmediata. «Entiendo qué hace sin leer». Tan desenvuelta como Cash App o Revolut, pero con un gesto propio.</p>
+    <div class="sect">
+      <div class="eyebrow">Paleta</div>
+      <div class="pal">
+        <div class="sw" style="background:#1E3CFF;color:#fff">#1E3CFF<small>Azul Awanta · dom.</small></div>
+        <div class="sw" style="background:#F4F6FF;color:#0A0E33">#F4F6FF<small>Nube</small></div>
+        <div class="sw" style="background:#0A0E33;color:#fff">#0A0E33<small>Tinta</small></div>
+        <div class="sw" style="background:#D8FF3C;color:#0A0E33">#D8FF3C<small>Lima señal</small></div>
+      </div>
+      <p class="why">Un azul eléctrico a sangre, casi Klein: más vivo que el azul bancario, imposible de confundir con morado (Yape, Nubank) o verde (Wise). La lima solo marca lo que estás haciendo ahora: practicar, frenar.</p>
+    </div>
+    <div class="sect">
+      <div class="eyebrow">Tipografía</div>
+      <div class="type"><div class="big">Aa</div>
+        <div class="meta"><b>Bricolage Grotesque</b> marca, saldo, titulares<br><b>Inter</b> interfaz y textos legales
+          <div class="s">Tu plata sabe esperar.</div></div></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top"><div class="prac"><i></i>Modo práctica · plata de prueba</div><div class="avatar">CA</div></div>
+      <div class="bal-l">En tu baúl</div>
+      <div class="bal">$2,140<span>.50</span></div>
+      <div class="today">Sale al toque hoy <b>$200 de $200</b></div>
+      <div class="acts">
+        <div class="act"><div class="c"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 4v15M5 12l7 7 7-7" stroke="#1E3CFF" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Guardar</div>
+        <div class="act"><div class="c"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7" stroke="#1E3CFF" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Sacar</div>
+        <div class="act"><div class="c k"><svg width="26" height="30" viewBox="0 0 100 118"><g fill="#D8FF3C"><rect x="22.5" y="14" width="15" height="52" rx="7.5"/><rect x="40.5" y="4" width="15" height="62" rx="7.5"/><rect x="58.5" y="10" width="15" height="56" rx="7.5"/><rect x="76.25" y="26" width="13.5" height="44" rx="6.75"/><rect x="22.5" y="46" width="68" height="70" rx="28"/><rect x="-7.5" y="-48" width="15" height="54" rx="7.5" transform="translate(32 96) rotate(-40)"/></g></svg></div>Poner a salvo</div>
+      </div>
+      <div class="wait">
+        <div class="t"><span>Retiro esperando</span><span>Sale en 21 h 14 min</span></div>
+        <div class="amt">$1,000.00</div>
+        <div class="d">Hacia <b>7xQp…9fK2</b> · sale el sáb 29 a las 6:40 p. m. Tú o tu contador pueden frenarlo.</div>
+        <div class="hold"><div class="fill"></div><div class="p"><svg width="24" height="28" viewBox="0 0 100 118"><g fill="#fff"><rect x="22.5" y="14" width="15" height="52" rx="7.5"/><rect x="40.5" y="4" width="15" height="62" rx="7.5"/><rect x="58.5" y="10" width="15" height="56" rx="7.5"/><rect x="76.25" y="26" width="13.5" height="44" rx="6.75"/><rect x="22.5" y="46" width="68" height="70" rx="28"/><rect x="-7.5" y="-48" width="15" height="54" rx="7.5" transform="translate(32 96) rotate(-40)"/></g></svg></div><span>Mantén la palma para frenar</span></div>
+      </div>
+      <div class="mov">
+        <div class="r"><span>Cliente Madrid</span><b>+$850.00</b></div>
+        <div class="r"><span>Retiro al toque</span><b>−$20.00</b></div>
+      </div>
+      <div class="tab"><span class="on">Baúl</span><span>Movimientos</span><span>Mi gente</span></div>
+    </div></div>
+  </div>
+
+  <div class="right">
+    <div><div class="eyebrow" style="margin-bottom:12px">Wordmark y app</div>
+      <div class="logos"><img class="wm" src="../svg/03-mano-wordmark.svg" alt="Wordmark awanta con palma"><img class="ic" src="../svg/03-mano-icono.svg" alt="Ícono palma"></div></div>
+    <div><div class="eyebrow" style="margin-bottom:12px">Hero de la landing</div>
+      <div class="hero"><div class="bar"><i></i><i></i><i></i><span>awanta.app</span></div>
+        <div class="in"><div>
+          <h2>Tu plata sabe decir <span>«espérate».</span></h2>
+          <p>Lo pequeño sale al toque. Lo grande espera unas horas, y en ese rato tú decides si sale.</p>
+          <div class="cta"><b>Probar sin plata real</b><s>Cómo funciona</s></div></div>
+          <svg width="132" height="156" viewBox="0 0 100 118" aria-label="Palma"><g fill="#1E3CFF"><rect x="22.5" y="14" width="15" height="52" rx="7.5"/><rect x="40.5" y="4" width="15" height="62" rx="7.5"/><rect x="58.5" y="10" width="15" height="56" rx="7.5"/><rect x="76.25" y="26" width="13.5" height="44" rx="6.75"/><rect x="22.5" y="46" width="68" height="70" rx="28"/><rect x="-7.5" y="-48" width="15" height="54" rx="7.5" transform="translate(32 96) rotate(-40)"/></g></svg>
+        </div></div></div>
+    <div class="sig"><div class="ring"><svg width="56" height="66" viewBox="0 0 100 118"><g fill="#D8FF3C"><rect x="22.5" y="14" width="15" height="52" rx="7.5"/><rect x="40.5" y="4" width="15" height="62" rx="7.5"/><rect x="58.5" y="10" width="15" height="56" rx="7.5"/><rect x="76.25" y="26" width="13.5" height="44" rx="6.75"/><rect x="22.5" y="46" width="68" height="70" rx="28"/><rect x="-7.5" y="-48" width="15" height="54" rx="7.5" transform="translate(32 96) rotate(-40)"/></g></svg></div>
+      <p><b>Gesto firma: mantener la palma.</b> Frenar no es un tap que se escapa: apoyas el dedo y la palma se llena de lima en 1 segundo, con vibración. Es el mismo gesto en la app, en el aviso de Telegram y en la landing.</p></div>
+    <div class="fit">
+      <div><b>Funciona mejor para</b><strong>Ambos, sobre todo Don Julio.</strong> El ícono se explica solo; Camila lo lleva como sticker en su laptop.</div>
+      <div class="risk"><b>Riesgo principal</b><strong>Azul = categoría.</strong> Sin la mano al frente se parece a Mercado Pago o a cualquier fintech. La palma también puede leerse como «prohibido».</div>
+    </div>
+  </div>
+</div>
+</body></html>

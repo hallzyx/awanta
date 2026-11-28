@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Awanta · 02 Chicha</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+:root{--neg:#0B0A10;--neg2:#16141F;--ama:#FFE81A;--mag:#FF2A93;--ver:#19F28C;--tiz:#F6F4FF;--gris:#A9A6B8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;background:var(--neg);color:var(--tiz);font-family:'Archivo',sans-serif;overflow:hidden;position:relative}
+.anton{font-family:'Anton',sans-serif;font-weight:400}
+.bands{position:absolute;left:0;right:0;bottom:0;height:22px;display:grid;grid-template-rows:1fr 1fr 1fr}
+.bands i:nth-child(1){background:var(--ama)}.bands i:nth-child(2){background:var(--mag)}.bands i:nth-child(3){background:var(--ver)}
+.board{position:absolute;inset:0 0 22px 0;padding:56px 72px;display:grid;grid-template-columns:600px 430px 1fr;gap:60px}
+.eyebrow{font:700 16px 'Archivo';font-stretch:125%;letter-spacing:.12em;text-transform:uppercase;color:var(--gris)}
+.eyebrow.c{color:var(--ver)}
+.title{position:relative;margin:14px 0 10px -4px;height:200px}
+.title svg{display:block}
+.idea{font:800 34px/1.08 'Archivo';font-stretch:112%;text-transform:uppercase;max-width:580px}
+.idea em{font-style:normal;color:var(--ama)}
+.feel{margin-top:18px;font-size:19px;line-height:1.45;color:#CFCCDD;max-width:560px}
+.feel b{color:var(--tiz)}
+.sect{margin-top:28px}
+.sect .eyebrow{margin-bottom:12px}
+.pal{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr 1fr;gap:0;border:2px solid #2B2838}
+.sw{height:104px;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;font:700 14px 'Archivo';font-stretch:100%}
+.sw small{display:block;font:500 13px 'Archivo';opacity:.9}
+.why{margin-top:12px;font-size:17.5px;line-height:1.45;color:#BDBACB}
+.type{display:flex;gap:26px;align-items:center}
+.type .big{font:400 118px/0.95 'Anton';color:var(--ama)}
+.type .meta{font-size:17px;line-height:1.5;color:#BDBACB}
+.type .meta b{color:var(--tiz)}
+.type .wide{font:800 22px 'Archivo';font-stretch:125%;text-transform:uppercase;margin-top:6px;color:var(--mag)}
+
+.phone{width:420px;height:880px;margin-top:44px;border-radius:58px;background:#000;padding:12px;box-shadow:0 0 0 2px #2B2838,14px 14px 0 0 var(--mag)}
+.scr{width:100%;height:100%;border-radius:47px;background:var(--neg);overflow:hidden;position:relative;padding:18px 20px}
+.status{display:flex;justify-content:space-between;font:700 15px 'Archivo';padding:2px 12px 0}
+.tape{margin:14px -20px 0;background:var(--ver);color:#03140B;font:800 14px 'Archivo';font-stretch:120%;letter-spacing:.06em;text-transform:uppercase;padding:7px 20px;white-space:nowrap;overflow:hidden}
+.bal-l{margin-top:22px;font:800 14px 'Archivo';font-stretch:125%;letter-spacing:.1em;text-transform:uppercase;color:var(--gris)}
+.bal{font:400 88px/0.95 'Anton';color:var(--ama);margin-top:6px;letter-spacing:.005em}
+.bal small{font:800 20px 'Archivo';font-stretch:120%;color:var(--tiz);margin-left:8px;letter-spacing:.04em}
+.today{font:600 15px 'Archivo';color:var(--ver);margin-top:8px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.act{height:64px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:800 17px 'Archivo';font-stretch:115%;text-transform:uppercase;letter-spacing:.02em}
+.act.a{background:var(--tiz);color:var(--neg)}.act.b{background:var(--neg2);border:2px solid #34304A}
+.act.c{grid-column:span 2;background:transparent;border:2px solid var(--ver);color:var(--ver);height:54px}
+.wait{margin-top:16px;border-radius:16px;background:var(--mag);color:#170612;padding:16px 18px 18px}
+.wait .t{font:800 14px 'Archivo';font-stretch:125%;letter-spacing:.08em;text-transform:uppercase}
+.wait .cd{font:400 68px/1 'Anton';margin-top:8px;letter-spacing:.01em}
+.wait .cd small{font:800 15px 'Archivo';font-stretch:110%;letter-spacing:.04em;margin-left:6px;vertical-align:middle}
+.wait .d{font:600 15px/1.35 'Archivo';margin-top:8px}
+.wait .btn{margin-top:14px;height:56px;border-radius:12px;background:var(--neg);color:var(--ama);display:flex;align-items:center;justify-content:center;font:400 26px 'Anton';letter-spacing:.03em}
+.mov{margin-top:14px}
+.mov .r{display:flex;justify-content:space-between;padding:10px 2px;border-top:2px solid #232030;font:600 15px 'Archivo'}
+.mov .r b{font-weight:800}
+
+.tab{position:absolute;left:20px;right:20px;bottom:20px;display:flex;justify-content:space-around;font:800 13px 'Archivo';font-stretch:120%;letter-spacing:.06em;color:#7D7990;border-top:2px solid #232030;padding-top:14px}.tab .on{color:#FFE81A}
+.right{display:flex;flex-direction:column;gap:22px}
+.logos{display:flex;gap:20px;align-items:center}
+.logos .wm{height:112px;display:block}
+.logos .ic{width:112px;height:112px}
+.poster{position:relative;border-radius:6px;overflow:hidden;background:var(--neg2);border:2px solid #2B2838}
+.poster .bar{height:32px;display:flex;align-items:center;gap:7px;padding:0 12px;border-bottom:2px solid #2B2838}
+.poster .bar i{width:10px;height:10px;border-radius:50%;background:#3A3650}
+.poster .bar span{margin-left:10px;font:600 13px 'Archivo';color:#8E8AA3}
+.poster .in{padding:22px 28px 24px;display:grid;grid-template-columns:1fr 150px;gap:16px;align-items:end}
+.poster h2{font:400 82px/0.9 'Anton';text-transform:uppercase;letter-spacing:.005em}
+.poster h2 .y{color:var(--ama)}.poster h2 .m{color:var(--mag)}
+.poster p{font:600 17px/1.4 'Archivo';color:#CFCCDD;margin-top:12px}
+.poster .cta{margin-top:16px;display:inline-block;background:var(--ver);color:#03140B;font:800 16px 'Archivo';font-stretch:115%;text-transform:uppercase;padding:13px 18px;border-radius:8px}
+.poster .badge{width:150px;height:150px;border-radius:50%;background:var(--ama);color:var(--neg);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);text-align:center;font:800 14px/1.15 'Archivo';font-stretch:120%;text-transform:uppercase}
+.poster .badge b{font:400 40px/1 'Anton';display:block}
+.sig{display:grid;grid-template-columns:176px 1fr;gap:20px;align-items:center}
+.sig .stamp{height:110px;background:var(--neg2);border:2px solid #2B2838;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-3deg)}
+.sig .stamp b{font:400 40px/1 'Anton';color:var(--mag)}
+.sig .stamp span{white-space:nowrap;font:800 12px 'Archivo';font-stretch:125%;letter-spacing:.1em;color:var(--gris);margin-top:4px}
+.sig p{font-size:18.5px;line-height:1.45;color:#CFCCDD}
+.sig p b{color:var(--tiz)}
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fit div{border-top:3px solid var(--ver);padding-top:12px;font-size:17.5px;line-height:1.42;color:#CFCCDD}
+.fit div.risk{border-color:var(--mag)}
+.fit div b{display:block;font:800 14px 'Archivo';font-stretch:125%;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;color:var(--tiz)}
+.fit div strong{color:var(--tiz)}
+</style></head>
+<body>
+<div class="bands"><i></i><i></i><i></i></div>
+<div class="board">
+  <div>
+    <div class="eyebrow">Awanta · Territorio 02 / 05</div>
+    <div class="title">
+      <svg width="600" height="226" viewBox="0 0 600 226" aria-label="Chicha">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE81A"/><stop offset=".45" stop-color="#FFE81A"/><stop offset=".45" stop-color="#FF2A93"/><stop offset="1" stop-color="#FF2A93"/></linearGradient></defs>
+      </svg>
+      <div class="anton" style="position:absolute;left:0;top:-8px;font-size:206px;line-height:1;letter-spacing:.01em;color:#19F28C;transform:translate(10px,10px)">CHICHA</div>
+      <div class="anton" style="position:absolute;left:0;top:-8px;font-size:206px;line-height:1;letter-spacing:.01em;background:linear-gradient(180deg,#FFE81A 0 47%,#FF2A93 47% 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px #0B0A10">CHICHA</div>
+    </div>
+    <p class="idea">Suena a calle, <em>cuida como bóveda.</em> El afiche chicha convertido en sistema financiero.</p>
+    <p class="feel"><b>En 3 segundos:</b> energía, orgullo, imposible de ignorar. «Esto es de acá». La única wallet que se reconoce desde el otro lado de la calle.</p>
+    <div class="sect">
+      <div class="eyebrow">Paleta</div>
+      <div class="pal">
+        <div class="sw" style="background:#0B0A10;color:#F6F4FF">#0B0A10<small>Negro pista · dom.</small></div>
+        <div class="sw" style="background:#FFE81A;color:#0B0A10">#FFE81A<small>Amarillo flúor</small></div>
+        <div class="sw" style="background:#FF2A93;color:#170612">#FF2A93<small>Magenta flúor</small></div>
+        <div class="sw" style="background:#19F28C;color:#03140B">#19F28C<small>Verde flúor</small></div>
+        <div class="sw" style="background:#F6F4FF;color:#0B0A10">#F6F4FF<small>Tiza</small></div>
+      </div>
+      <p class="why">Negro para que los flúor vibren sin cansar. Amarillo = tu plata; magenta = lo que espera y se puede frenar; verde = modo práctica y lo que ya llegó. Cada color tiene un trabajo, nunca decora.</p>
+    </div>
+    <div class="sect">
+      <div class="eyebrow">Tipografía</div>
+      <div class="type"><div class="big">AW!</div>
+        <div class="meta"><b>Anton</b> montos, gritos, titulares<br><b>Archivo</b> (ancho variable) interfaz y textos
+          <div class="wide">Lo grande espera</div></div></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="tape">Modo práctica · plata de prueba · Modo práctica · plata</div>
+      <div class="bal-l">Tu baúl · USDC</div>
+      <div class="bal">$2,140.50</div>
+      <div class="today">Al toque hoy: $200 disponibles</div>
+      <div class="acts">
+        <div class="act a">Guardar</div><div class="act b">Sacar</div>
+        <div class="act c">Poner todo a salvo</div>
+      </div>
+      <div class="wait">
+        <div class="t">¡Aguanta! Retiro en espera</div>
+        <div class="cd">21:14:08</div>
+        <div class="d">para que salgan <b>$1,000.00</b> hacia 7xQp…9fK2 · sáb 29, 6:40 p. m.</div>
+        <div class="btn">¡NO FUI YO! FRENAR</div>
+      </div>
+      <div class="mov">
+        <div class="r"><span>Cliente Madrid</span><b style="color:#19F28C">+$850.00</b></div>
+        <div class="r"><span>Retiro al toque</span><b>−$20.00</b></div>
+      </div>
+      <div class="tab"><span class="on">BAÚL</span><span>MOVIMIENTOS</span><span>MI PATA</span></div>
+    </div></div>
+  </div>
+
+  <div class="right">
+    <div><div class="eyebrow c" style="margin-bottom:12px">Wordmark y app</div>
+      <div class="logos"><img class="wm" src="../svg/02-chicha-wordmark.svg" alt="Wordmark ¡AWANTA!"><img class="ic" src="../svg/02-chicha-icono.svg" alt="Ícono ¡A!"></div></div>
+    <div><div class="eyebrow c" style="margin-bottom:12px">Hero de la landing</div>
+      <div class="poster"><div class="bar"><i></i><i></i><i></i><span>awanta.app</span></div>
+        <div class="in"><div>
+          <h2><span class="y">¡Awanta!</span><br>Lo grande<br><span class="m">espera.</span></h2>
+          <p>Lo chico sale al toque. Lo grande espera, y tú o tu pata de confianza lo pueden frenar.</p>
+          <span class="cta">Practica gratis, sin plata real</span></div>
+          <div class="badge"><b>24 H</b>para<br>pensarlo</div>
+        </div></div></div>
+    <div class="sig"><div class="stamp"><b>¡FRENADO!</b><span>RECIBO · DEVNET</span></div>
+      <p><b>Gesto firma: el afiche-recibo.</b> Cada momento clave (retiro frenado, plata puesta a salvo) se vuelve un afiche chicha que puedes compartir por WhatsApp, con su prueba on-chain. La marca se difunde sola.</p></div>
+    <div class="fit">
+      <div><b>Funciona mejor para</b><strong>Don Julio</strong> y el boca a boca. Lo entiende de lejos, letra enorme, cero jerga. Camila lo ama como cultura, quizá no como bóveda.</div>
+      <div class="risk"><b>Riesgo principal</b><strong>Casino cripto o fiesta.</strong> Puede restar seriedad para guardar $5,000. Y es oficio de rotulistas reales: hay que colaborar con uno, no copiarlo.</div>
+    </div>
+  </div>
+</div>
+</body></html>

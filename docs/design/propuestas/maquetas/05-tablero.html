@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Awanta · 05 Tablero</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--alu:#D7DAD9;--alu2:#E7E9E8;--alu3:#C5C9C8;--car:#16181B;--roj:#FF2E25;--led:#2BD66B;--mut:#5B6166;--hair:#B4B9B8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;background:linear-gradient(180deg,#DFE2E1,#CDD1D0);color:var(--car);font-family:'Geist',sans-serif;overflow:hidden;position:relative}
+.mono{font-family:'Geist Mono',monospace}
+.screws i{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#F2F3F3,#A9AEAD);box-shadow:inset 0 0 0 1px #9CA1A0}
+.screws i:after{content:"";position:absolute;left:3px;right:3px;top:6px;height:2px;background:#8C9190;transform:rotate(35deg)}
+.board{position:absolute;inset:0;padding:60px 72px;display:grid;grid-template-columns:600px 430px 1fr;gap:62px}
+.eyebrow{font:500 14px 'Geist Mono';letter-spacing:.08em;text-transform:uppercase;color:var(--mut);display:flex;gap:10px;align-items:center}
+.eyebrow b{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:22px;border-radius:4px;background:var(--car);color:var(--alu2);font-weight:500;font-size:12px;padding:0 6px}
+h1{font:600 168px/0.86 'Geist';letter-spacing:-.065em;margin:22px 0 24px -8px}
+h1 span{color:var(--roj)}
+.idea{font:500 36px/1.1 'Geist';letter-spacing:-.03em;max-width:580px}
+.idea em{font-style:normal;color:var(--mut)}
+.feel{margin-top:20px;font-size:19px;line-height:1.5;color:#3A3F44;max-width:560px}
+.feel b{color:var(--car);font-weight:600}
+.sect{margin-top:30px}
+.sect .eyebrow{margin-bottom:12px}
+.pal{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:10px}
+.sw{height:100px;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end;font:500 14px 'Geist Mono';box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 0 rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.08)}
+.sw small{display:block;font:400 13px 'Geist';opacity:.85}
+.why{margin-top:12px;font-size:17.5px;line-height:1.48;color:#3A3F44}
+.type{display:flex;gap:26px;align-items:center}
+.type .big{font:600 108px/0.9 'Geist';letter-spacing:-.06em}
+.type .meta{font-size:17px;line-height:1.5;color:#3A3F44}
+.type .meta b{color:var(--car);font-weight:600}
+.type .s{font:500 20px 'Geist Mono';color:var(--roj);margin-top:6px}
+
+.phone{width:420px;height:880px;margin-top:38px;border-radius:58px;background:linear-gradient(145deg,#2A2D31,#0F1113);padding:12px;box-shadow:0 30px 60px rgba(40,44,48,.35),inset 0 1px 0 rgba(255,255,255,.2)}
+.scr{width:100%;height:100%;border-radius:47px;background:#ECEEED;overflow:hidden;position:relative;padding:18px 20px}
+.status{display:flex;justify-content:space-between;font:600 15px 'Geist';padding:2px 12px 0}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.ledl{display:flex;align-items:center;gap:8px;font:500 12.5px 'Geist Mono';letter-spacing:.06em;text-transform:uppercase;background:var(--car);color:#E7E9E8;border-radius:6px;padding:6px 10px}
+.ledl i{width:8px;height:8px;border-radius:50%;background:var(--led);box-shadow:0 0 8px var(--led)}
+.hdr .id{font:500 12.5px 'Geist Mono';color:var(--mut)}
+.mod{background:#F7F8F7;border-radius:18px;padding:16px 16px;margin-top:12px;box-shadow:0 0 0 1px #D2D6D5,0 1px 0 #fff inset}
+.lab{font:500 12px 'Geist Mono';letter-spacing:.06em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between}
+.bal{font:600 66px/1 'Geist';letter-spacing:-.055em;margin-top:8px}
+.bal span{color:#9AA0A4}
+.today{display:flex;gap:4px;margin-top:12px}
+.today i{flex:1;height:8px;border-radius:2px;background:var(--led)}
+.today i.o{background:#D3D7D6}
+.todayt{font:500 13px 'Geist Mono';color:var(--mut);margin-top:6px}
+.keys{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.key{height:70px;border-radius:14px;background:linear-gradient(180deg,#FAFBFA,#E4E7E6);box-shadow:0 0 0 1px #C9CDCC,0 3px 0 #BFC3C2;display:flex;flex-direction:column;justify-content:space-between;padding:9px 11px;font:600 14px 'Geist'}
+.key small{font:500 11px 'Geist Mono';color:var(--mut)}
+.key.dk{background:linear-gradient(180deg,#2B2E32,#16181B);color:#EEF0EF;box-shadow:0 0 0 1px #0B0C0D,0 3px 0 #000}
+.key.dk small{color:#9AA0A4}
+.wait .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
+.wait .amt{font:600 36px 'Geist';letter-spacing:-.04em}
+.wait .cd{font:500 26px 'Geist Mono';color:var(--car)}
+.seg{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin-top:10px}
+.seg i{height:16px;border-radius:2px;background:#D3D7D6}
+.seg i.on{background:var(--car)}
+.wait .d{font:400 13.5px 'Geist Mono';color:var(--mut);margin-top:8px}
+.redkey{margin-top:14px;height:64px;border-radius:16px;background:linear-gradient(180deg,#FF4A40,#E5221A);box-shadow:0 0 0 1px #B81911,0 4px 0 #A3150E,0 10px 18px rgba(229,34,26,.35);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font:600 18px 'Geist';letter-spacing:-.01em}
+.redkey i{width:14px;height:14px;border-radius:3px;background:#fff}
+.tab{position:absolute;left:20px;right:20px;bottom:20px;display:flex;justify-content:space-around;font:500 13px 'Geist Mono';text-transform:uppercase;color:#80878B;border-top:1px solid #D2D6D5;padding-top:14px}
+.tab .on{color:var(--car)}
+
+.right{display:flex;flex-direction:column;gap:24px}
+.logos{display:flex;gap:22px;align-items:center}
+.logos .wm{height:100px;display:block;border-radius:12px;box-shadow:0 0 0 1px #BFC3C2}
+.logos .ic{width:118px;height:118px;filter:drop-shadow(0 12px 18px rgba(40,44,48,.3))}
+.hero{border-radius:16px;overflow:hidden;background:#F2F3F2;box-shadow:0 0 0 1px #BFC3C2,0 20px 40px rgba(40,44,48,.15)}
+.hero .bar{height:34px;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid #D2D6D5}
+.hero .bar i{width:10px;height:10px;border-radius:50%;background:#C9CDCC}
+.hero .bar span{margin-left:10px;font:500 13px 'Geist Mono';color:var(--mut)}
+.hero .in{padding:26px 30px 28px;display:grid;grid-template-columns:1fr 150px;gap:18px;align-items:center}
+.hero h2{font:600 64px/0.95 'Geist';letter-spacing:-.055em}
+.hero h2 span{color:var(--roj)}
+.hero p{font:400 17.5px/1.45 'Geist';color:#3A3F44;margin-top:14px}
+.hero .cta{display:flex;gap:12px;margin-top:18px;align-items:center}
+.hero .cta b{background:var(--car);color:#F2F3F2;border-radius:12px;padding:13px 18px;font:600 16px 'Geist'}
+.hero .cta span{font:500 13px 'Geist Mono';color:var(--mut)}
+.sig{display:grid;grid-template-columns:130px 1fr;gap:22px;align-items:center}
+.sig .k{width:130px;height:96px;border-radius:22px;background:linear-gradient(180deg,#FF4A40,#E5221A);box-shadow:0 0 0 1px #B81911,0 7px 0 #A3150E,0 16px 26px rgba(229,34,26,.35);display:flex;align-items:center;justify-content:center}
+.sig .k i{width:26px;height:26px;border-radius:5px;background:#fff}
+.sig p{font-size:18.5px;line-height:1.45;color:#3A3F44}
+.sig p b{color:var(--car);font-weight:600}
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fit div{border-top:2px solid var(--car);padding-top:12px;font-size:17.5px;line-height:1.42;color:#3A3F44}
+.fit div.risk{border-color:var(--roj)}
+.fit div b{display:block;font:500 13px 'Geist Mono';letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;color:var(--mut)}
+.fit div strong{color:var(--car);font-weight:600}
+</style></head>
+<body>
+<div class="screws"><i style="left:24px;top:24px"></i><i style="right:24px;top:24px"></i><i style="left:24px;bottom:24px"></i><i style="right:24px;bottom:24px"></i></div>
+<div class="board">
+  <div>
+    <div class="eyebrow"><b>05</b> Awanta · Territorio 05 / 05</div>
+    <h1>Tablero<span>.</span></h1>
+    <p class="idea">Tu plata con controles de verdad: <em>una perilla para tus reglas y una tecla roja para frenar.</em></p>
+    <p class="feel"><b>En 3 segundos:</b> precisión y control. «Esto es un instrumento, no una app más». Diseño industrial tipo Braun, aplicado a una wallet.</p>
+    <div class="sect">
+      <div class="eyebrow"><b>A</b> Paleta</div>
+      <div class="pal">
+        <div class="sw" style="background:#D7DAD9">#D7DAD9<small>Aluminio · dom.</small></div>
+        <div class="sw" style="background:#16181B;color:#E7E9E8">#16181B<small>Carbón</small></div>
+        <div class="sw" style="background:#FF2E25;color:#fff">#FF2E25<small>Tecla roja</small></div>
+        <div class="sw" style="background:#2BD66B;color:#062813">#2BD66B<small>LED</small></div>
+      </div>
+      <p class="why">Neutro industrial para que nada compita con lo único que importa: el rojo existe solo en la tecla de freno. El LED verde dice «encendido / modo práctica», como en un equipo de audio. Claro, mate y sin brillo cripto.</p>
+    </div>
+    <div class="sect">
+      <div class="eyebrow"><b>B</b> Tipografía</div>
+      <div class="type"><div class="big">Aa</div>
+        <div class="meta"><b>Geist</b> marca, saldo, interfaz<br><b>Geist Mono</b> rótulos, montos, tiempos
+          <div class="s">ESPERA 24H · 21:14:08</div></div></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="hdr"><div class="ledl"><i></i>Modo práctica · prueba</div><span class="id">EQUILIBRADO</span></div>
+      <div class="mod">
+        <div class="lab"><span>Baúl · USDC</span><span>devnet</span></div>
+        <div class="bal">$2,140<span>.50</span></div>
+        <div class="today"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="todayt">AL TOQUE HOY · $200 / $200</div>
+      </div>
+      <div class="keys">
+        <div class="key"><small>01</small>Guardar</div>
+        <div class="key"><small>02</small>Sacar</div>
+        <div class="key dk"><small>03</small>A salvo</div>
+      </div>
+      <div class="mod wait">
+        <div class="lab"><span>Retiro en espera</span><span style="color:#E5221A">● EN CURSO</span></div>
+        <div class="row"><span class="amt">$1,000.00</span><span class="cd">21:14:08</span></div>
+        <div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="d">→ 7xQp…9fK2 · SALE SÁB 29 18:40</div>
+        <div class="redkey"><i></i>Frenar retiro</div>
+      </div>
+      <div class="mod" style="display:flex;align-items:center;gap:16px;padding:12px 16px">
+        <svg width="64" height="64" viewBox="0 0 150 150" aria-label="Perilla"><g stroke="#16181B" stroke-width="6" stroke-linecap="round"><line x1="22" y1="112" x2="13" y2="119"/><line x1="75" y1="14" x2="75" y2="4"/><line x1="128" y1="112" x2="137" y2="119"/></g><circle cx="75" cy="78" r="56" fill="#16181B"/><line x1="75" y1="66" x2="75" y2="32" stroke="#FF2E25" stroke-width="12" stroke-linecap="round"/></svg>
+        <div><div class="lab"><span>Reglas</span></div><div style="font:600 18px Geist;margin-top:4px">Equilibrado</div><div style="font:400 12.5px 'Geist Mono';color:#5B6166;margin-top:2px">ESPERA 24H · FRENA: CONTADOR</div></div>
+      </div>
+      <div class="tab"><span class="on">Baúl</span><span>Registro</span><span>Reglas</span></div>
+    </div></div>
+  </div>
+
+  <div class="right">
+    <div><div class="eyebrow" style="margin-bottom:12px"><b>C</b> Wordmark y app</div>
+      <div class="logos"><img class="wm" src="../svg/05-tablero-wordmark.svg" alt="Wordmark awanta con perilla"><img class="ic" src="../svg/05-tablero-icono.svg" alt="Ícono perilla"></div></div>
+    <div><div class="eyebrow" style="margin-bottom:12px"><b>D</b> Hero de la landing</div>
+      <div class="hero"><div class="bar"><i></i><i></i><i></i><span>awanta.app</span></div>
+        <div class="in"><div>
+          <h2>Gasta al toque. Guarda con <span>freno.</span></h2>
+          <p>Lo pequeño sale al instante. Lo grande espera, y una tecla lo frena: tú o tu persona de confianza.</p>
+          <div class="cta"><b>Probar en Modo práctica</b><span>SOLANA · DEVNET</span></div></div>
+          <svg width="150" height="150" viewBox="0 0 150 150" aria-label="Perilla de presets">
+            <g stroke="#16181B" stroke-width="3" stroke-linecap="round"><line x1="22" y1="112" x2="13" y2="119"/><line x1="75" y1="12" x2="75" y2="2"/><line x1="128" y1="112" x2="137" y2="119"/></g>
+            <circle cx="75" cy="78" r="56" fill="#16181B"/><circle cx="75" cy="78" r="44" fill="none" stroke="#2A2D31" stroke-width="3"/>
+            <line x1="75" y1="66" x2="75" y2="32" stroke="#FF2E25" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+        </div></div></div>
+    <div class="sig"><div class="k"><i></i></div>
+      <p><b>Gesto firma: la tecla roja.</b> Un solo elemento rojo en todo el producto, con relieve, clic y vibración. Las reglas se ajustan con una perilla de tres posiciones (Flexible · Equilibrado · Estricto), no con números.</p></div>
+    <div class="fit">
+      <div><b>Funciona mejor para</b><strong>Camila</strong> y los jueces: se ve como producto premium. A Don Julio la tecla roja también le habla.</div>
+      <div class="risk"><b>Riesgo principal</b><strong>Se parece a Teenage Engineering o Nothing.</strong> El gris puede sentirse frío, y si el relieve se exagera parece un juguete.</div>
+    </div>
+  </div>
+</div>
+</body></html>

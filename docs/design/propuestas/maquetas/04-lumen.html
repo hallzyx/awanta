@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Awanta · 04 Lumen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap">
+<style>
+:root{--vb:#071F1A;--vb2:#0D2E27;--vb3:#123A31;--lum:#BFFFE6;--ace:#6F8C83;--ala:#FF4D3D;--txt:#D3E6DF}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;background:radial-gradient(1200px 900px at 72% 40%,#0C3028 0%,#071F1A 60%,#05150F 100%);color:var(--lum);font-family:'Hanken Grotesk',sans-serif;overflow:hidden;position:relative}
+.mi{font-family:'Michroma',sans-serif}
+.deco{position:absolute;left:-250px;top:430px;opacity:.5}
+.board{position:absolute;inset:0;padding:62px 72px;display:grid;grid-template-columns:600px 430px 1fr;gap:62px}
+.eyebrow{font:400 13px 'Michroma';letter-spacing:.22em;text-transform:uppercase;color:var(--ace)}
+h1{font:400 112px/1 'Michroma';letter-spacing:.06em;margin:26px 0 26px -4px;text-shadow:0 0 40px rgba(191,255,230,.35)}
+.idea{font:300 40px/1.12 'Hanken Grotesk';letter-spacing:-.01em;color:#EFFFF8;max-width:570px}
+.idea b{font-weight:600;color:var(--lum)}
+.feel{margin-top:20px;font-size:19.5px;line-height:1.5;color:var(--txt);max-width:560px}
+.feel b{color:#fff;font-weight:600}
+.sect{margin-top:30px}
+.sect .eyebrow{margin-bottom:14px}
+.pal{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:10px}
+.sw{height:100px;border-radius:50px 12px 12px 12px;padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end;font:600 14px 'Hanken Grotesk';border:1px solid #24493F}
+.sw small{display:block;font:400 13.5px 'Hanken Grotesk';opacity:.85}
+.why{margin-top:12px;font-size:17.5px;line-height:1.48;color:var(--txt)}
+.type{display:flex;gap:26px;align-items:center}
+.type .big{font:300 104px/0.9 'Hanken Grotesk';letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.type .meta{font-size:17px;line-height:1.5;color:var(--txt)}
+.type .meta b{color:#fff;font-weight:600}
+.type .s{font:400 15px 'Michroma';letter-spacing:.18em;color:var(--lum);margin-top:8px}
+
+.phone{width:420px;height:880px;margin-top:38px;border-radius:58px;background:#020A08;padding:12px;box-shadow:0 0 0 1px #24493F,0 40px 100px rgba(0,0,0,.6)}
+.scr{width:100%;height:100%;border-radius:47px;background:linear-gradient(180deg,#0B2A23,#071F1A 55%);overflow:hidden;position:relative;padding:18px 24px}
+.status{display:flex;justify-content:space-between;font:600 15px 'Hanken Grotesk';padding:2px 10px 0;color:#EFFFF8}
+.comp{white-space:nowrap;display:flex;align-items:center;gap:8px;margin-top:18px;font:400 11px 'Michroma';letter-spacing:.16em;color:var(--lum)}
+.comp i{width:8px;height:8px;border-radius:50%;background:var(--lum);box-shadow:0 0 10px var(--lum)}
+.comp span{color:var(--ace)}
+.bal-l{margin-top:28px;font:500 15px 'Hanken Grotesk';color:var(--ace);letter-spacing:.02em}
+.bal{font:300 80px/1 'Hanken Grotesk';letter-spacing:-.04em;margin-top:6px;color:#EFFFF8;font-variant-numeric:tabular-nums}
+.bal span{color:var(--ace)}
+.today{font:500 15px 'Hanken Grotesk';margin-top:10px;color:var(--txt)}
+.today b{color:var(--lum)}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:24px}
+.act{display:flex;flex-direction:column;align-items:center;gap:8px;font:500 14px 'Hanken Grotesk';color:var(--txt)}
+.act .c{width:66px;height:66px;border-radius:50%;border:1.5px solid #2B5A4E;display:flex;align-items:center;justify-content:center;background:var(--vb2)}
+.wait{position:relative;margin-top:24px;border-radius:26px;background:var(--vb2);border:1px solid #24493F;padding:18px;display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center}
+.wait .t{white-space:nowrap;font:400 10px 'Michroma';letter-spacing:.14em;color:var(--ace)}
+.wait .amt{font:400 34px/1 'Hanken Grotesk';letter-spacing:-.03em;color:#EFFFF8;margin-top:8px}
+.wait .d{font:400 14.5px/1.4 'Hanken Grotesk';color:var(--txt);margin-top:6px}
+.brake{grid-column:span 2;height:54px;border-radius:27px;border:1.5px solid var(--ala);color:#FF8A7E;display:flex;align-items:center;justify-content:center;gap:10px;font:600 16px 'Hanken Grotesk'}
+.brake i{width:10px;height:10px;border-radius:2px;background:var(--ala)}
+.mov{margin-top:16px}
+.mov .r{display:flex;justify-content:space-between;padding:11px 2px;border-top:1px solid #1B3E35;font:400 15px 'Hanken Grotesk';color:var(--txt)}
+.mov .r b{font-weight:500;color:#EFFFF8;font-variant-numeric:tabular-nums}
+.tab{position:absolute;left:24px;right:24px;bottom:22px;display:flex;justify-content:space-around;font:500 14px 'Hanken Grotesk';color:var(--ace);border-top:1px solid #1B3E35;padding-top:14px}
+.tab .on{color:var(--lum)}
+
+.right{display:flex;flex-direction:column;gap:24px}
+.logos{display:flex;gap:22px;align-items:center}
+.logos .wm{height:96px;display:block;border-radius:8px;border:1px solid #24493F}
+.logos .ic{width:118px;height:118px;filter:drop-shadow(0 0 24px rgba(191,255,230,.18))}
+.hero{border-radius:16px;overflow:hidden;background:#05150F;border:1px solid #24493F}
+.hero .bar{height:34px;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid #1B3E35}
+.hero .bar i{width:10px;height:10px;border-radius:50%;background:#1F4239}
+.hero .bar span{margin-left:10px;font:500 13px 'Hanken Grotesk';color:var(--ace)}
+.hero .in{padding:26px 30px 28px;display:grid;grid-template-columns:1fr 170px;gap:16px;align-items:center}
+.hero h2{font:300 58px/1.0 'Hanken Grotesk';letter-spacing:-.035em;color:#EFFFF8}
+.hero h2 b{font-weight:600;color:var(--lum)}
+.hero p{font:400 17.5px/1.45 'Hanken Grotesk';color:var(--txt);margin-top:14px}
+.hero .cta{display:flex;gap:12px;margin-top:18px;align-items:center}
+.hero .cta b{background:var(--lum);color:var(--vb);border-radius:30px;padding:13px 20px;font:700 16px 'Hanken Grotesk'}
+.hero .cta span{font:400 11px 'Michroma';letter-spacing:.14em;color:var(--ace)}
+.sig{display:grid;grid-template-columns:120px 1fr;gap:22px;align-items:center}
+.sig p{font-size:18.5px;line-height:1.45;color:var(--txt)}
+.sig p b{color:#fff;font-weight:600}
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fit div{border-top:1px solid #2B5A4E;padding-top:14px;font-size:17.5px;line-height:1.42;color:var(--txt)}
+.fit div b{display:block;font:400 11.5px 'Michroma';letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px;color:var(--lum)}
+.fit div.risk b{color:#FF8A7E}
+.fit div strong{color:#fff;font-weight:600}
+</style></head>
+<body>
+<svg class="deco" width="760" height="760" viewBox="0 0 760 760" aria-hidden="true">
+  <circle cx="380" cy="380" r="370" fill="none" stroke="#13392F" stroke-width="1.5"/>
+  <circle cx="380" cy="380" r="330" fill="none" stroke="#13392F" stroke-width="1"/>
+  <g stroke="#13392F" stroke-width="2">
+    <line x1="380" y1="10" x2="380" y2="50"/><line x1="750" y1="380" x2="710" y2="380"/><line x1="380" y1="750" x2="380" y2="710"/><line x1="10" y1="380" x2="50" y2="380"/>
+  </g>
+</svg>
+<div class="board">
+  <div>
+    <div class="eyebrow">Awanta · Territorio 04 / 05</div>
+    <h1>LUMEN</h1>
+    <p class="idea">El tiempo es la cerradura. <b>Una bóveda con reloj</b>, que brilla en la oscuridad mientras duermes.</p>
+    <p class="feel"><b>En 3 segundos:</b> calma de banca privada. «Alguien está mirando el reloj por mí». Precisión de relojería suiza, cero ruido cripto.</p>
+    <div class="sect">
+      <div class="eyebrow">Paleta</div>
+      <div class="pal">
+        <div class="sw" style="background:#071F1A;color:#BFFFE6">#071F1A<small>Verde bóveda · dom.</small></div>
+        <div class="sw" style="background:#BFFFE6;color:#071F1A">#BFFFE6<small>Lume</small></div>
+        <div class="sw" style="background:#6F8C83;color:#04110D">#6F8C83<small>Acero</small></div>
+        <div class="sw" style="background:#FF4D3D;color:#1A0503">#FF4D3D<small>Alarma</small></div>
+      </div>
+      <p class="why">El verde de las esferas de relojes de buceo y de los billetes viejos: dinero con oficio, no tecnología gritona. El lume (la pintura que brilla en las agujas) solo marca lo vivo: saldo, tiempo, acción. Alarma solo aparece para frenar.</p>
+    </div>
+    <div class="sect">
+      <div class="eyebrow">Tipografía</div>
+      <div class="type"><div class="big">21:14</div>
+        <div class="meta"><b>Michroma</b> marca y rótulos de esfera<br><b>Hanken Grotesk</b> saldo, interfaz, textos
+          <div class="s">TIEMPO DE ESPERA</div></div></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="comp"><i></i>MODO PRÁCTICA <span>· PLATA DE PRUEBA</span></div>
+      <div class="bal-l">En tu baúl · USDC</div>
+      <div class="bal">$2,140<span>.50</span></div>
+      <div class="today">Disponible al toque hoy: <b>$200.00</b></div>
+      <div class="acts">
+        <div class="act"><div class="c"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 3v15M5 12l6 6 6-6" stroke="#BFFFE6" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div>Guardar</div>
+        <div class="act"><div class="c"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 19V4M5 10l6-6 6 6" stroke="#BFFFE6" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div>Sacar</div>
+        <div class="act"><div class="c"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#BFFFE6" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="#BFFFE6"/></svg></div>Poner a salvo</div>
+      </div>
+      <div class="wait">
+        <svg width="132" height="132" viewBox="0 0 132 132" aria-label="Esfera de espera">
+          <circle cx="66" cy="66" r="56" fill="none" stroke="#1F4239" stroke-width="8"/>
+          <path d="M66 10 A56 56 0 0 1 116.6 42" fill="none" stroke="#BFFFE6" stroke-width="8" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #BFFFE6)"/>
+          <g stroke="#2B5A4E" stroke-width="2"><line x1="66" y1="22" x2="66" y2="28"/><line x1="110" y1="66" x2="104" y2="66"/><line x1="66" y1="110" x2="66" y2="104"/><line x1="22" y1="66" x2="28" y2="66"/></g>
+        </svg>
+                <div>
+          <div class="t">RETIRO EN ESPERA</div>
+          <div class="amt">$1,000.00</div>
+          <div class="d">a 7xQp…9fK2<br>sale en <b style="color:#EFFFF8">21 h 14 min</b><br>sáb 29 · 18:40</div>
+        </div>
+        <div style="position:absolute;left:18px;top:18px;width:132px;height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:300 30px/1 'Hanken Grotesk';color:#EFFFF8;letter-spacing:-.02em">21:14<span style="font:400 9px Michroma;letter-spacing:.14em;color:#6F8C83;margin-top:6px">H · MIN</span></div>
+        <div class="brake"><i></i>Frenar este retiro</div>
+      </div>
+      <div class="mov">
+        <div class="r"><span>Cliente Madrid</span><b>+$850.00</b></div>
+        <div class="r"><span>Retiro al toque</span><b>−$20.00</b></div>
+      </div>
+      <div class="tab"><span class="on">Baúl</span><span>Historial</span><span>Confianza</span></div>
+    </div></div>
+  </div>
+
+  <div class="right">
+    <div><div class="eyebrow" style="margin-bottom:14px">Wordmark y app</div>
+      <div class="logos"><img class="wm" src="../svg/04-lumen-wordmark.svg" alt="Wordmark AWANTA con esfera"><img class="ic" src="../svg/04-lumen-icono.svg" alt="Ícono esfera"></div></div>
+    <div><div class="eyebrow" style="margin-bottom:14px">Hero de la landing</div>
+      <div class="hero"><div class="bar"><i></i><i></i><i></i><span>awanta.app</span></div>
+        <div class="in"><div>
+          <h2>El tiempo trabaja <b>para ti.</b></h2>
+          <p>Cada retiro grande espera unas horas antes de salir. Ese rato es tu margen para frenarlo.</p>
+          <div class="cta"><b>Probar en Modo práctica</b><span>SOLANA</span></div></div>
+          <svg width="170" height="170" viewBox="0 0 170 170" aria-label="Esfera"><circle cx="85" cy="85" r="72" fill="none" stroke="#1F4239" stroke-width="12"/><path d="M85 13 A72 72 0 1 1 16 106" fill="none" stroke="#BFFFE6" stroke-width="12" stroke-linecap="round" style="filter:drop-shadow(0 0 10px #BFFFE6)"/><line x1="85" y1="85" x2="85" y2="40" stroke="#EFFFF8" stroke-width="3" stroke-linecap="round"/><line x1="85" y1="85" x2="120" y2="98" stroke="#FF4D3D" stroke-width="2" stroke-linecap="round"/><circle cx="85" cy="85" r="5" fill="#EFFFF8"/></svg>
+        </div></div></div>
+    <div class="sig">
+      <svg width="120" height="120" viewBox="0 0 120 120" aria-label="Bisel que se cierra"><circle cx="60" cy="60" r="50" fill="none" stroke="#1F4239" stroke-width="9"/><path d="M60 10 A50 50 0 1 1 15 82" fill="none" stroke="#BFFFE6" stroke-width="9" stroke-linecap="round" style="filter:drop-shadow(0 0 8px #BFFFE6)"/><circle cx="60" cy="60" r="5" fill="#BFFFE6"/></svg>
+      <p><b>Gesto firma: el bisel que se cierra.</b> Todo retiro grande es una esfera que se va llenando de lume. Mientras no se cierre, puedes frenar. Arriba, en el saldo, una aguja de segundos late suave: el sistema está despierto.</p></div>
+    <div class="fit">
+      <div><b>Mejor para</b><strong>Camila.</strong> Cobra en dólares y quiere sentir que su colchón vale. Es la propuesta más «aspiracional» y más tranquila de las cinco.</div>
+      <div class="risk"><b>Riesgo</b><strong>Frío y lejano.</strong> Puede parecer marca de relojes o banca suiza, poco peruana. Verde y rojo juntos: siempre con texto, nunca solo color.</div>
+    </div>
+  </div>
+</div>
+</body></html>
