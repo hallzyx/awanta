@@ -65,7 +65,13 @@ export function PresetDial({
   return (
     <div className="ma-dial">
       <div className="ma-dial__knob">
-        <Knob turn={p.giro} />
+        <Knob
+          turn={p.giro}
+          onPick={(g) => {
+            const id = PRESET_ORDER.find((k) => PRESETS[k].giro === g);
+            if (id && id !== value) onChange(id);
+          }}
+        />
       </div>
       <div className="ma-dial__seg" role="radiogroup" aria-labelledby={labelledBy}>
         {PRESET_ORDER.map((id, i) => (

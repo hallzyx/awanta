@@ -2317,3 +2317,18 @@ a.ma-knobrow:hover {
     animation: none;
   }
 }
+
+/* Perilla que se gira con el dedo o el mouse (Knob con onPick). */
+.m-knob--drag {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.m-knob--drag[data-dragging="true"] {
+  cursor: grabbing;
+}
+.m-knob--drag[data-dragging="true"] .m-knob__turn {
+  transition: none;
+}

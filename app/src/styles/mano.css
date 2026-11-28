@@ -1831,3 +1831,19 @@ html:has(.mano) {
     display: none;
   }
 }
+
+/* Perilla que se gira con el dedo o el mouse (Knob con onPick). */
+.m-knob--drag {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.m-knob--drag[data-dragging="true"] {
+  cursor: grabbing;
+}
+/* Mientras se arrastra, la aguja sigue al puntero sin rebote. */
+.m-knob--drag[data-dragging="true"] .m-knob__turn {
+  transition: none;
+}

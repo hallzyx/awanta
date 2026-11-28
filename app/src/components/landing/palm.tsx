@@ -40,30 +40,8 @@ export function AppIcon({ className = "" }: { className?: string }) {
   );
 }
 
-/**
- * La perilla de reglas: disco tinta con indicador-cápsula lima (misma forma que un dedo).
- * `turn` en grados: −60 Tranquilo · 0 Equilibrado · 60 Estricto.
- */
-export function Knob({ className = "", turn = 0 }: { className?: string; turn?: number }) {
-  const ticks = [
-    { a: -60, d: "M19.6 48 L10.9 43" },
-    { a: 0, d: "M75 16 L75 6" },
-    { a: 60, d: "M130.4 48 L139.1 43" },
-  ];
-  return (
-    <svg viewBox="0 0 150 150" className={className} aria-hidden="true" focusable="false">
-      <g stroke="var(--m-tinta)" strokeWidth="8" strokeLinecap="round">
-        {ticks.map((t) => (
-          <path key={t.a} d={t.d} opacity={t.a === turn ? 1 : 0.28} />
-        ))}
-      </g>
-      <circle cx="75" cy="80" r="58" fill="var(--m-tinta)" />
-      <g className="m-knob__turn" style={{ transform: `rotate(${turn}deg)` }}>
-        <rect x="67" y="30" width="16" height="44" rx="8" fill="var(--m-lima)" />
-      </g>
-    </svg>
-  );
-}
+// La perilla vive en knob.tsx (componente de cliente: se puede girar con el dedo o el mouse).
+export { Knob } from "./knob";
 
 /**
  * Cuerda de quipu: una línea fina y un nudo abierto que marca el avance de una espera.

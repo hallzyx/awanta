@@ -34,7 +34,14 @@ export function PresetsDial() {
   return (
     <div className="m-dial" data-reveal>
       <div className="m-dial__control">
-        <Knob className="m-dial__knob" turn={p.giro} />
+        <Knob
+          className="m-dial__knob"
+          turn={p.giro}
+          onPick={(g) => {
+            const k = PRESET_ORDER.find((x) => PRESETS[x].giro === g);
+            if (k) choose(k);
+          }}
+        />
         <div className="m-dial__seg" role="radiogroup" aria-label={r.grupo} onKeyDown={onKey}>
           {PRESET_ORDER.map((k) => (
             <button
