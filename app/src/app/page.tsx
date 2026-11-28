@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AwantaLogo, AwantaSymbol, Hourglass } from "@/components/brand";
 import {
-  IconBell,
+  IconBook,
   IconCheck,
   IconCode,
   IconExternal,
@@ -48,9 +48,11 @@ export default function Landing() {
 
       {/* Rótulo de honestidad, siempre visible arriba */}
       <div role="note" className="bg-practica-100 text-practica-700">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 px-4 py-2 text-center text-xs font-semibold">
-          <span className="chip-dot" aria-hidden="true" />
-          <span>{L.ribbon}</span>
+        <div className="mx-auto max-w-6xl px-4 py-2 text-center text-xs font-semibold">
+          <span>
+            <span className="chip-dot mr-2 align-middle" aria-hidden="true" />
+            {L.ribbon}
+          </span>{" "}
           <a href="#modo-practica" className="inline-flex min-h-touch items-center underline underline-offset-[3px] sm:min-h-0">
             {L.ribbonLink}
           </a>
@@ -163,7 +165,7 @@ export default function Landing() {
                         <span className="chip chip-safe">{L.pasos.ejemploChico.label}</span>
                       </div>
                       <div className="flex items-center justify-between gap-2 rounded-md bg-espera-100 px-3 py-2">
-                        <span className="num font-bold">{L.pasos.ejemploGrande.monto}</span>
+                        <span className="num whitespace-nowrap font-bold">{L.pasos.ejemploGrande.monto}</span>
                         <span className="text-right text-xs font-semibold text-espera-700">{L.pasos.ejemploGrande.label}</span>
                       </div>
                     </div>
@@ -322,7 +324,7 @@ export default function Landing() {
                 {L.confianza.items.map((it, i) => (
                   <Reveal as="li" key={it.titulo} delay={i * 120} className="flex gap-4">
                     <span className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-white/10 text-espera-300">
-                      {i === 0 ? <IconCode /> : i === 1 ? <IconBell /> : <IconReceipt />}
+                      {i === 0 ? <IconCode /> : i === 1 ? <IconBook /> : <IconReceipt />}
                     </span>
                     <div>
                       <h3 className="text-xl font-semibold">{it.titulo}</h3>
@@ -428,7 +430,7 @@ export default function Landing() {
         {/* ---------------- CTA FINAL ---------------- */}
         <section aria-labelledby="final-title" className="px-4 py-16 sm:px-6 md:py-24">
           <div className="relative mx-auto max-w-6xl overflow-hidden rounded-xl bg-calma-700 px-6 py-14 text-center text-arena-50 sm:px-12">
-            <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -right-10 opacity-15">
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-16 opacity-10 sm:-bottom-16 sm:-right-10">
               <Hourglass size={260} duration={10} />
             </div>
             <div className="relative mx-auto max-w-2xl">

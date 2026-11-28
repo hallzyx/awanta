@@ -41,7 +41,7 @@ export function LandingDemo() {
     <figure className="relative mx-auto w-full max-w-[380px]">
       <div
         aria-hidden="true"
-        className="absolute -inset-6 -z-10 rounded-[48px] bg-[radial-gradient(circle_at_50%_40%,#DDEDE8,transparent_70%)]"
+        className="absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(closest-side,#DDEDE8,transparent)] blur-2xl"
       />
       <div className="rounded-[28px] border border-arena-200 bg-arena-50 p-5 shadow-3">
         <div className="flex items-center justify-between">

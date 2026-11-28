@@ -94,7 +94,7 @@ export const landing = {
       {
         hora: "11:43 p. m.",
         titulo: "Toca «No fui yo, frenar» y pone todo a salvo",
-        cuerpo: "Los 2,480 USDC llegan a «Mi Binance», la cuenta que eligió en la mañana. Nadie podía cambiar ese destino de golpe.",
+        cuerpo: "Los 1,980 USDC que quedaban llegan a «Mi Binance», la cuenta que eligió en la mañana. Nadie podía cambiar ese destino de golpe.",
         tono: "frenar",
       },
     ],

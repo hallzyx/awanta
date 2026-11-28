@@ -25,7 +25,6 @@ function Welcome() {
     if (params.get("probar") === "1" && !auto.current) {
       auto.current = true;
       // Desde la landing: entra directo al baúl de práctica.
-       
       void probar();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

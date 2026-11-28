@@ -73,7 +73,7 @@ export function HoldButton({
     <div className="grid gap-2">
       <button
         type="button"
-        className="btn btn-stop hold min-h-hold flex-col gap-0 leading-tight"
+        className="btn btn-stop hold min-h-hold hover:bg-frenar-600 flex-col gap-0 leading-tight"
         data-holding={holding}
         disabled={disabled}
         aria-describedby={helpId}

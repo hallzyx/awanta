@@ -134,8 +134,8 @@ function ReceiptView() {
             <div className="flex items-center justify-between gap-4">
               <dt className="text-tinta-700">{t.p6.codigo}</dt>
               <dd className="flex items-center gap-1">
-                <span className="num font-mono text-sm font-semibold">
-                  {r.id.slice(0, 7)}…{r.id.slice(-3)}
+                <span className="num whitespace-nowrap font-mono text-sm font-semibold">
+                  …{r.id.slice(-6)}
                 </span>
                 {!publico && (
                   <button
