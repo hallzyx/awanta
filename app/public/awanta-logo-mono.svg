@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="236" height="64" role="img" aria-labelledby="t" fill="currentColor">
+  <title id="t">Awanta (una tinta)</title>
+  <path fill-rule="evenodd" d="M10 28V24C10 15 19.5 10 32 10S54 15 54 24V28H39.5V26.5A4.5 4.5 0 0 0 35 22H29A4.5 4.5 0 0 0 24.5 26.5V28ZM10 36A5 5 0 0 1 15 31H24.5V37.5A4.5 4.5 0 0 0 29 42H35A4.5 4.5 0 0 0 39.5 37.5V31H49A5 5 0 0 1 54 36V49A5 5 0 0 1 49 54H15A5 5 0 0 1 10 49Z"/>
+  <path d="M32 32.5l3.5 6h-7Z"/>
+  <path d="M28 25h8M28 39h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="68" y="47" font-family="Fraunces, Georgia, 'Times New Roman', serif" font-weight="600" font-size="40" letter-spacing="-0.5">awanta</text>
+</svg>
