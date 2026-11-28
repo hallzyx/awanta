@@ -42,6 +42,16 @@ export function presetFromLimit(limit: number): PresetId | "personal" {
   return found ?? "personal";
 }
 
+/**
+ * Espera que se muestra para un retiro (s): la del preset de la dueña. Nunca menor que la espera
+ * real del baúl en la cadena. Con reglas «personal» (no calzan con un preset) se usa la real.
+ * En Modo práctica la cadena espera 60 s y la cuenta del preset es una representación.
+ */
+export function esperaPresetSegundos(presetId: PresetId | "personal", esperaCadenaSeg: number): number {
+  if (presetId === "personal") return esperaCadenaSeg;
+  return Math.max(esperaCadenaSeg, PRESETS[presetId].esperaHoras * 3600);
+}
+
 /** Orden de dureza: más estricto = número mayor. */
 export function strictness(id: PresetId): number {
   return PRESET_ORDER.indexOf(id);

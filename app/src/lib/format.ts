@@ -99,6 +99,26 @@ export function formatRemaining(ms: number): Remaining {
   return { parts, spoken, short: parts.map(([v, u]) => `${v} ${u}`).join(" ") };
 }
 
+/** Reloj de espera «23:59:42» (horas sin tope de 24) y su versión hablada. */
+export function formatReloj(ms: number): { h: number; m: number; s: number; text: string; spoken: string } {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const p2 = (n: number) => String(n).padStart(2, "0");
+  const partes: string[] = [];
+  if (h) partes.push(`${h} ${h === 1 ? "hora" : "horas"}`);
+  if (h || m) partes.push(`${m} ${m === 1 ? "minuto" : "minutos"}`);
+  if (!h) partes.push(`${s} ${s === 1 ? "segundo" : "segundos"}`);
+  return { h, m, s, text: `${p2(h)}:${p2(m)}:${p2(s)}`, spoken: partes.join(" y ") };
+}
+
+/** "sáb 29, 6:40 p. m." (hora de salida dentro de la semana). */
+export function formatSalida(date: Date): string {
+  const dia = new Intl.DateTimeFormat("es-PE", { weekday: "short" }).format(date).replace(".", "");
+  return `${dia} ${date.getDate()}, ${formatHora(date)}`;
+}
+
 export function formatEsperaRegla(horas: number): string {
   return `${horas} h`;
 }
