@@ -186,6 +186,61 @@ export class StandardSigner implements TxSigner {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Respaldo: Phantom por su interfaz propia (window.phantom.solana), por si el registro de
+// Wallet Standard no llega (extensión que se inyecta tarde, conflicto con otras billeteras).
+// ---------------------------------------------------------------------------
+
+type LegacyProvider = {
+  isPhantom?: boolean;
+  publicKey?: { toString(): string } | null;
+  connect(opts?: { onlyIfTrusted?: boolean }): Promise<{ publicKey: { toString(): string } } | void>;
+  disconnect?(): Promise<void>;
+  signTransaction(tx: Transaction): Promise<Transaction>;
+};
+
+export const LEGACY_PHANTOM_ID = "legacy:phantom";
+
+export function legacyPhantom(): LegacyProvider | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as { phantom?: { solana?: LegacyProvider }; solana?: LegacyProvider };
+  const p = w.phantom?.solana ?? (w.solana?.isPhantom ? w.solana : undefined);
+  return p?.isPhantom ? p : null;
+}
+
+export class LegacyPhantomSigner implements TxSigner {
+  readonly kind = "externa" as const;
+  readonly id = LEGACY_PHANTOM_ID;
+  readonly name = "Phantom";
+  constructor(
+    private provider: LegacyProvider,
+    private key: PublicKey,
+  ) {}
+  get publicKey() {
+    return this.key;
+  }
+  async signTransaction(tx: Transaction) {
+    return this.provider.signTransaction(tx);
+  }
+  async disconnect() {
+    try {
+      await this.provider.disconnect?.();
+    } catch {
+      /* no pasa nada si ya estaba desconectada */
+    }
+    store()?.removeItem(LAST_WALLET);
+  }
+  static async connect(silent = false): Promise<LegacyPhantomSigner | null> {
+    const p = legacyPhantom();
+    if (!p) return null;
+    const res = await p.connect(silent ? { onlyIfTrusted: true } : undefined);
+    const pk = (res && "publicKey" in res ? res.publicKey : null) ?? p.publicKey;
+    if (!pk) return null;
+    store()?.setItem(LAST_WALLET, LEGACY_PHANTOM_ID);
+    return new LegacyPhantomSigner(p, new PublicKey(pk.toString()));
+  }
+}
+
 export function lastWalletName(): string | null {
   return store()?.getItem(LAST_WALLET) ?? null;
 }

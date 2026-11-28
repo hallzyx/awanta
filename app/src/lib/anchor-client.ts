@@ -25,6 +25,9 @@ import {
 import { ata, createAtaIdempotentIx, parseTokenAccount, TOKEN_PROGRAM_ID, ATA_PROGRAM_ID } from "./solana/token";
 import {
   detectWallets,
+  LEGACY_PHANTOM_ID,
+  LegacyPhantomSigner,
+  legacyPhantom,
   lastWalletName,
   onWalletsChange,
   PracticeSigner,
@@ -273,7 +276,12 @@ export class AnchorVaultClient implements VaultClient {
 
   listWallets(): WalletOption[] {
     const opts: WalletOption[] = [{ id: "practica", nombre: "Billetera de práctica", tipo: "practica" }];
-    for (const w of detectWallets()) opts.push({ id: `std:${w.name}`, nombre: w.name, tipo: "externa", icono: w.icon });
+    const std = detectWallets();
+    for (const w of std) opts.push({ id: `std:${w.name}`, nombre: w.name, tipo: "externa", icono: w.icon });
+    // Respaldo: Phantom instalada pero que no se anunció por Wallet Standard.
+    if (legacyPhantom() && !std.some((w) => /phantom/i.test(w.name))) {
+      opts.push({ id: LEGACY_PHANTOM_ID, nombre: "Phantom", tipo: "externa" });
+    }
     return opts;
   }
 
@@ -289,6 +297,16 @@ export class AnchorVaultClient implements VaultClient {
       if (!PracticeSigner.exists()) return null;
       this.signer = PracticeSigner.loadOrCreate();
       return this.getWallet();
+    }
+    if (last === LEGACY_PHANTOM_ID) {
+      try {
+        const s = await LegacyPhantomSigner.connect(true);
+        if (!s) return null;
+        this.signer = s;
+        return this.getWallet();
+      } catch {
+        return null;
+      }
     }
     // Las extensiones se registran un poco después de cargar la página: esperamos hasta 1.5 s.
     let wallet = detectWallets().find((w) => w.name === last);
@@ -322,6 +340,14 @@ export class AnchorVaultClient implements VaultClient {
     if (walletId === "practica") {
       this.signer = PracticeSigner.loadOrCreate();
       rememberWallet("practica");
+    } else if (walletId === LEGACY_PHANTOM_ID) {
+      try {
+        const s = await LegacyPhantomSigner.connect();
+        if (!s) throw new VaultError("no_wallet");
+        this.signer = s;
+      } catch (e) {
+        throw toVaultError(e);
+      }
     } else {
       const name = walletId.replace(/^std:/, "");
       const wallet = detectWallets().find((w) => w.name === name);
