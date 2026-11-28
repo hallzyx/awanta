@@ -10,12 +10,14 @@ Producto completo en [`docs/PRD.md`](docs/PRD.md); diseño en [`docs/design/`](d
 
 | Pieza | Carpeta | Estado |
 |---|---|---|
-| Programa Solana (Rust/Anchor) | `programs/` | En desarrollo (H1–H2) |
+| Programa Solana (Rust/Anchor) | `programs/` | H1–H2 implementados, 30 tests locales, desplegado en devnet |
 | Landing + web app (Next.js) | `app/` | Landing y pantallas con datos simulados |
 | Bot de alertas (Telegram + listener) | `bot/` | Esqueleto que compila; falta IDL |
 | Despliegue (Dokploy) | `docker-compose.yml` | Listo |
 
-**Dirección del programa en devnet:** _pendiente (se agrega al desplegar)._
+**Programa en devnet:** [`ARvxHjkkjL4SiAvxeFYMPJF28kUBNcD3ajABcXo8unb3`](https://explorer.solana.com/address/ARvxHjkkjL4SiAvxeFYMPJF28kUBNcD3ajABcXo8unb3?cluster=devnet)
+**USDC de prueba (Modo práctica, no es USDC real):** [`2ffGpAmpTHJENabd2NkCTwyNqh3npUtQiLM4VN1y2z6W`](https://explorer.solana.com/address/2ffGpAmpTHJENabd2NkCTwyNqh3npUtQiLM4VN1y2z6W?cluster=devnet)
+El programa es actualizable (prototipo sin auditoría); solo devnet.
 
 ## Qué puede y qué NO puede hacer Awanta
 
