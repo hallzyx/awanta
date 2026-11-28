@@ -46,8 +46,18 @@ Chicha puede seguir como capa de campaña.
 6. Si el nudo aparece también en el Modo simple de Don Julio.
 7. Fuentes (todas de Google Fonts, licencia OFL) y si el wordmark se dibuja a medida.
 
+## La Mano · versión final (`09-mano-final`)
+
+Decisión del dueño del producto: La Mano original domina, con su paleta de siempre (`#1E3CFF` azul, `#F4F6FF` nube, `#0A0E33` tinta, `#D8FF3C` lima), Bricolage Grotesque e Inter, y el wordmark y el ícono originales sin cambios. El slide es mínimo, con mucho aire y poco texto, para que «palma = espérate» se entienda de lejos.
+
+- **Móvil:** Modo práctica, saldo, tres acciones, un retiro en espera con el botón «Mantén la palma para frenar» (se llena de lima en 1 s y vibra) y la perilla de reglas.
+- **Quipu:** solo un guiño. Una cuerda fina con un nudo abierto marca el progreso del retiro en espera, en un único lugar.
+- **Tablero:** solo la perilla de reglas (Tranquilo · Equilibrado · Estricto), con el indicador en forma de cápsula como los dedos de la palma y en lima porque marca la opción activa.
+- **Hero:** «Tu plata sabe decir «espérate».» y un solo botón: «Probar sin plata real».
+- **Fuera:** la tecla roja, el aluminio, los tornillos, IBM Plex Mono y Geist Mono, el historial como cuerda, la franja «el primer ledger fue peruano» (queda para el pitch) y la lista de movimientos.
+
 ## Archivos
 
 - `svg/`: wordmark e ícono de app de cada propuesta (`NN-nombre-wordmark.svg`, `NN-nombre-icono.svg`). El texto está convertido a trazos, así que no dependen de fuentes.
-- `maquetas/`: un HTML de 1920×1080 por slide (`00-portada` … `06-comparacion`, más los híbridos `07-mano-quipu` y `08-mano-tablero`). Cargan Google Fonts y referencian `../svg/`.
-- `capturas/`: PNG @2x de cada slide, hechos con Playwright (`00-portada.png` … `08-mano-tablero.png`; `06-comparacion.png` ya incluye los híbridos).
+- `maquetas/`: un HTML de 1920×1080 por slide (`00-portada` … `06-comparacion`, más los híbridos `07-mano-quipu`, `08-mano-tablero` y la versión final `09-mano-final`). Cargan Google Fonts y referencian `../svg/`.
+- `capturas/`: PNG @2x de cada slide, hechos con Playwright (`00-portada.png` … `09-mano-final.png`; `06-comparacion.png` ya incluye los híbridos).
