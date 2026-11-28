@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awanta · Vista de diseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --arena-50:#FAF6EF;--arena-100:#F3ECDF;--arena-200:#E2D9C8;--arena-400:#8E8676;
+  --tinta-900:#1C2826;--tinta-700:#3D4A47;--tinta-500:#5E6966;
+  --calma-50:#EEF6F3;--calma-100:#DDEDE8;--calma-700:#1F5C55;--calma-800:#174640;
+  --espera-100:#F7EBD3;--espera-300:#F2C46B;--espera-400:#D9A03F;--espera-700:#8A5A10;
+  --frenar-50:#F8E9E6;--frenar-100:#F0D3CE;--frenar-600:#A3443A;--frenar-700:#86352D;
+  --practica-100:#E6ECF5;--practica-700:#2F4C7A;--blanco:#FFFFFF;
+  --bg:var(--arena-50);--surface:var(--blanco);--text:var(--tinta-900);--text-2:var(--tinta-700);--text-3:var(--tinta-500);
+  --border:var(--arena-200);--border-strong:var(--arena-400);--primary:var(--calma-700);--focus:var(--calma-700);
+  --font-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --font-ui:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:24px;
+  --shadow-1:0 1px 2px rgba(60,45,20,.06),0 1px 1px rgba(60,45,20,.04);
+  --shadow-2:0 4px 12px rgba(60,45,20,.08),0 1px 3px rgba(60,45,20,.06);
+  --shadow-3:0 12px 32px rgba(60,45,20,.12),0 2px 6px rgba(60,45,20,.06);
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:#EFE8DB;color:var(--text);font-family:var(--font-ui);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:none;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--focus)}
+
+/* ---- Página de muestra ---- */
+.page-head{max-width:1560px;margin:0 auto;padding:32px 16px 8px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+.page-head p{color:var(--text-2);max-width:60ch}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-2)}
+.sw i{width:20px;height:20px;border-radius:6px;display:block;border:1px solid rgba(0,0,0,.08)}
+.grid{max-width:1560px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:32px 24px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));align-items:start}
+.label{font-size:14px;font-weight:600;color:var(--text-2);margin:0 0 8px 4px;letter-spacing:.02em}
+.phone{background:var(--bg);border-radius:28px;box-shadow:var(--shadow-3);overflow:hidden;border:1px solid #E6DCCB;max-width:420px;margin:0 auto;width:100%}
+.screen{min-height:780px;padding:16px 20px 24px;display:flex;flex-direction:column;gap:16px;position:relative}
+
+/* ---- Componentes ---- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:600;font-size:22px;letter-spacing:-.01em}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:var(--radius-sm);padding:4px 10px;font-size:14px;font-weight:600;line-height:1.3}
+.chip-practica{background:var(--practica-100);color:var(--practica-700)}
+.chip-safe{background:var(--calma-100);color:var(--calma-700)}
+.chip-wait{background:var(--espera-100);color:var(--espera-700)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 20px;border-radius:var(--radius-md);border:0;font-weight:600;font-size:18px;cursor:pointer;width:100%;transition:background .2s var(--ease-out),transform .12s var(--ease-out)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--calma-700);color:#fff}
+.btn-primary:hover{background:var(--calma-800)}
+.btn-stop{background:var(--frenar-600);color:#fff}
+.btn-stop:hover{background:var(--frenar-700)}
+.btn-secondary{background:var(--surface);color:var(--text);border:1.5px solid var(--border-strong)}
+.btn-secondary:hover{background:var(--arena-100)}
+.btn-stop-ghost{background:var(--frenar-50);color:var(--frenar-700);border:1.5px solid var(--frenar-100)}
+.btn-link{background:none;border:0;color:var(--calma-700);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;cursor:pointer;padding:0 4px}
+
+.card{background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);border:1px solid var(--border);padding:16px}
+.muted{color:var(--text-2)}
+.small{font-size:14px;color:var(--text-3)}
+
+/* P1 */
+.hero-art{display:grid;place-items:center;margin:8px 0 0}
+.hero-art .halo{width:168px;height:168px;border-radius:50%;background:radial-gradient(circle at 50% 45%,var(--calma-100),var(--arena-50) 70%);display:grid;place-items:center}
+.display{font-family:var(--font-display);font-weight:600;font-size:32px;line-height:1.12;letter-spacing:-.015em}
+.lead{font-size:18px;color:var(--text-2)}
+.steps{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+.steps li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.steps b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--calma-100);color:var(--calma-700);display:grid;place-items:center;font-size:14px}
+.foot{text-align:center;font-size:14px;color:var(--text-3);margin-top:auto}
+
+/* P3 */
+.balance-label{font-size:16px;color:var(--text-2);font-weight:500}
+.balance{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.balance small{font-size:18px;font-weight:600;color:var(--text-2);letter-spacing:0}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kv .card{padding:14px}
+.kv .k{font-size:14px;color:var(--text-2)}
+.kv .v{font-size:22px;font-weight:700}
+.risk{background:var(--calma-50);border:1px solid var(--calma-100);border-radius:var(--radius-lg);padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.risk p{font-size:16px}
+.pending{background:var(--espera-100);border-radius:var(--radius-lg);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.pending .t{flex:1;font-size:15px;color:var(--tinta-900)}
+.pending .t b{display:block;font-size:16px}
+.pending a{color:var(--espera-700);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:flex;align-items:center}
+.status{list-style:none;margin:0;padding:0}
+.status li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border)}
+.status li:first-child{border-top:0;padding-top:0}
+.status .ic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--calma-100);color:var(--calma-700)}
+.status .t{font-size:15px;color:var(--text-2)}
+.status .t b{display:block;color:var(--text);font-size:16px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.action{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;text-align:center;line-height:1.2;min-height:76px;justify-content:center;border-radius:var(--radius-lg);background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-1);font-weight:600;font-size:15px;cursor:pointer}
+.action svg{color:var(--calma-700)}
+.action.preview{position:relative}
+.action.preview em{font-style:normal;font-size:12px;font-weight:700;background:var(--practica-100);color:var(--practica-700);border-radius:6px;padding:1px 6px;white-space:nowrap}
+
+/* P4 */
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600;color:var(--text-2);background:none;border:0;padding:0;cursor:pointer}
+.wait-hero{text-align:center;display:grid;gap:8px;justify-items:center}
+.glass{width:72px;height:72px;border-radius:50%;background:var(--espera-100);display:grid;place-items:center}
+.glass svg{animation:flip 6s var(--ease-out) infinite}
+@keyframes flip{0%,80%{transform:rotate(0)}95%,100%{transform:rotate(180deg)}}
+.amount{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.dest{font-size:18px;color:var(--text-2)}
+.dest b{color:var(--text)}
+.count{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;text-align:center;box-shadow:var(--shadow-1)}
+.count .big{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.1;color:var(--tinta-900)}
+.count .big span{font-size:22px;font-weight:600;color:var(--text-2);margin:0 6px 0 2px}
+.bar{height:8px;border-radius:99px;background:var(--arena-100);overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;background:var(--espera-400);border-radius:99px;width:2%}
+.reassure{display:flex;gap:10px;align-items:flex-start;background:var(--calma-50);border-radius:var(--radius-md);padding:12px 14px;font-size:16px;color:var(--tinta-900)}
+.stack{display:grid;gap:10px;margin-top:auto}
+.hint{font-size:14px;color:var(--text-3);text-align:center}
+
+/* P5 */
+.breath{display:grid;place-items:center;height:120px}
+.breath i{width:88px;height:88px;border-radius:50%;background:var(--calma-100);box-shadow:0 0 0 14px rgba(31,92,85,.07);animation:breathe 4s var(--ease-in-out,ease-in-out) infinite}
+@keyframes breathe{0%,100%{transform:scale(.82)}50%{transform:scale(1)}}
+.title-calm{font-family:var(--font-display);font-weight:600;font-size:30px;line-height:1.15;text-align:center;letter-spacing:-.01em}
+.or{display:flex;align-items:center;gap:12px;color:var(--text-3);font-size:14px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--border)}
+.dest-card{border:1.5px solid var(--calma-100);background:var(--surface);border-radius:var(--radius-lg);padding:16px;display:grid;gap:10px}
+.dest-row{display:flex;gap:12px;align-items:center}
+.avatar{width:44px;height:44px;border-radius:12px;background:var(--calma-700);color:#fff;display:grid;place-items:center;font-weight:700}
+.lock{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--calma-700);font-weight:600}
+.hold{position:relative;overflow:hidden;min-height:60px;user-select:none;-webkit-user-select:none;touch-action:none}
+.hold .fill{position:absolute;inset:0;background:var(--frenar-700);transform-origin:left;transform:scaleX(0)}
+.hold{flex-direction:column;gap:0;line-height:1.2}
+.hold .lbl{position:relative}
+.hold .sub{position:relative;font-size:14px;font-weight:500;opacity:.92}
+.hold.holding .sub{display:none}
+.hold.holding .fill{transform:scaleX(1);transition:transform 3s linear}
+.done{display:none;text-align:center;gap:12px;justify-items:center}
+.pre{display:contents}
+.screen.is-done .pre{display:none}
+.screen.is-done .done{display:grid}
+.check{width:88px;height:88px;border-radius:50%;background:var(--calma-700);display:grid;place-items:center;animation:pop .6s var(--ease-out)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.toast{font-size:15px;color:var(--frenar-700);text-align:center;min-height:22px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:480px){
+  body{background:var(--bg)}
+  .phone{border-radius:0;box-shadow:none;border:0;border-bottom:8px solid #EFE8DB}
+  .grid{padding:0 0 24px;gap:0}
+  .label{margin:16px 16px 0}
+  .screen{min-height:auto;padding:12px 16px 32px}
+  .page-head{padding:20px 16px 4px}
+}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div>
+    <div class="brand" style="font-size:28px">
+      <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 28V24C10 15 19.5 10 32 10S54 15 54 24V28Z" fill="#1F5C55"/><rect x="10" y="31" width="44" height="23" rx="5" fill="#1F5C55"/><rect x="24.5" y="22" width="15" height="20" rx="4.5" fill="#FAF6EF"/><path d="M28.5 25.5h7L32 31.5Z" fill="#1F5C55" opacity=".35"/><path d="M32 32.5l3.5 6h-7Z" fill="#D9A03F"/><path d="M28 25h8M28 39h8" stroke="#1F5C55" stroke-width="1.6" stroke-linecap="round"/></svg>
+      awanta
+    </div>
+    <p style="margin-top:6px">Vista de diseño · Dirección «Vecino sereno» · P1, P3, P4 y P5 con datos de ejemplo (Modo práctica).</p>
+  </div>
+  <div class="swatches" aria-label="Paleta">
+    <span class="sw"><i style="background:#FAF6EF"></i>Arena</span>
+    <span class="sw"><i style="background:#1C2826"></i>Tinta</span>
+    <span class="sw"><i style="background:#1F5C55"></i>Calma</span>
+    <span class="sw"><i style="background:#D9A03F"></i>Espera</span>
+    <span class="sw"><i style="background:#A3443A"></i>Frenar</span>
+    <span class="sw"><i style="background:#2F4C7A"></i>Práctica</span>
+  </div>
+</header>
+
+<main class="grid">
+
+<!-- ================= P1 · Bienvenida ================= -->
+<section aria-labelledby="p1-t">
+  <p class="label">P1 · Bienvenida</p>
+  <div class="phone"><div class="screen">
+    <div class="topbar">
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 28V24C10 15 19.5 10 32 10S54 15 54 24V28Z" fill="#1F5C55"/><rect x="10" y="31" width="44" height="23" rx="5" fill="#1F5C55"/><rect x="24.5" y="22" width="15" height="20" rx="4.5" fill="#FAF6EF"/><path d="M28.5 25.5h7L32 31.5Z" fill="#1F5C55" opacity=".35"/><path d="M32 32.5l3.5 6h-7Z" fill="#D9A03F"/><path d="M28 25h8M28 39h8" stroke="#1F5C55" stroke-width="1.6" stroke-linecap="round"/></svg>
+        awanta
+      </div>
+      <span class="chip chip-practica"><span class="dot"></span>Modo práctica</span>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="halo">
+        <svg width="104" height="104" viewBox="0 0 64 64"><path d="M10 28V24C10 15 19.5 10 32 10S54 15 54 24V28Z" fill="#1F5C55"/><rect x="10" y="31" width="44" height="23" rx="5" fill="#1F5C55"/><rect x="24.5" y="22" width="15" height="20" rx="4.5" fill="#FAF6EF"/><path d="M28.5 25.5h7L32 31.5Z" fill="#1F5C55" opacity=".35"/><path d="M32 32.5l3.5 6h-7Z" fill="#D9A03F"/><path d="M28 25h8M28 39h8" stroke="#1F5C55" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <h1 id="p1-t" class="display">Tu app de pagos es para gastar. Awanta es para guardar.</h1>
+    <p class="lead">Los retiros grandes esperan. Si no fuiste tú, los frenas.</p>
+
+    <ol class="steps" aria-label="Cómo funciona en 30 segundos">
+      <li><b>1</b><span>Guardas tus dólares digitales (USDC) en tu baúl.</span></li>
+      <li><b>2</b><span>Lo pequeño sale al instante. Lo grande espera.</span></li>
+      <li><b>3</b><span>¿No fuiste tú? Lo frenas, o pones todo a salvo.</span></li>
+    </ol>
+
+    <div class="stack">
+      <button class="btn btn-primary">Crear mi baúl</button>
+      <button class="btn btn-secondary">Probar sin dinero</button>
+    </div>
+    <p class="foot">Código abierto · Awanta nunca puede mover tu plata.</p>
+  </div></div>
+</section>
+
+<!-- ================= P3 · Panel ================= -->
+<section aria-labelledby="p3-t">
+  <p class="label">P3 · Panel del baúl</p>
+  <div class="phone"><div class="screen">
+    <div class="topbar">
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 28V24C10 15 19.5 10 32 10S54 15 54 24V28Z" fill="#1F5C55"/><rect x="10" y="31" width="44" height="23" rx="5" fill="#1F5C55"/><rect x="24.5" y="22" width="15" height="20" rx="4.5" fill="#FAF6EF"/><path d="M28.5 25.5h7L32 31.5Z" fill="#1F5C55" opacity=".35"/><path d="M32 32.5l3.5 6h-7Z" fill="#D9A03F"/><path d="M28 25h8M28 39h8" stroke="#1F5C55" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Mi baúl
+      </div>
+      <span class="chip chip-practica"><span class="dot"></span>Modo práctica</span>
+    </div>
+
+    <div>
+      <p class="balance-label" id="p3-t">En tu baúl</p>
+      <p class="balance num">2,480.00 <small>USDC</small></p>
+      <p class="small">dólares digitales · Preset Equilibrado</p>
+    </div>
+
+    <div class="kv">
+      <div class="card"><p class="k">Puedes sacar hoy</p><p class="v num">30 USDC</p></div>
+      <div class="card"><p class="k">Lo grande espera</p><p class="v num">24 h</p></div>
+    </div>
+
+    <div class="risk">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1F5C55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <p>Si alguien entra a tu cuenta, arriesga como máx. <b class="num">30 USDC</b> hoy. Lo demás espera y lo puedes frenar.</p>
+    </div>
+
+    <div class="pending" role="status">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A5A10" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/></svg>
+      <p class="t"><b class="num">1,500 USDC en espera</b>Sale en <span class="num">23 h 41 min</span></p>
+      <a href="#p4-t">Ver</a>
+    </div>
+
+    <div class="card">
+      <ul class="status">
+        <li><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><p class="t"><b>Alertas activas</b>Te avisamos por Telegram</p></li>
+        <li><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><p class="t"><b>Persona de confianza: Rosa</b>Solo puede frenar, nunca sacar</p></li>
+        <li><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><p class="t"><b>Cuenta de rescate: Mi Binance</b>…7Kq2 · fija desde el 27 nov</p></li>
+      </ul>
+    </div>
+
+    <div class="actions">
+      <button class="action"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>Recibir</button>
+      <button class="action"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V8M6 14l6-6 6 6M5 4h14"/></svg>Sacar</button>
+      <button class="action preview"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Llevar a soles<em>Vista previa</em></button>
+    </div>
+
+    <button class="btn btn-stop-ghost" style="margin-top:4px">Poner todo a salvo</button>
+  </div></div>
+</section>
+
+<!-- ================= P4 · Retiro en espera ================= -->
+<section aria-labelledby="p4-t">
+  <p class="label">P4 · Retiro en espera</p>
+  <div class="phone"><div class="screen">
+    <div class="topbar">
+      <button class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Mi baúl</button>
+      <span class="chip chip-practica"><span class="dot"></span>Modo práctica</span>
+    </div>
+
+    <div class="wait-hero">
+      <div class="glass"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8A5A10" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/><path d="M9.5 18.5h5l-2.5-3z" fill="#D9A03F" stroke="none"/></svg></div>
+      <span class="chip chip-wait" id="p4-t">Retiro en espera</span>
+      <p class="amount num">1,500 USDC</p>
+      <p class="dest">a <b>Mi Binance</b> <span class="num">(…7Kq2)</span></p>
+    </div>
+
+    <div class="count" aria-live="polite">
+      <p class="small" style="color:var(--text-2)">Sale en</p>
+      <p class="big num" id="cd">23<span>h</span>41<span>min</span></p>
+      <div class="bar" aria-hidden="true"><i id="cdbar"></i></div>
+      <p class="small">Domingo 29 nov, 6:00 p. m.</p>
+    </div>
+
+    <div class="reassure">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5C55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <p>Mientras espera, tu plata sigue en tu baúl. Puedes frenarlo cuando quieras.</p>
+    </div>
+
+    <div class="stack">
+      <button class="btn btn-stop">No fui yo, frenar</button>
+      <button class="btn btn-secondary">Fui yo, todo bien</button>
+      <p class="hint">«Fui yo» no lo acelera: saldrá a la hora indicada.</p>
+      <p class="hint">Modo práctica: aquí la espera dura 60 s.</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= P5 · Poner todo a salvo ================= -->
+<section aria-labelledby="p5-t">
+  <p class="label">P5 · Poner todo a salvo</p>
+  <div class="phone"><div class="screen" id="p5">
+    <div class="topbar">
+      <button class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Mi baúl</button>
+      <span class="chip chip-practica"><span class="dot"></span>Modo práctica</span>
+    </div>
+
+    <div class="pre">
+      <div class="breath" aria-hidden="true"><i></i></div>
+      <h1 id="p5-t" class="title-calm">Respira. Tu plata sigue siendo tuya.</h1>
+
+      <div class="card" style="display:grid;gap:10px">
+        <p style="font-weight:600;font-size:17px">¿Solo quieres frenar un retiro?</p>
+        <p class="muted num" style="font-size:15px">1,500 USDC a Mi Binance · sale en 23 h 41 min</p>
+        <button class="btn btn-stop-ghost">Frenar este retiro</button>
+      </div>
+
+      <div class="or">o, si algo huele mal</div>
+
+      <div class="dest-card">
+        <div class="dest-row">
+          <span class="avatar">MB</span>
+          <div><p style="font-weight:700;font-size:18px">Mi Binance <span class="num muted" style="font-weight:500">(…7Kq2)</span></p><p class="small">Tu cuenta de rescate · elegida el 27 nov</p></div>
+        </div>
+        <p style="font-size:16px">Todo irá a «Mi Binance» (…7Kq2), la cuenta que elegiste el 27 nov. Nadie puede cambiar este destino ahora.</p>
+        <p class="lock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="num">Se moverán 2,480 USDC</span></p>
+      </div>
+
+      <div class="stack" style="margin-top:4px">
+        <button class="btn btn-stop hold" id="hold" aria-describedby="hold-help"><span class="fill"></span><span class="lbl" id="hold-lbl">Poner todo a salvo</span><span class="sub" id="hold-sub">mantén presionado 3 s</span></button>
+        <p class="hint" id="hold-help">Si sueltas antes, no pasa nada.</p>
+        <p class="toast" id="hold-msg" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="done" role="status">
+      <div style="height:48px"></div>
+      <div class="check"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2 class="title-calm">Listo. 2,480 USDC llegaron a Mi Binance.</h2>
+      <p class="lead" style="text-align:center">Tu plata sigue siendo tuya: solo cambió de lugar.</p>
+      <div class="stack" style="width:100%;margin-top:24px">
+        <button class="btn btn-primary">Ver recibo</button>
+        <button class="btn btn-link" id="reset">Volver a ver la pantalla anterior (demo)</button>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+</main>
+
+<script>
+/* Cuenta regresiva de ejemplo (P4) */
+(function(){
+  var total=24*3600, left=23*3600+41*60+8, cd=document.getElementById('cd'), bar=document.getElementById('cdbar');
+  function paint(){var h=Math.floor(left/3600),m=Math.floor(left%3600/60);
+    cd.innerHTML=h+'<span>h</span>'+String(m).padStart(2,'0')+'<span>min</span>';
+    bar.style.width=Math.max(2,(1-left/total)*100)+'%';}
+  paint(); setInterval(function(){if(left>0){left--;paint();}},1000);
+})();
+/* Mantener presionado 3 s (P5): puntero y teclado */
+(function(){
+  var b=document.getElementById('hold'),lbl=document.getElementById('hold-lbl'),msg=document.getElementById('hold-msg'),scr=document.getElementById('p5'),t=null,tick=null,start=0;
+  var base='Poner todo a salvo';
+  function begin(e){ if(t) return; if(e&&e.preventDefault) e.preventDefault(); msg.textContent=''; b.classList.add('holding'); start=Date.now();
+    lbl.textContent='Sigue presionando… 3';
+    tick=setInterval(function(){var s=3-Math.floor((Date.now()-start)/1000); if(s>0) lbl.textContent='Sigue presionando… '+s;},200);
+    t=setTimeout(function(){clearInterval(tick);t=null;b.classList.remove('holding');scr.classList.add('is-done');},3000);}
+  function end(){ if(!t) return; clearTimeout(t);clearInterval(tick);t=null;b.classList.remove('holding');lbl.textContent=base;msg.textContent='Soltaste antes. No se movió nada.';}
+  b.addEventListener('pointerdown',begin); ['pointerup','pointerleave','pointercancel'].forEach(function(ev){b.addEventListener(ev,end);});
+  b.addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&!e.repeat)begin(e);});
+  b.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter')end();});
+  document.getElementById('reset').addEventListener('click',function(){scr.classList.remove('is-done');lbl.textContent=base;msg.textContent='';});
+  if(location.hash==='#done') scr.classList.add('is-done');
+})();
+</script>
+</body>
+</html>

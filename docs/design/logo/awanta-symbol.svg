@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t">
+  <title id="t">Awanta: baúl con reloj de arena</title>
+  <!-- Tapa abombada del baúl -->
+  <path d="M10 28V24C10 15 19.5 10 32 10S54 15 54 24V28Z" fill="#1F5C55"/>
+  <!-- Cuerpo del baúl (la ranura de 3 px entre tapa y cuerpo es intencional: "está cerrado, pero se puede abrir") -->
+  <rect x="10" y="31" width="44" height="23" rx="5" fill="#1F5C55"/>
+  <!-- Broche: placa clara -->
+  <rect x="24.5" y="22" width="15" height="20" rx="4.5" fill="#FAF6EF"/>
+  <!-- Reloj de arena: la espera de seguridad -->
+  <path d="M28.5 25.5h7L32 31.5Z" fill="#1F5C55" opacity=".35"/>
+  <path d="M32 32.5l3.5 6h-7Z" fill="#D9A03F"/>
+  <path d="M28 25h8M28 39h8" stroke="#1F5C55" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

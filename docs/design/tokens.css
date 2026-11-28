@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Awanta · Design tokens v1 (solo modo claro)
+   Dirección: "Vecino sereno" · ver 01-brand.md y 02-tokens.md
+   Fuentes (Google Fonts), pegar en <head> o usar next/font/google:
+   https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap
+   ========================================================================== */
+
+:root {
+  /* ---------- Paleta base ---------- */
+  /* Arena: fondos cálidos (papel, no pantalla de banco) */
+  --arena-50:  #FAF6EF;  /* fondo de app */
+  --arena-100: #F3ECDF;  /* superficie hundida, filas */
+  --arena-200: #E2D9C8;  /* borde decorativo (no transmite estado) */
+  --arena-400: #8E8676;  /* borde de campos: 3.61:1 sobre blanco (UI ≥ 3:1) */
+
+  /* Tinta: textos */
+  --tinta-900: #1C2826;  /* texto principal: 14.12:1 sobre arena-50 */
+  --tinta-700: #3D4A47;  /* texto secundario: 8.59:1 sobre arena-50 */
+  --tinta-500: #5E6966;  /* texto de apoyo: 5.29:1 sobre arena-50 */
+
+  /* Calma: marca, acción principal, estados seguros */
+  --calma-50:  #EEF6F3;
+  --calma-100: #DDEDE8;
+  --calma-700: #1F5C55;  /* blanco encima: 7.72:1 */
+  --calma-800: #174640;  /* hover/pressed: 10.57:1 */
+
+  /* Espera: reloj de arena, cuenta regresiva (nunca alarma) */
+  --espera-100: #F7EBD3;
+  --espera-300: #F2C46B; /* solo sobre tinta-900 (9.33:1) o decorativo */
+  --espera-400: #D9A03F; /* SOLO decorativo (2.32:1 sobre blanco, no usar para texto) */
+  --espera-700: #8A5A10; /* texto sobre espera-100: 5.01:1 */
+
+  /* Frenar: rojo apagado, ladrillo (no rojo semáforo) */
+  --frenar-50:  #F8E9E6;
+  --frenar-100: #F0D3CE;
+  --frenar-600: #A3443A; /* blanco encima: 6.10:1 */
+  --frenar-700: #86352D; /* pressed: 8.20:1; texto sobre frenar-50: 6.95:1 */
+
+  /* Práctica: rótulos de honestidad (devnet, simulado) */
+  --practica-100: #E6ECF5;
+  --practica-700: #2F4C7A; /* 7.26:1 sobre practica-100 */
+
+  --blanco: #FFFFFF;
+
+  /* ---------- Alias semánticos (usar estos en componentes) ---------- */
+  --bg:             var(--arena-50);
+  --surface:        var(--blanco);
+  --surface-sunken: var(--arena-100);
+  --text:           var(--tinta-900);
+  --text-2:         var(--tinta-700);
+  --text-3:         var(--tinta-500);
+  --border:         var(--arena-200);
+  --border-strong:  var(--arena-400);
+  --primary:        var(--calma-700);
+  --primary-hover:  var(--calma-800);
+  --on-primary:     var(--blanco);
+  --safe-bg:        var(--calma-100);
+  --safe-text:      var(--calma-700);
+  --wait-bg:        var(--espera-100);
+  --wait-text:      var(--espera-700);
+  --wait-accent:    var(--espera-400);
+  --stop:           var(--frenar-600);
+  --stop-hover:     var(--frenar-700);
+  --stop-bg:        var(--frenar-50);
+  --stop-text:      var(--frenar-700);
+  --practice-bg:    var(--practica-100);
+  --practice-text:  var(--practica-700);
+  --focus:          var(--calma-700);
+
+  /* ---------- Tipografía ---------- */
+  --font-display: var(--font-fraunces, "Fraunces"), Georgia, "Times New Roman", serif; /* títulos emocionales */
+  --font-ui: var(--font-figtree, "Figtree"), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* todo lo demás, números incluidos */
+
+  --text-xs:   0.875rem;  /* 14 px · solo rótulos/metadatos, nunca instrucciones */
+  --text-sm:   1rem;      /* 16 px · texto base mínimo */
+  --text-md:   1.125rem;  /* 18 px · texto de lectura */
+  --text-lg:   1.25rem;   /* 20 px · subtítulos, texto Modo simple */
+  --text-xl:   1.5rem;    /* 24 px · títulos de tarjeta */
+  --text-2xl:  1.875rem;  /* 30 px · títulos de pantalla */
+  --text-3xl:  2.5rem;    /* 40 px · saldo */
+  --text-4xl:  3.25rem;   /* 52 px · cuenta regresiva */
+
+  --leading-tight: 1.15;
+  --leading-snug:  1.3;
+  --leading-body:  1.5;
+
+  --weight-regular: 400;
+  --weight-medium:  500;
+  --weight-semibold: 600;
+  --weight-bold:    700;
+
+  /* ---------- Espaciado (base 4 px) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;  /* gutter lateral móvil */
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ---------- Radios (suaves, "objeto de casa") ---------- */
+  --radius-sm: 8px;    /* chips, rótulos */
+  --radius-md: 12px;   /* campos, botones */
+  --radius-lg: 16px;   /* tarjetas */
+  --radius-xl: 24px;   /* hojas, modales */
+  --radius-full: 999px;
+
+  /* ---------- Sombras (tinte cálido, nunca negro puro) ---------- */
+  --shadow-1: 0 1px 2px rgba(60, 45, 20, .06), 0 1px 1px rgba(60, 45, 20, .04);
+  --shadow-2: 0 4px 12px rgba(60, 45, 20, .08), 0 1px 3px rgba(60, 45, 20, .06);
+  --shadow-3: 0 12px 32px rgba(60, 45, 20, .12), 0 2px 6px rgba(60, 45, 20, .06);
+  --ring-focus: 0 0 0 3px var(--bg), 0 0 0 5px var(--focus);
+
+  /* ---------- Movimiento (lento y suave: nada salta) ---------- */
+  --dur-fast: 120ms;   /* presión de botón */
+  --dur-base: 200ms;   /* hover, cambios de estado */
+  --dur-slow: 320ms;   /* entrada de tarjetas, hojas */
+  --dur-calm: 600ms;   /* éxito, check de recibo */
+  --dur-breath: 4000ms;/* círculo "Respira" en P5 (inhala 2 s, exhala 2 s) */
+  --dur-hold: 3000ms;  /* mantener presionado en P5 */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in-out: cubic-bezier(.45, 0, .25, 1);
+
+  /* ---------- Tamaños táctiles ---------- */
+  --touch-min: 44px;   /* estándar */
+  --btn-h: 52px;       /* botón principal */
+  --content-max: 480px;/* ancho de columna de la app */
+}
+
+/* ---------- Modo simple (Don Julio): todo más grande ---------- */
+.modo-simple {
+  --text-xs: 1.25rem;  /* nada baja de 20 px */
+  --text-sm: 1.25rem;
+  --text-md: 1.375rem; /* 22 px */
+  --text-lg: 1.5rem;   /* 24 px */
+  --text-xl: 1.75rem;
+  --text-2xl: 2.125rem;
+  --text-3xl: 3rem;
+  --touch-min: 56px;
+  --btn-h: 64px;
+  --leading-body: 1.55;
+}
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-calm: 0ms;
+    /* --dur-hold se mantiene: es una regla anti-error, no decoración.
+       La barra de progreso pasa a mostrar números (3, 2, 1) en vez de animar. */
+  }
+}
+
+/* ---------- Base ---------- */
+html { color-scheme: light; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+:focus-visible { outline: none; box-shadow: var(--ring-focus); border-radius: var(--radius-md); }
