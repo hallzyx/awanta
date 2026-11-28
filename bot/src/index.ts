@@ -22,12 +22,12 @@ const frenarLink = (vault: string) => `${APP_URL}/app/retiro?vault=${vault}`;
 const bot = TOKEN ? new Bot(TOKEN) : null;
 
 bot?.command("start", async (ctx) => {
-  // Deep link: t.me/<bot>?start=<ownerPubkey>  (the web app builds it)
-  const owner = ctx.match?.trim();
-  if (owner) {
+  // Deep link: t.me/<bot>?start=<vaultPubkey>  (the web app builds it)
+  const vaultKey = ctx.match?.trim();
+  if (vaultKey) {
     try {
-      new PublicKey(owner);
-      store.add(owner, ctx.chat.id);
+      new PublicKey(vaultKey);
+      store.add(vaultKey, ctx.chat.id);
       await ctx.reply(msg.linked);
       await ctx.reply(msg.testAlert);
       return;
@@ -59,26 +59,27 @@ function startListener() {
     for (const ev of parser.parseLogs(logs)) {
       // Field names follow programs/awanta events; adjust here if the IDL differs.
       const d = ev.data as Record<string, any>;
-      const owner = String(d.owner ?? "");
+      // Events carry the vault PDA (not the owner), so alerts are keyed by vault.
       const vault = String(d.vault ?? "");
-      if (!owner) continue;
+      const owner = vault;
+      if (!vault) continue;
       switch (ev.name.toLowerCase()) {
         case "withdrawalrequested":
-          await notify(owner, msg.withdrawalRequested(fmtUsdc(d.amount), short(String(d.destination)),
+          await notify(owner, msg.withdrawalRequested(fmtUsdc(String(d.amount)), short(String(d.destination)),
             fmtTime(Number(d.executableAt ?? d.executable_at)), frenarLink(vault)));
           break;
         case "withdrawalcancelled":
-          await notify(owner, msg.withdrawalCancelled(fmtUsdc(d.amount)));
+          await notify(owner, msg.withdrawalCancelled(fmtUsdc(String(d.amount))));
           break;
         case "withdrawalexecuted":
-          await notify(owner, msg.withdrawalExecuted(fmtUsdc(d.amount), short(String(d.destination))));
+          await notify(owner, msg.withdrawalExecuted(fmtUsdc(String(d.amount)), short(String(d.destination))));
           break;
         case "configchangerequested":
           await notify(owner, msg.configChangeRequested(
             fmtTime(Number(d.executableAt ?? d.executable_at)), frenarLink(vault)));
           break;
         case "securealltriggered":
-          await notify(owner, msg.secureAll(fmtUsdc(d.amount), short(String(d.rescue ?? d.destination))));
+          await notify(owner, msg.secureAll(fmtUsdc(String(d.amount)), short(String(d.rescue ?? d.destination))));
           break;
       }
     }

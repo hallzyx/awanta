@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
-// Maps a vault owner (base58 pubkey) to the Telegram chats that want alerts.
+// Maps a vault address (base58 PDA) to the Telegram chats that want alerts.
 // Kept as a tiny JSON file: the chain is the source of truth, this is only
 // the "who do I notify" index.
 export class LinkStore {

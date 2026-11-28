@@ -12,6 +12,7 @@ ENV NODE_ENV=production
 COPY package*.json ./
 RUN npm install --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
+COPY idl ./idl
 RUN mkdir -p /data && chown -R node:node /data /app
 USER node
 EXPOSE 3001
