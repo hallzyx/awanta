@@ -18,8 +18,8 @@ export const msg = {
   welcome:
     "Hola, soy el aviso de Awanta. Te escribo cuando algo se mueva en tu baúl.\n\n" +
     "Para vincularte, abre Awanta en tu navegador y toca «Activar avisos».",
-  linked: "Listo, quedaste vinculado. Te aviso aquí si algo se mueve en tu baúl. (Modo práctica)",
-  testAlert: "Aviso de prueba: si ves esto, tus avisos funcionan. (Modo práctica)",
+  linked: "Listo, quedaste vinculado. Te aviso aquí si algo se mueve en tu baúl.",
+  testAlert: "Aviso de prueba: si ves esto, tus avisos funcionan.",
   withdrawalRequested: (amount: string, dest: string, at: string, link: string) =>
     `Alguien pidió sacar ${amount} USDC hacia ${dest}.\nSale ${at}.\n\n¿No fuiste tú? Frénalo aquí:\n${link}`,
   withdrawalCancelled: (amount: string) => `Retiro de ${amount} USDC frenado. Tu plata sigue en tu baúl.`,

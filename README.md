@@ -1,47 +1,59 @@
 # Awanta
 
-> **Tu app de pagos es para gastar; Awanta es para guardar.**
-> Un baúl de dólares digitales (USDC) en Solana: lo pequeño sale al instante, lo grande espera, y tú decides si sale.
+A vault for digital dollars (USDC) on Solana. Small amounts leave instantly. Large amounts wait, and the owner — or a trusted person — can stop them. If something looks wrong, everything still in the vault can be sent to a rescue account that was chosen in advance.
 
-Proyecto para la Dev3Pack Global Hackathon (Solana), 27–29 nov 2026. Todo se construye durante la hackathon.
-Producto completo en [`docs/PRD.md`](docs/PRD.md); diseño en [`docs/design/`](docs/design/).
+The spending wallet stays the spending wallet. Awanta is where the money waits.
 
-## Estado
+This repository is a hackathon build. The program is on **Solana devnet**, it is **upgradeable**, and it has **not been audited**. It does not hold anyone else's keys and it cannot move funds except by the rules below. Read [docs/overview.md](docs/overview.md) before treating any screen as a promise about mainnet.
 
-| Pieza | Carpeta | Estado |
+## Read this first
+
+The English docs describe the system as it is built. Start at [docs/README.md](docs/README.md).
+
+| Doc | What it answers |
+|---|---|
+| [docs/overview.md](docs/overview.md) | What the product is, who it is for, what it refuses to do |
+| [docs/rules.md](docs/rules.md) | The rules, including the 60-second chain wait versus the clock on screen |
+| [docs/flows.md](docs/flows.md) | What a person does, screen by screen |
+| [docs/architecture.md](docs/architecture.md) | How the pieces connect, with diagrams |
+| [docs/app.md](docs/app.md) | Routes, language, and the web client |
+| [docs/program.md](docs/program.md) | Accounts, instructions, invariants |
+| [docs/alerts.md](docs/alerts.md) | The Telegram bot |
+| [docs/running.md](docs/running.md) | How to run and deploy it |
+
+`docs/PRD.md` and `docs/design/` are the original Spanish product and design notes. Where they disagree with the code, the English docs and the source win.
+
+## Repository
+
+| Piece | Path | What it is |
 |---|---|---|
-| Programa Solana (Rust/Anchor) | `programs/` | H1–H2 implementados, 30 tests locales, desplegado en devnet |
-| Landing + web app (Next.js) | `app/` | Landing y pantallas con datos simulados |
-| Bot de alertas (Telegram + listener) | `bot/` | Esqueleto que compila; falta IDL |
-| Despliegue (Dokploy) | `docker-compose.yml` | Listo |
+| On-chain program (Rust / Anchor 0.32) | `programs/awanta` | The rules. 30 LiteSVM tests in `tests/awanta.ts`. |
+| Web (Next.js 16) | `app/` | Landing and the vault app. |
+| Alert bot (Telegram) | `bot/` | Listens to program logs and messages the chats that opted in. |
+| Deploy | `docker-compose.yml` | Web + bot for Dokploy. No host ports; Traefik routes by domain. |
 
-**Programa en devnet:** [`ARvxHjkkjL4SiAvxeFYMPJF28kUBNcD3ajABcXo8unb3`](https://explorer.solana.com/address/ARvxHjkkjL4SiAvxeFYMPJF28kUBNcD3ajABcXo8unb3?cluster=devnet)
-**USDC de prueba (Modo práctica, no es USDC real):** [`2ffGpAmpTHJENabd2NkCTwyNqh3npUtQiLM4VN1y2z6W`](https://explorer.solana.com/address/2ffGpAmpTHJENabd2NkCTwyNqh3npUtQiLM4VN1y2z6W?cluster=devnet)
-El programa es actualizable (prototipo sin auditoría); solo devnet.
+**Program (devnet):** [`ARvxHjkkjL4SiAvxeFYMPJF28kUBNcD3ajABcXo8unb3`](https://explorer.solana.com/address/ARvxHjkkjL4SiAvxeFYMPJF28kUBNcD3ajABcXo8unb3?cluster=devnet)
 
-## Qué puede y qué NO puede hacer Awanta
+**Test USDC (6 decimals, devnet, no freeze authority):** [`2ffGpAmpTHJENabd2NkCTwyNqh3npUtQiLM4VN1y2z6W`](https://explorer.solana.com/address/2ffGpAmpTHJENabd2NkCTwyNqh3npUtQiLM4VN1y2z6W?cluster=devnet)
 
-- Las reglas viven en el programa on-chain: ningún servidor, ni el equipo de Awanta, puede saltárselas ni mover tu plata.
-- Solo protege lo que está **dentro del baúl**. Lo que sale al instante (dentro del límite diario) se pierde si roban la cuenta.
-- La espera no sirve si no miras tus alertas.
-- **Programa sin auditoría, solo devnet / Modo práctica.** No hay promesas de seguro ni de garantía.
+The upgrade authority of the program and the mint authority of that test token are the same key, `7oasWmrojhJsL5B8fMs5oWWojQJaW5nmXUj4mpEUQw8A`. It is not in this repository.
 
-## Despliegue con Dokploy
+## What the chain actually guarantees
 
-`docker-compose.yml` usa `expose` y **no** `ports`: Traefik (Dokploy) enruta por dominio.
+- No server, and nobody on the Awanta team, can skip a wait or retarget a withdrawal. The program checks the signer.
+- A trusted person can stop a withdrawal and can send the balance to the rescue account. They cannot withdraw to themselves or change the rules.
+- Making the vault stricter is immediate. Making it looser waits the same safety period.
+- Only the money **inside** the vault is covered. An instant withdrawal, inside the daily limit, is already gone if the owner's key is stolen.
+- The wait is useless if nobody sees the alert.
 
-1. Crea una aplicación *Docker Compose* apuntando a este repo.
-2. En *Environment* carga las variables de [`.env.example`](.env.example) (el token de Telegram va solo ahí).
-3. En *Domains* asigna un dominio al servicio `web` (puerto `3000`). El servicio `bot` no necesita dominio.
-
-## Desarrollo local
+## Run it
 
 ```bash
-cd app && npm install && npm run dev      # web en http://localhost:3000
-cd bot && npm install && npm run dev      # bot (sin token corre en modo dry-run)
-anchor build && anchor test               # programa (requiere Solana CLI y Anchor)
+cd app && npm install && npm run dev      # web at http://localhost:3000
+cd bot && npm install && npm run dev      # bot; without a token it logs alerts and does not send them
+anchor build && npm test                  # program tests (Solana CLI, Anchor, and Node)
 ```
 
-## Convenciones
+Details, environment variables, and the Dokploy steps are in [docs/running.md](docs/running.md).
 
-Commits en inglés con [Conventional Commits](https://www.conventionalcommits.org/). Licencia MIT.
+Commits are in English, [Conventional Commits](https://www.conventionalcommits.org/). License: MIT.

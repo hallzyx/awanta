@@ -14,8 +14,7 @@ pub use errors::AwantaError;
 pub use instructions::*;
 pub use state::*;
 
-// Local placeholder ID (its keypair lives in the git-ignored target/deploy/).
-// Replace with the real devnet ID after `anchor keys sync` / deploy.
+// Deployed on devnet under the upgradeable loader. The upgrade authority is not in this repo.
 declare_id!("ARvxHjkkjL4SiAvxeFYMPJF28kUBNcD3ajABcXo8unb3");
 
 #[program]
