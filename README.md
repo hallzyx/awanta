@@ -1,5 +1,7 @@
 # Awanta
 
+![Awanta: your money knows how to say wait](docs/awanta-banner.png)
+
 **Your payments app is for spending. Awanta is for the dollars you cannot afford to lose in one signature.**
 
 Across Latin America, more people are getting paid in digital dollars. Not because they want to trade. Because the usual ways of holding and receiving money fail them, and a phone is a bad safe.
