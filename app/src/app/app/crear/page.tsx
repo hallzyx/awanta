@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Wordmark } from "@/components/landing/wordmark";
 import { AccountFields, addressError } from "@/components/app/account-fields";
 import { ConnectOptions } from "@/components/app/connect";
-import { Back, Close, External, PalmIcon, PalmLoader, Rescue, Telegram, Users } from "@/components/app/icons";
+import { Back, Close, External, PalmIcon, PalmLoader, Telegram, Users } from "@/components/app/icons";
 import { PresetDial } from "@/components/app/rules";
 import { Button, ErrorNote, Note, Steps, Success } from "@/components/app/ui";
 import { VaultError } from "@/lib/vault";
@@ -254,18 +254,6 @@ export default function CrearPage() {
               notSameAs={owner}
               what={c.rescateB}
             />
-            <div className="ma-card ma-card--flat ma-row" style={{ alignItems: "flex-start" }}>
-              <Rescue width={22} height={22} style={{ flex: "none", color: "var(--m-azul)", marginTop: 2 }} />
-              <div className="ma-stack ma-stack--sm">
-                <p className="ma-small">
-                  <b>{c.probandoT}</b> {c.probando}
-                  {!isMock && c.probandoReal}
-                </p>
-                <button type="button" className="ma-link ma-small" style={{ justifySelf: "start" }} onClick={usarRescatePractica}>
-                  {c.usarPractica}
-                </button>
-              </div>
-            </div>
           </section>
         )}
 
@@ -371,7 +359,7 @@ export default function CrearPage() {
             </h1>
             <ul className="ma-card ma-list">
               <ReviewRow label={c.rNombre} value={d.nombre} onEdit={() => go(1)} />
-              <ReviewRow label={c.rReglas} value={c.rReglasValor(presetNombre(dict, d.presetId), money(p.limiteDiario), fmt.espera(60))} onEdit={() => go(2)} />
+              <ReviewRow label={c.rReglas} value={c.rReglasValor(presetNombre(dict, d.presetId), money(p.limiteDiario), fmt.espera(p.esperaHoras * 3600))} onEdit={() => go(2)} />
               <ReviewRow label={c.rRescate} value={`${d.rescate.nombre} (${shortAddress(d.rescate.direccion)})`} onEdit={() => go(3)} />
               <ReviewRow
                 label={c.rConfianza}

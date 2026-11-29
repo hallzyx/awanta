@@ -35,22 +35,22 @@ export const en: LandingDict = {
     principal: "Main",
     links: [
       { href: "#como", label: "How it works" },
-      { href: "#prueba", label: "Try it" },
+      { href: "#prueba", label: "The palm" },
       { href: "#reglas", label: "Your rules" },
       { href: "#confianza", label: "Trust" },
       { href: "#preguntas", label: "Questions" },
     ],
-    cta: "Try it",
-    ctaLargo: "Try it with test money",
+    cta: "Open",
+    ctaLargo: "Create my vault",
   },
   hero: {
     eyebrow: "Your vault for digital dollars (USDC)",
     titulo: "Your money knows how to say",
     acento: "“hold on.”",
     bajada: "Small amounts go out instantly. Big ones wait a few hours, and in that time you decide if they go.",
-    cta1: "Try it with test money",
+    cta1: "Create my vault",
     cta2: "How it works",
-    notas: ["No sign-up", "Open source", "Test money"],
+    notas: ["Small amounts go out instantly", "Open source", "You stop them with the palm"],
     phoneLabel:
       "This is your vault: a balance of 2,140.50 digital dollars and a 1,000 withdrawal waiting, with the “Hold the palm to stop” button.",
   },
@@ -105,7 +105,7 @@ export const en: LandingDict = {
     },
   },
   demo: {
-    eyebrow: "Try it here",
+    eyebrow: "The palm",
     titulo: "Hold the palm. Stop it.",
     bajada: "Rest your finger on the palm for a second, or hold down the space bar. If you let go early, nothing happens.",
     puntos: [
@@ -182,7 +182,7 @@ export const en: LandingDict = {
       {
         dato: "Not yet",
         titulo: "What it doesn't include yet",
-        items: ["An external audit.", "Cashing out to soles: it's not a bank or an exchange.", "Real money: today it's test money only."],
+        items: ["An external audit.", "Cashing out to soles: it's not a bank or an exchange.", "Telegram alerts."],
         tono: "aun",
       },
     ],
@@ -227,16 +227,12 @@ export const en: LandingDict = {
         q: "What if I need money urgently?",
         a: "Small amounts go out instantly. For big ones, pick more relaxed rules or request it ahead of time: nobody is rushing you.",
       },
-      {
-        q: "Is it real money?",
-        a: "Not yet. It runs on Solana's test network and has no external audit yet. Don't keep real money in it.",
-      },
     ],
   },
   final: {
-    titulo: "Try it with test money.",
-    bajada: "In two minutes you set up a practice vault and stop a withdrawal you didn't make.",
-    cta: "Try it with test money",
+    titulo: "Create your vault.",
+    bajada: "In two minutes you choose your rules, and big amounts learn to wait.",
+    cta: "Create my vault",
     codigo: "See the code",
   },
   footer: {
@@ -246,7 +242,7 @@ export const en: LandingDict = {
         titulo: "Product",
         links: [
           { href: "#como", label: "How it works" },
-          { href: "#prueba", label: "Try it" },
+          { href: "#prueba", label: "The palm" },
           { href: "#reglas", label: "Your rules" },
           { href: "#preguntas", label: "Questions" },
           { href: "/app", label: "Open the app" },
@@ -263,7 +259,7 @@ export const en: LandingDict = {
     ],
     practicaTitulo: "Note",
     practica:
-      "Awanta is a prototype built for the Dev3Pack Global Hackathon 2026. It runs on Solana's devnet with test money: nothing you see here is real money. The rules haven't had an external audit yet. Awanta isn't a bank or an exchange, doesn't exchange currency and doesn't give financial advice.",
+      "Awanta isn't a bank or an exchange, doesn't exchange currency and doesn't give financial advice.",
     derechos: "© 2026 Awanta contributors · MIT License",
     hecho: "Made in Lima, Peru.",
     externo: "(opens in a new tab)",

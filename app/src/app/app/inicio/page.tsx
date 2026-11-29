@@ -21,7 +21,7 @@ import type { ConfigChange, PendingWithdrawal } from "@/lib/types";
 export default function InicioPage() {
   const t = useAppDict();
   const { ready, readError } = useNeedVault();
-  const { vault, client, activity, activityError, refreshActivity, refresh, wallet } = useVault();
+  const { vault, activity, activityError, refreshActivity, refresh, wallet } = useVault();
   const now = useNow(5000);
 
   useEffect(() => {
@@ -47,8 +47,6 @@ export default function InicioPage() {
   const riesgo = now === null ? 0 : riesgoHoy(vault, now);
   const vacio = vault.saldo === 0 && esperando.length === 0;
   const featured = esperando[0];
-  const esDuena = vault.rol === "duena";
-
   return (
     <>
       <HomeTop name={vault.duena.nombre} />
@@ -138,9 +136,6 @@ export default function InicioPage() {
                 <MovementList items={activity} limit={4} grouped={false} />
               )}
             </section>
-            {esDuena && vault.saldo > 0 && client && (wallet?.tipo === "practica" || wallet?.tipo === "simulador") && esperando.length === 0 && (
-              <PracticeIntruder />
-            )}
             <InstallCard />
           </div>
         </div>

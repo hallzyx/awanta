@@ -19,7 +19,6 @@ function Welcome() {
   const router = useRouter();
   const params = useSearchParams();
   const [connectOpen, setConnectOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const auto = useRef(false);
   const draft = useHasDraft();
@@ -33,7 +32,6 @@ function Welcome() {
 
   const probar = async () => {
     if (!client) return;
-    setBusy(true);
     setError(null);
     try {
       await client.connect("practica");
@@ -41,7 +39,6 @@ function Welcome() {
       router.push("/app/crear");
     } catch (e) {
       setError(e);
-      setBusy(false);
     }
   };
 
@@ -83,7 +80,6 @@ function Welcome() {
         <h2 id="entrar-t" className="ma-h2">
           {b.empieza}
         </h2>
-        <p className="ma-muted ma-small">{b.prototipo}</p>
         {draft && (
           <div className="ma-note">
             <PalmIcon width={20} height={22} />
@@ -92,16 +88,12 @@ function Welcome() {
             </div>
           </div>
         )}
-        <Button size="lg" block onClick={probar} busy={busy} busyLabel={b.preparando}>
-          {b.probar}
-        </Button>
-        <Button size="lg" variant="outline" block onClick={() => setConnectOpen(true)}>
+        <Button size="lg" block onClick={() => setConnectOpen(true)}>
           <Wallet />
           {b.conectar}
         </Button>
         <ErrorNote error={error} onRetry={probar} />
         <p className="ma-small ma-muted">
-          {b.probarNota}{" "}
           <Link className="ma-link" href="/app/ayuda">
             {b.comoFunciona}
           </Link>
@@ -135,11 +127,6 @@ function Welcome() {
             </span>
           </li>
         </ul>
-        {client?.mode === "mock" && (
-          <a className="ma-link ma-small" href="/app/inicio?demo=1">
-            {b.ejemplo}
-          </a>
-        )}
       </section>
       <Sheet open={connectOpen} onClose={() => setConnectOpen(false)} title={b.conectaT}>
         <ConnectOptions

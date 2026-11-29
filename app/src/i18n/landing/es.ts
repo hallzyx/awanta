@@ -41,22 +41,22 @@ export const es = {
     principal: "Principal",
     links: [
       { href: "#como", label: "Cómo funciona" },
-      { href: "#prueba", label: "Pruébalo" },
+      { href: "#prueba", label: "La palma" },
       { href: "#reglas", label: "Tus reglas" },
       { href: "#confianza", label: "Confianza" },
       { href: "#preguntas", label: "Preguntas" },
     ],
-    cta: "Probar",
-    ctaLargo: "Probar sin plata real",
+    cta: "Entrar",
+    ctaLargo: "Crear mi baúl",
   },
   hero: {
     eyebrow: "Tu baúl de dólares digitales (USDC)",
     titulo: "Tu plata sabe decir",
     acento: "«espérate».",
     bajada: "Lo pequeño sale al toque. Lo grande espera unas horas, y en ese rato tú decides si sale.",
-    cta1: "Probar sin plata real",
+    cta1: "Crear mi baúl",
     cta2: "Cómo funciona",
-    notas: ["Sin registrarte", "Código abierto", "Plata de prueba"],
+    notas: ["Lo chico sale al toque", "Código abierto", "Lo frenas con la palma"],
     phoneLabel:
       "Así se ve tu baúl: saldo de 2,140.50 dólares digitales y un retiro de 1,000 esperando, con el botón «Mantén la palma para frenar».",
   },
@@ -111,7 +111,7 @@ export const es = {
     },
   },
   demo: {
-    eyebrow: "Pruébalo aquí",
+    eyebrow: "La palma",
     titulo: "Mantén la palma. Frena.",
     bajada: "Apoya el dedo un segundo sobre la palma, o mantén presionada la barra espaciadora. Si sueltas antes, no pasa nada.",
     puntos: [
@@ -190,7 +190,7 @@ export const es = {
       {
         dato: "Aún no",
         titulo: "Lo que no incluye todavía",
-        items: ["Auditoría externa.", "Cambio a soles: no es banco ni exchange.", "Plata real: hoy es solo de prueba."],
+        items: ["Auditoría externa.", "Cambio a soles: no es banco ni exchange.", "Avisos por Telegram."],
         tono: "aun" as const,
       },
     ] as { dato: string; titulo: string; items: string[]; tono: "nunca" | "si" | "aun" }[],
@@ -235,16 +235,12 @@ export const es = {
         q: "¿Y si necesito plata urgente?",
         a: "Lo pequeño sale al toque. Para lo grande, elige reglas más tranquilas o pídelo con tiempo: nadie te apura.",
       },
-      {
-        q: "¿Es plata real?",
-        a: "Todavía no. Funciona en la red de prueba de Solana y aún no tiene auditoría externa. No guardes dinero real.",
-      },
     ],
   },
   final: {
-    titulo: "Pruébalo sin plata real.",
-    bajada: "En dos minutos creas un baúl de práctica y frenas un retiro que no hiciste.",
-    cta: "Probar sin plata real",
+    titulo: "Crea tu baúl.",
+    bajada: "En dos minutos eliges tus reglas y lo grande aprende a esperar.",
+    cta: "Crear mi baúl",
     codigo: "Ver el código",
   },
   footer: {
@@ -254,7 +250,7 @@ export const es = {
         titulo: "Producto",
         links: [
           { href: "#como", label: "Cómo funciona" },
-          { href: "#prueba", label: "Pruébalo" },
+          { href: "#prueba", label: "La palma" },
           { href: "#reglas", label: "Tus reglas" },
           { href: "#preguntas", label: "Preguntas" },
           { href: "/app", label: "Abrir la app" },
@@ -271,7 +267,7 @@ export const es = {
     ],
     practicaTitulo: "Aviso",
     practica:
-      "Awanta es un prototipo hecho para la Dev3Pack Global Hackathon 2026. Funciona en devnet de Solana con plata de prueba: nada de lo que ves aquí es dinero real. Las reglas aún no tienen auditoría externa. Awanta no es un banco ni un exchange, no cambia dinero y no da asesoría financiera.",
+      "Awanta no es un banco ni un exchange, no cambia dinero y no da asesoría financiera.",
     derechos: "© 2026 Awanta contributors · Licencia MIT",
     hecho: "Hecho en Lima, Perú.",
     externo: "(abre en otra pestaña)",

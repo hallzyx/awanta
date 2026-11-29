@@ -126,7 +126,6 @@ export function PresetDial({
         <div className="ma-fact">
           <p className="ma-fact__k">{t.dial.esperaSeguridad}</p>
           <p className="ma-fact__v">{fmt.espera(esperaPracticaS)}</p>
-          <p className="ma-fact__s">{t.dial.conPlataReal(p.esperaHoras)}</p>
         </div>
       </div>
     </div>

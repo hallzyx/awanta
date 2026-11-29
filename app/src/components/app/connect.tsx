@@ -5,7 +5,7 @@ import { useAppDict } from "@/i18n/client";
 import { phantomBrowseLink, solflareBrowseLink } from "@/lib/solana/wallets";
 import { useVault } from "@/lib/store";
 import type { WalletInfo, WalletOption } from "@/lib/types";
-import { Chevron, External, PalmIcon, Wallet } from "./icons";
+import { Chevron, External, Wallet } from "./icons";
 import { ErrorNote, Note, Spinner } from "./ui";
 
 const noop = () => () => {};
@@ -45,27 +45,10 @@ export function ConnectOptions({ onConnected, only }: { onConnected: (w: WalletI
     }
   };
 
-  const practica = options.find((o) => o.id === "practica");
   const externas = options.filter((o) => o.tipo === "externa");
 
   return (
     <div className="ma-stack">
-      {only !== "externa" && practica && (
-        <button type="button" className="ma-option" onClick={() => go("practica")} disabled={Boolean(busy)}>
-          <span className="ma-avatar" aria-hidden="true">
-            <PalmIcon />
-          </span>
-          <span className="ma-option__body">
-            <span className="ma-option__title" style={{ display: "block" }}>
-              {t.conectar.practicaT}
-            </span>
-            <span className="ma-option__sub" style={{ display: "block" }}>
-              {t.conectar.practicaS}
-            </span>
-          </span>
-          {busy === "practica" ? <Spinner label={t.conectar.entrando} /> : <Chevron className="ma-item__chev" />}
-        </button>
-      )}
       {only !== "practica" && (
         <>
           {externas.map((o) => (
@@ -109,7 +92,6 @@ export function ConnectOptions({ onConnected, only }: { onConnected: (w: WalletI
                 <a className="ma-link" href="https://phantom.com/download" target="_blank" rel="noreferrer">
                   {t.conectar.instalarPhantom}
                 </a>
-                {t.conectar.noHayB}
               </Note>
             ))}
         </>
