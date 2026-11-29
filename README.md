@@ -26,7 +26,7 @@ The people receiving that money include the export professions, not only traders
 
 The phone is the weak point, and the counts are public. In 2025, Peruvians reported **1,462,487** stolen phones to their operators, about **4,000 a day**. That is **6.8%** fewer than in 2024. The daily number is still the size of a city. Source: [OSIPTEL, 15 Jan 2026](https://www.gob.pe/institucion/osiptel/noticias/1333531-robos-de-celulares-disminuyeron-en-2025-cuanto-se-reporto-ante-las-empresas-operadoras). In Lima and Callao, in the six months ending April 2026, **16 in every 100** people aged 15 or older had money, a wallet, or a phone stolen or nearly stolen in the previous year. **86.5%** expected to be the victim of some crime in the next twelve months. Source: [INEI, ENAPRES, November 2025–April 2026](https://www.inei.gob.pe/media/MenuRecursivo/boletines/boletin_seguridad_nov25_abr26.pdf).
 
-Awanta does not stop the theft. It is for the cushion that should not live in the same signature as the phone.
+Awanta will not save the phone. It keeps the cushion from leaving with it.
 
 ## Why it is built the way it is
 
