@@ -16,6 +16,18 @@ The rail is no longer the hard part. Stablecoins already move value across borde
 
 That place is Awanta. The name is "aguanta", said the way you say it on the street: wait, hold on, don't do that yet.
 
+## The scale of it
+
+The paragraphs above are one person. The counts say she has company.
+
+In the twelve months ending June 2026, Latin America's crypto economy moved **$593.8 billion** and still grew **9.8%** in a down market. Stablecoins were a growing share of that use. By June 2026 they were **32.1%** of cross-border value, **22.1%** of domestic person-to-person transfers, and **17.6%** of personal wallet balances. Mexico's quarterly stablecoin inflows reached **$8.4 billion** in the second quarter of 2026, more than eight times the 2021 level. Colombia closed that quarter at **$3.5 billion**. Brazil's stablecoin economy grew **495%** in the period. Since July 2024, wallets holding at least $10,000 in stablecoins rose **347%** in Brazil, **91%** in Mexico, **82%** in Argentina, and **47%** in Chile. Source: [Chainalysis, Latin America crypto adoption, 23 Sep 2026](https://www.chainalysis.com/blog/latin-america-crypto-adoption-2026/).
+
+The people receiving that money include the export professions, not only traders. Bitwage, a payroll service that pays invoices and salaries in crypto, said in August 2025 that Latin America was **60%** of its payments and Argentina **73%** of that slice. **75%** of the Argentine professionals it pays prefer a stablecoin such as USDT or USDC, against **45%** worldwide. The work it names is software, marketing, design, and Web3. Source: [El Cronista, 18 Aug 2025](https://www.cronista.com/finanzas-mercados/argentina-lider-cripto-recibe-casi-el-50-de-los-pagos-globales-en-stablecoins/), reporting Bitwage. These are people already paid on that rail, not a census of the region. A separate survey of **2,500** freelancers in the United States, Brazil, Argentina, Mexico, and the UAE found **93%** wanted part of their income in crypto or a stablecoin, and in Argentina more than **80%** preferred stablecoins to the local currency. Source: [Centiment survey for Zero Hash, May 2025](https://www.globalbankingandfinance.com/freelancers-demand-a-payment-revolution-stablecoins/). That one measures preference, not money already received.
+
+The phone is the weak point, and the counts are public. In 2025, Peruvians reported **1,462,487** stolen phones to their operators, about **4,000 a day**. That is **6.8%** fewer than in 2024. The daily number is still the size of a city. Source: [OSIPTEL, 15 Jan 2026](https://www.gob.pe/institucion/osiptel/noticias/1333531-robos-de-celulares-disminuyeron-en-2025-cuanto-se-reporto-ante-las-empresas-operadoras). In Lima and Callao, in the six months ending April 2026, **16 in every 100** people aged 15 or older had money, a wallet, or a phone stolen or nearly stolen in the previous year. **86.5%** expected to be the victim of some crime in the next twelve months. Source: [INEI, ENAPRES, November 2025–April 2026](https://www.inei.gob.pe/media/MenuRecursivo/boletines/boletin_seguridad_nov25_abr26.pdf).
+
+Awanta does not stop the theft. It is for the cushion that should not live in the same signature as the phone.
+
 ## Why it is built the way it is
 
 The product is a vault for USDC on Solana, for one person, not a team treasury and not another wallet. Every rule is there because of the situations above.
