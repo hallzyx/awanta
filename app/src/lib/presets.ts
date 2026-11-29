@@ -1,11 +1,11 @@
 import type { Preset, PresetId } from "./types";
 
-/** En Modo práctica toda espera dura 60 s (el mínimo que acepta el programa) para verla funcionar. */
+/** Chain wait this client writes on create_vault. 60 s is the program minimum, so a demo can finish. The screen still shows the preset hours; see countdown.ts. */
 export const PRACTICE_WAIT_SECONDS = 60;
-/** Ventana del límite diario (24 h desde que empezó, no a medianoche). */
+/** Daily-limit window: 24 h from window_start, not midnight. Matches the program. */
 export const DAY_SECONDS = 24 * 60 * 60;
 
-// PRD §8.2. Los valores son los mismos que usa la landing.
+// PRD §8.2. The landing uses these same amounts.
 export const PRESETS: Record<PresetId, Preset> = {
   tranquilo: {
     id: "tranquilo",
@@ -36,23 +36,23 @@ export const PRESETS: Record<PresetId, Preset> = {
 
 export const PRESET_ORDER: PresetId[] = ["tranquilo", "equilibrado", "estricto"];
 
-/** El preset que corresponde a un límite guardado on-chain, o «personal» si no calza. */
+/** Preset matching an on-chain daily limit, or "personal" when the limit matches none. */
 export function presetFromLimit(limit: number): PresetId | "personal" {
   const found = PRESET_ORDER.find((id) => Math.abs(PRESETS[id].limiteDiario - limit) < 0.005);
   return found ?? "personal";
 }
 
 /**
- * Espera que se muestra para un retiro (s): la del preset de la dueña. Nunca menor que la espera
- * real del baúl en la cadena. Con reglas «personal» (no calzan con un preset) se usa la real.
- * En Modo práctica la cadena espera 60 s y la cuenta del preset es una representación.
+ * Seconds to display for a withdrawal: the owner's preset, never shorter than the vault's
+ * real chain wait. A limit that matches no preset ("personal") shows the chain wait as-is.
+ * Vaults this client creates wait 60 s on chain; the preset hours are the representation.
  */
 export function esperaPresetSegundos(presetId: PresetId | "personal", esperaCadenaSeg: number): number {
   if (presetId === "personal") return esperaCadenaSeg;
   return Math.max(esperaCadenaSeg, PRESETS[presetId].esperaHoras * 3600);
 }
 
-/** Orden de dureza: más estricto = número mayor. */
+/** Strictness order. A higher index is stricter (lower limit, longer preset wait). */
 export function strictness(id: PresetId): number {
   return PRESET_ORDER.indexOf(id);
 }

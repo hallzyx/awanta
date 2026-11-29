@@ -6,7 +6,7 @@ import { tpl } from "@/i18n/tpl";
 
 type PresetKey = "tranquilo" | "equilibrado" | "estricto";
 
-// Valores reales de la app (src/lib/presets.ts · PRD §8.2); los nombres vienen del diccionario.
+// The app's real amounts (src/lib/presets.ts, PRD §8.2). Names come from the dictionary.
 const PRESETS: Record<PresetKey, { limite: number; horas: number; giro: number }> = {
   tranquilo: { limite: 100, horas: 12, giro: -60 },
   equilibrado: { limite: 30, horas: 24, giro: 0 },
@@ -16,8 +16,8 @@ const PRESET_ORDER: PresetKey[] = ["tranquilo", "equilibrado", "estricto"];
 import { Knob } from "./palm";
 
 /**
- * Perilla de reglas: Tranquilo · Equilibrado · Estricto. Un radiogroup accesible (flechas,
- * Inicio y Fin) que gira la perilla y muestra qué cambia, con montos de ejemplo.
+ * Rules dial: Calm, Balanced, Strict. An accessible radiogroup (arrows, Home, End) that
+ * turns the dial and shows what changes, using example amounts.
  */
 export function PresetsDial({ r, presets }: { r: LandingDict["reglas"]; presets: LandingDict["presets"] }) {
   const [sel, setSel] = useState<PresetKey>("equilibrado");

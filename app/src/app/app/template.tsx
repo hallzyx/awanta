@@ -1,5 +1,5 @@
-// Se vuelve a montar en cada navegación: transición breve de entrada entre pantallas
-// (sin animación con prefers-reduced-motion, ver app.css).
+// Remounts on each navigation: a short entrance transition between screens.
+// (no animation when prefers-reduced-motion is set; see app.css).
 export default function Template({ children }: { children: React.ReactNode }) {
   return <div className="ma-enter">{children}</div>;
 }

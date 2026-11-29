@@ -1,3 +1,6 @@
+// Account (/app/account). Who you are, the trusted person, the rescue account, alerts,
+// and sign-out. Signing out does not touch the vault.
+
 "use client";
 
 import Link from "next/link";

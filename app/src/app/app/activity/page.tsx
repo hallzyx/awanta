@@ -1,3 +1,6 @@
+// Activity (/app/activity). Every movement of this vault, grouped by day. A finished row
+// opens its receipt. A waiting withdrawal opens /app/withdrawal.
+
 "use client";
 
 import Link from "next/link";

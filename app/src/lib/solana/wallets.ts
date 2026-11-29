@@ -1,6 +1,7 @@
-// Quién firma: la billetera de práctica (cuenta temporal del navegador) o una billetera
-// compatible con Wallet Standard (Phantom, Solflare, Backpack…). Siempre firmamos con la cadena
-// «solana:devnet» y enviamos nosotros la transacción a nuestro RPC de devnet.
+// Who signs. Either the practice key (a temporary keypair kept in this browser) or a
+// Wallet Standard wallet (Phantom, Solflare, Backpack, …). Signing always requests the
+// "solana:devnet" chain, and this app submits the transaction to its own devnet RPC.
+// The connect sheet does not offer the practice key. The class remains for development.
 
 import { getWallets } from "@wallet-standard/app";
 import type { Wallet, WalletAccount } from "@wallet-standard/base";
@@ -30,7 +31,7 @@ function store(): Storage | null {
 }
 
 // ---------------------------------------------------------------------------
-// Billetera de práctica: una llave temporal guardada solo en este navegador. Solo devnet.
+// Practice wallet: a temporary key stored only in this browser. Devnet only.
 // ---------------------------------------------------------------------------
 
 export class PracticeSigner implements TxSigner {
@@ -55,7 +56,7 @@ export class PracticeSigner implements TxSigner {
       try {
         return new PracticeSigner(Keypair.fromSecretKey(bs58.decode(saved)));
       } catch {
-        /* llave dañada: se crea otra */
+        /* damaged key: create another */
       }
     }
     const kp = Keypair.generate();
@@ -67,7 +68,7 @@ export class PracticeSigner implements TxSigner {
     return Boolean(store()?.getItem(PRACTICE_KEY));
   }
 
-  /** Borra la llave de práctica (y su cuenta de rescate de práctica) de este navegador. */
+  /** Deletes the practice key, and its practice rescue key, from this browser. */
   static forget() {
     store()?.removeItem(PRACTICE_KEY);
     store()?.removeItem(RESCUE_KEY);
@@ -75,8 +76,8 @@ export class PracticeSigner implements TxSigner {
 }
 
 /**
- * Cuenta de rescate de práctica: otra llave del navegador, para quien no tiene una segunda
- * billetera. Se rotula siempre como de práctica (con plata real tendría que estar en otro equipo).
+ * Practice rescue account: a second browser key, for someone who has no other wallet.
+ * It is a development aid. A real rescue account should live on a different device.
  */
 export function practiceRescueAddress(): string {
   const s = store();
@@ -126,7 +127,7 @@ export function detectWallets(): Wallet[] {
   }
 }
 
-/** Escucha billeteras que se registran tarde (las extensiones cargan después de la página). */
+/** Listens for wallets that register late. Extensions often inject after the page loads. */
 export function onWalletsChange(cb: () => void): () => void {
   if (typeof window === "undefined") return () => {};
   const api = getWallets();
@@ -171,7 +172,7 @@ export class StandardSigner implements TxSigner {
     try {
       await f["standard:disconnect"]?.disconnect();
     } catch {
-      /* algunas billeteras no lo implementan */
+      /* some wallets do not implement this */
     }
     store()?.removeItem(LAST_WALLET);
   }
@@ -187,8 +188,8 @@ export class StandardSigner implements TxSigner {
 }
 
 // ---------------------------------------------------------------------------
-// Respaldo: Phantom por su interfaz propia (window.phantom.solana), por si el registro de
-// Wallet Standard no llega (extensión que se inyecta tarde, conflicto con otras billeteras).
+// Fallback: Phantom through its own interface (window.phantom.solana), in case the
+// Wallet Standard never announced this wallet (late injection, or a clash with another extension).
 // ---------------------------------------------------------------------------
 
 type LegacyProvider = {
@@ -252,7 +253,7 @@ export function rememberWallet(name: string | null) {
   else s.removeItem(LAST_WALLET);
 }
 
-/** En el celular, Phantom no se inyecta en el navegador: se abre la app dentro de Phantom. */
+/** On a phone, Phantom does not inject into the browser. This opens the page inside the Phantom app. */
 export function phantomBrowseLink(url: string): string {
   const origin = new URL(url).origin;
   return `https://phantom.app/ul/browse/${encodeURIComponent(url)}?ref=${encodeURIComponent(origin)}`;

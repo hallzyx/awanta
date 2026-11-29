@@ -1,4 +1,4 @@
-/** Encabezado de sección: rótulo, titular corto y hasta dos líneas de apoyo. */
+/** Section heading: a label, a short title, and up to two lines of support. */
 export function SectionHead({
   id,
   eyebrow,

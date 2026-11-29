@@ -1,6 +1,6 @@
 // App copy (/app) in English. Glossary and tone: docs/design/propuestas/12-i18n.md.
 // vault · safety wait · rescue account · trusted person · "Stop" · "Move to safety".
-// Never "safe", "secure", "guaranteed" or "100%" as a promise. Practice mode/devnet stays clear.
+// Never "safe", "secure", "guaranteed" or "100%" as a promise. The UI does not label itself as a demo; the chain wait is still 60s (see lib/countdown.ts).
 import type { VaultErrorCode } from "@/lib/vault";
 import type { AppDict } from "./es";
 

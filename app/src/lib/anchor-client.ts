@@ -1,7 +1,8 @@
-// AnchorVaultClient: habla con el programa Awanta desplegado en devnet.
-// Construye las instrucciones a partir del IDL (src/lib/solana/codec.ts), firma con la
-// billetera de práctica o con una billetera Wallet Standard y envía a un RPC de devnet.
-// Nunca cachea saldos ni respuestas del RPC fuera de la memoria de esta pestaña.
+// AnchorVaultClient talks to the Awanta program deployed on devnet.
+// Instructions are built from the IDL (src/lib/solana/codec.ts), signed by a Wallet Standard
+// wallet or the in-browser practice key, and sent to a devnet RPC.
+// Balances and RPC responses are kept only in this tab's memory. createVault always passes
+// wait_seconds = 60 (see PRACTICE_WAIT_SECONDS); the preset's hours are a display scale.
 
 import { Buffer } from "buffer";
 import {
@@ -148,7 +149,7 @@ const PROGRAM_ERROR_CODES: Record<string, VaultErrorCode> = {
   InsufficientVaultBalance: "empty",
 };
 
-/** Traduce cualquier error de billetera, RPC o programa a un VaultError con código útil. */
+/** Maps a wallet, RPC, or program error to a VaultError the UI can explain. */
 export function toVaultError(e: unknown, logs?: string[] | null, signature?: string): VaultError {
   if (e instanceof VaultError) return e;
   if (e instanceof NotDevnetError) return new VaultError("wrong_network", e.message);
@@ -190,9 +191,9 @@ export class AnchorVaultClient implements VaultClient {
     this.conn = new Connection(devnetRpcUrl(), { commitment: "confirmed" });
   }
 
-  // ------------------------------------------------------------------ red
+  // ------------------------------------------------------------------ network
 
-  /** Una sola vez por sesión: confirma que el RPC es devnet (hash génesis). */
+  /** Once per session: the RPC must answer with the devnet genesis hash. */
   private ready(): Promise<void> {
     if (!this.checked) {
       this.checked = assertDevnet(() => this.conn.getGenesisHash()).catch((e) => {
@@ -203,7 +204,7 @@ export class AnchorVaultClient implements VaultClient {
     return this.checked;
   }
 
-  /** Diferencia entre el reloj de la cadena y el de este equipo (para la cuenta regresiva). */
+  /** Offset between the chain clock and this machine, so the countdown is not compared to a wrong local time. */
   private async syncClock() {
     if (Date.now() - this.clockCheckedAt < 5 * 60_000) return;
     this.clockCheckedAt = Date.now();
@@ -212,11 +213,11 @@ export class AnchorVaultClient implements VaultClient {
       const t = await this.conn.getBlockTime(slot);
       if (t) this.clockOffsetMs = t * 1000 - Date.now();
     } catch {
-      /* sin ajuste: usamos el reloj local */
+      /* no adjustment: fall back to the local clock */
     }
   }
 
-  /** Hora de la cadena (unix s) → ISO en el reloj local. */
+  /** Chain time (unix seconds) → ISO on the local clock, after the offset above. */
   private chainIso(sec: bigint | number): string {
     return new Date(Number(sec) * 1000 - this.clockOffsetMs).toISOString();
   }
@@ -238,7 +239,7 @@ export class AnchorVaultClient implements VaultClient {
     }
     const tx = new Transaction({ feePayer: s.publicKey, blockhash, lastValidBlockHeight }).add(...ixs);
 
-    // Simulamos antes de pedir la firma: si va a fallar, lo decimos sin abrir la billetera.
+    // Simulate before asking for a signature, so a program error never opens the wallet.
     try {
       const sim = await this.conn.simulateTransaction(tx);
       if (sim.value.err) throw toVaultError(new Error(JSON.stringify(sim.value.err)), sim.value.logs);
@@ -272,13 +273,13 @@ export class AnchorVaultClient implements VaultClient {
     this.listeners.forEach((l) => l());
   }
 
-  // ------------------------------------------------------------------ billeteras
+  // ------------------------------------------------------------------ wallets
 
   listWallets(): WalletOption[] {
     const opts: WalletOption[] = [{ id: "practica", nombre: "Billetera de práctica", tipo: "practica" }];
     const std = detectWallets();
     for (const w of std) opts.push({ id: `std:${w.name}`, nombre: w.name, tipo: "externa", icono: w.icon });
-    // Respaldo: Phantom instalada pero que no se anunció por Wallet Standard.
+    // Fallback: Phantom is installed but did not announce itself through Wallet Standard.
     if (legacyPhantom() && !std.some((w) => /phantom/i.test(w.name))) {
       opts.push({ id: LEGACY_PHANTOM_ID, nombre: "Phantom", tipo: "externa" });
     }
@@ -308,7 +309,7 @@ export class AnchorVaultClient implements VaultClient {
         return null;
       }
     }
-    // Las extensiones se registran un poco después de cargar la página: esperamos hasta 1.5 s.
+    // Extensions register a moment after the page loads: wait up to 1.5 s.
     let wallet = detectWallets().find((w) => w.name === last);
     if (!wallet) {
       wallet = await new Promise((resolve) => {
@@ -392,7 +393,7 @@ export class AnchorVaultClient implements VaultClient {
       saldoSol = (acc?.lamports ?? 0) / 1e9;
       saldoUsdc = tok ? fromUnits(parseTokenAccount(tok.data)?.amount ?? BigInt(0)) : 0;
     } catch {
-      /* sin red: mostramos la billetera sin saldos */
+      /* offline: show the wallet with no balances */
     }
     return {
       direccion: s.publicKey.toBase58(),
@@ -404,7 +405,7 @@ export class AnchorVaultClient implements VaultClient {
     };
   }
 
-  // ------------------------------------------------------------------ lectura del baúl
+  // ------------------------------------------------------------------ reading the vault
 
   async getVault(): Promise<VaultState | null> {
     if (!this.signer) return null;
@@ -440,7 +441,7 @@ export class AnchorVaultClient implements VaultClient {
     if (!got) return null;
     const { raw, balance } = got;
 
-    // Últimos 20 retiros y 10 cambios de reglas (cuentas con semillas conocidas: sin getProgramAccounts).
+    // Last 20 withdrawals and 10 config changes. Addresses come from known seeds, so this does not call getProgramAccounts.
     const wdKeys: PublicKey[] = [];
     for (let i = raw.withdrawal_count - BigInt(1); i >= BigInt(0) && wdKeys.length < 20; i--) wdKeys.push(withdrawalPda(vaultKey, i));
     const cfgKeys: PublicKey[] = [];
@@ -566,7 +567,7 @@ export class AnchorVaultClient implements VaultClient {
     };
   }
 
-  // ------------------------------------------------------------------ operaciones
+  // ------------------------------------------------------------------ instructions
 
   private async ownVault(): Promise<{ key: PublicKey; raw: RawVault; balance: bigint }> {
     const s = this.requireSigner();
@@ -609,7 +610,7 @@ export class AnchorVaultClient implements VaultClient {
           guardian,
         },
       ),
-      // Poner a salvo necesita que la cuenta de rescate ya tenga su cuenta de USDC: la creamos ahora.
+      // secure_all needs the rescue wallet's USDC account to exist already. Create it in this same transaction.
       createAtaIdempotentIx(s.publicKey, rescue, MINT),
     ]);
     const v = await this.getVault();
@@ -667,7 +668,7 @@ export class AnchorVaultClient implements VaultClient {
     };
   }
 
-  /** Destino de un retiro grande: si pegan una cuenta de USDC, se usa tal cual; si es una billetera, su ATA. */
+  /** Large-withdrawal destination. A pasted USDC token account is used as-is; a wallet address becomes its ATA. */
   private async destinationFor(address: string): Promise<{ token: PublicKey; wallet: PublicKey | null }> {
     const k = parseKey(address);
     const info = await this.conn.getAccountInfo(k).catch((e) => {
@@ -925,7 +926,7 @@ export class AnchorVaultClient implements VaultClient {
     return { ...wd, simulado: true };
   }
 
-  // ------------------------------------------------------------------ movimientos
+  // ------------------------------------------------------------------ activity
 
   private quien(by: string, vault: string): string {
     const v = this.lastVault?.direccion === vault ? this.lastVault : null;
@@ -1038,7 +1039,7 @@ export class AnchorVaultClient implements VaultClient {
     }
     const ok = sigs.filter((x) => !x.err);
     const missing = ok.filter((x) => !this.txCache.has(x.signature)).map((x) => x.signature);
-    // Por partes, para no saturar el RPC público.
+    // In batches, so the public RPC is not flooded.
     for (let i = 0; i < missing.length; i += 5) {
       const chunk = missing.slice(i, i + 5);
       const txs = await Promise.all(
@@ -1069,7 +1070,7 @@ export class AnchorVaultClient implements VaultClient {
     return list.find((m) => m.id === id) ?? list[0] ?? null;
   }
 
-  // ------------------------------------------------------------------ fondos de prueba
+  // ------------------------------------------------------------------ test funds
 
   async fund(opts?: { usdc?: boolean }): Promise<FundResult> {
     const s = this.requireSigner();
@@ -1081,7 +1082,7 @@ export class AnchorVaultClient implements VaultClient {
 
     if (needSol) {
       result.sol = "fallo";
-      // 1) Grifo público de devnet.
+      // 1) Public devnet faucet.
       try {
         const sig = await this.conn.requestAirdrop(s.publicKey, 1e9);
         const bh = await this.conn.getLatestBlockhash("confirmed");
@@ -1089,7 +1090,7 @@ export class AnchorVaultClient implements VaultClient {
         result.sol = "ok";
         result.firma = sig;
       } catch {
-        // 2) Grifo propio (opcional), si el servidor lo tiene activo.
+        // 2) Our own faucet (optional), only if the server has FAUCET_PRIVATE_KEY.
         const r = await this.callFaucet(s.publicKey.toBase58(), { sol: true, usdc: false });
         if (r.status === 404) faucetSaysOff = true;
         if (r.body?.sol === "ok") result.sol = "ok";

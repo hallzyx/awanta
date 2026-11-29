@@ -1,19 +1,20 @@
-// Capa de conexión con el baúl. La UI solo habla con `VaultClient`.
+// The only API the screens talk to. `VaultClient` hides whether the vault is the devnet
+// program or the in-browser simulator.
 //
-//  - `AnchorVaultClient` (src/lib/anchor-client.ts): el programa real en devnet. Firma con la
-//    billetera de práctica (llave temporal del navegador) o con una billetera Wallet Standard.
-//  - `MockVaultClient` (src/lib/mock-client.ts): simulador local sin red, para desarrollo y
-//    capturas deterministas. Se elige con NEXT_PUBLIC_VAULT_MODE=mock.
+//  - `AnchorVaultClient` (src/lib/anchor-client.ts): the real program on devnet. Signs with a
+//    Wallet Standard wallet, or with the temporary in-browser practice key (not offered in the UI).
+//  - `MockVaultClient` (src/lib/mock-client.ts): local simulator, no network. Selected only when
+//    NEXT_PUBLIC_VAULT_MODE=mock.
 //
-// Correspondencia con las instrucciones del programa (programs/awanta/README.md):
-//   createVault        → create_vault (+ crea la cuenta de token de la cuenta de rescate)
+// Method → program instruction (programs/awanta/README.md):
+//   createVault        → create_vault (+ creates the rescue wallet's USDC token account)
 //   deposit            → deposit
-//   withdrawSmall      → withdraw_small        (solo hacia la billetera de la dueña)
-//   requestWithdrawal  → request_withdrawal    (executable_at = ahora + espera)
-//   executeWithdrawal  → execute_withdrawal    (cualquiera, tras la espera)
-//   cancelWithdrawal   → cancel_withdrawal     (dueña o persona de confianza)
-//   secureAll          → secure_all            (todo a la cuenta de rescate)
-//   changeRules        → tighten_config (endurecer, al instante) y/o request_config_change (aflojar, espera)
+//   withdrawSmall      → withdraw_small        (only to a token account the owner holds)
+//   requestWithdrawal  → request_withdrawal    (executable_at = now + vault.wait_seconds)
+//   executeWithdrawal  → execute_withdrawal    (anyone, after the wait)
+//   cancelWithdrawal   → cancel_withdrawal     (owner or trusted person)
+//   secureAll          → secure_all            (entire balance to the rescue account)
+//   changeRules        → tighten_config (stricter, immediate) and/or request_config_change (looser, waits)
 //   applyConfigChange  → apply_config_change
 //   cancelConfigChange → cancel_config_change
 
@@ -60,7 +61,7 @@ export class VaultError extends Error {
   constructor(
     public code: VaultErrorCode,
     message?: string,
-    /** Firma de la transacción, si alcanzó a enviarse. */
+    /** Transaction signature, if one was sent before the error. */
     public signature?: string,
   ) {
     super(message ?? code);
@@ -78,7 +79,7 @@ export function vaultErrorTone(e: unknown): "calma" | "error" {
   return CALMA.has(vaultErrorCode(e)) ? "calma" : "error";
 }
 
-/** Qué pasó y qué sigue, en palabras. El texto de pantalla sale del diccionario; esto queda para llamadas sin idioma. */
+/** Fallback explanation when no dictionary is in scope. Screens use the i18n strings instead. */
 export function explainError(e: unknown): { titulo: string; detalle: string; tono: "calma" | "error" } {
   const code: VaultErrorCode = vaultErrorCode(e);
   switch (code) {
@@ -139,23 +140,23 @@ export interface FundResult {
 
 export interface VaultClient {
   readonly mode: VaultMode;
-  /** Billeteras para entrar: la de práctica y las detectadas (Wallet Standard). */
+  /** Wallets that can sign in: the practice key and whatever Wallet Standard reported. The connect sheet shows only the external ones. */
   listWallets(): WalletOption[];
   onWalletsChange(cb: () => void): () => void;
-  /** Reconecta en silencio la última billetera usada, si se puede. */
+  /** Silently reconnects the last wallet used, when the browser still has it. */
   restore(): Promise<WalletInfo | null>;
   connect(walletId: string): Promise<WalletInfo>;
   disconnect(): Promise<void>;
   getWallet(): Promise<WalletInfo | null>;
-  /** Baúl de la billetera conectada, o null si todavía no tiene. */
+  /** Vault of the connected wallet, or null if this wallet has not created one. */
   getVault(): Promise<VaultState | null>;
-  /** Baúl de otra persona (enlace del bot o persona de confianza). */
+  /** Someone else's vault (Telegram link, or the trusted person opening it). */
   getVaultAt(address: string): Promise<VaultState | null>;
   createVault(input: CreateVaultInput): Promise<{ vault: VaultState; firma?: string }>;
   deposit(monto: number): Promise<Movement>;
-  /** Retiro chico, dentro del límite del día: sale al toque a la billetera de la dueña. */
+  /** Instant withdrawal, inside today's remaining limit. Lands only in the owner's own token account. */
   withdrawSmall(monto: number): Promise<Movement>;
-  /** Retiro grande: queda esperando hasta `saleEl`. */
+  /** Large withdrawal. Nothing moves until `saleEl` (`executable_at`). */
   requestWithdrawal(monto: number, destino: NamedAccount): Promise<PendingWithdrawal>;
   executeWithdrawal(id: string, vaultAddress?: string): Promise<Movement>;
   cancelWithdrawal(id: string, vaultAddress?: string): Promise<Movement>;
@@ -165,31 +166,31 @@ export interface VaultClient {
   cancelConfigChange(id: string): Promise<Movement>;
   getActivity(): Promise<Movement[]>;
   getReceipt(id: string): Promise<Movement | null>;
-  /** Consigue SOL de devnet (y USDC de prueba si el grifo está activo) para la billetera conectada. */
+  /** Asks devnet for SOL, and for test USDC when the optional faucet is on. */
   fund(opts?: { usdc?: boolean }): Promise<FundResult>;
-  /** Cambia el nombre que la persona le puso a una cuenta (solo en este navegador). */
+  /** Renames an account in this browser only. The chain stores the pubkey, not the name. */
   rename(direccion: string, nombre: string): void;
-  /** Escucha cambios (en devnet: suscripción a las cuentas del baúl). */
+  /** Subscribes to changes. On devnet that is an account subscription on the vault. */
   subscribe(listener: () => void): () => void;
-  /** Modo práctica: alguien con tu llave pide un retiro grande (para practicar el freno). */
+  /** Dev-only: a large withdrawal requested with the owner's own key, so the stop gesture can be rehearsed. Not shown in the UI. */
   simulateIntruder(): Promise<PendingWithdrawal>;
-  /** Cierra la sesión. Con `olvidarPractica`, borra también la llave de práctica de este navegador. */
+  /** Ends the session. `olvidarPractica` also deletes the in-browser practice key. */
   reset(opts?: { olvidarPractica?: boolean }): Promise<void>;
 }
 
-/** Lo que aún puede salir al toque hoy. */
+/** What can still leave instantly today: min(remaining daily limit, balance not already reserved). */
 export function disponibleHoy(v: VaultState, now = Date.now()): number {
   const vencida = now - new Date(v.ventanaInicio).getTime() >= DAY_SECONDS * 1000;
   const gastado = vencida ? 0 : v.gastadoHoy;
   return Math.max(0, Math.min(v.limiteDiario - gastado, v.saldo - enEspera(v)));
 }
 
-/** Lo comprometido en retiros esperando. */
+/** Sum of withdrawal requests that are still waiting. */
 export function enEspera(v: VaultState): number {
   return v.retiros.filter((r) => r.estado === "esperando").reduce((a, r) => a + r.monto, 0);
 }
 
-/** Lo que hoy podría perderse si alguien entra a tu cuenta: lo que todavía sale al toque. */
+/** Worst case today if the owner's key is stolen: whatever can still leave instantly. */
 export function riesgoHoy(v: VaultState, now = Date.now()): number {
   const vencida = now - new Date(v.ventanaInicio).getTime() >= DAY_SECONDS * 1000;
   return Math.max(0, Math.min(v.limiteDiario - (vencida ? 0 : v.gastadoHoy), v.saldo));
@@ -201,7 +202,7 @@ export function pendingChanges(v: VaultState): ConfigChange[] {
 
 let client: Promise<VaultClient> | null = null;
 
-/** Punto único de entrada. El cliente de devnet se carga aparte para no pesar en la landing. */
+/** Single entry. The devnet client is imported lazily so the landing page does not download it. */
 export function getVaultClient(): Promise<VaultClient> {
   if (!client) {
     client =

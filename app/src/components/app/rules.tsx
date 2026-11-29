@@ -11,7 +11,7 @@ import type { PresetId } from "@/lib/types";
 
 const giroOf = (id: PresetId | "personal") => (id === "personal" ? 0 : PRESETS[id].giro);
 
-/** Fila compacta de la perilla junto al saldo: «Equilibrado · $30 al toque hoy». */
+/** Compact rules row next to the balance: the preset, and what can leave instantly today. */
 export function KnobRow({
   presetId,
   disponible,
@@ -44,8 +44,9 @@ export function KnobRow({
 }
 
 /**
- * Perilla grande para elegir reglas: radiogroup con índice móvil (flechas, Inicio, Fin).
- * Muestra lo que sale al toque y la espera (en práctica: 60 s; con plata real, la del preset).
+ * Large preset dial: a radiogroup movable with arrows, Home, and End.
+ * Shows today's instant limit and a wait. `esperaPracticaS` defaults to 60, which is what
+ * this client writes on chain. The preset's 12/24/72 h are scaled onto that (countdown.ts).
  */
 export function PresetDial({
   value,

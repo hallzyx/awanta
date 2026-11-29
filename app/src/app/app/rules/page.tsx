@@ -1,3 +1,7 @@
+// Rules (/app/rules). Tightening applies in the same transaction. Loosening creates a
+// config change that waits the same chain wait as a large withdrawal (60 s on vaults this
+// client creates) and can be cancelled by the owner or the trusted person.
+
 "use client";
 
 import { useState } from "react";

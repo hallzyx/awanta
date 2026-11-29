@@ -10,10 +10,10 @@ import "../globals.css";
 import "@/styles/mano-tokens.css";
 import "@/styles/app.css";
 
-// Raíz propia de la app (/app/...): las mismas URL en los dos idiomas (el bot de Telegram, el
-// manifest PWA y los recibos compartidos no cambian). El idioma lo decide la proxy (cookie
-// `awanta-lang` > Accept-Language) y llega en una cabecera: el HTML sale ya en su idioma, sin
-// parpadeo. Por eso la app se renderiza por pedido; la landing sí es estática ([lang]).
+// Root layout for /app. The URL does not change with the language, so Telegram links, the
+// PWA manifest, and shared receipts stay stable. The proxy decides the language (cookie
+// `awanta-lang`, then Accept-Language) and passes it in a header, so the HTML is already
+// in that language. The app is rendered per request. The landing under [lang] is static.
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   const t = appDict(lang).meta;
@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// App a pantalla completa: la barra inferior respeta la zona segura (viewport-fit=cover).
+// Full-screen app. The bottom tab bar sits inside the safe area (viewport-fit=cover).
 export const viewport: Viewport = {
   themeColor: [{ color: "#1E3CFF" }],
   colorScheme: "light",

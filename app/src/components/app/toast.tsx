@@ -14,7 +14,7 @@ interface ToastItem extends ToastInput {
 
 const Ctx = createContext<(t: ToastInput) => void>(() => {});
 
-/** Avisos breves abajo (encima de la barra inferior). Con acción opcional, p. ej. «Deshacer». */
+/** Short notices at the bottom, above the tab bar. An optional action, for example Undo. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const seq = useRef(0);

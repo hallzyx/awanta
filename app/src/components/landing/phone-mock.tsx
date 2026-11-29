@@ -17,9 +17,8 @@ function Arrow({ up = false }: { up?: boolean }) {
 }
 
 /**
- * Mock del inicio de la app con la identidad La Mano: saldo, perilla de reglas, tres acciones y
- * un retiro esperando con la cuerda y el botón «Mantén la palma». Es una imagen: para lectores
- * de pantalla se resume en `label`.
+ * Picture of the app home in the "La Mano" look: balance, rules dial, three actions, and a
+ * waiting withdrawal with the cord and "Hold the palm". It is an image. Screen readers get `label`.
  */
 export function PhoneMock({ label, p }: { label: string; p: LandingDict["phone"] }) {
   return (

@@ -1,3 +1,7 @@
+// Move to safety (/app/safety). Owner or trusted person, after a 3-second hold in the UI.
+// Sends the whole balance to the rescue token account and voids older withdrawal requests.
+// The trusted person cannot choose a different destination.
+
 "use client";
 
 import Link from "next/link";

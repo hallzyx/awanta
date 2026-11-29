@@ -19,7 +19,7 @@ function HeadIcon({ t }: { t: Movement["tipo"] }) {
   return <Check />;
 }
 
-/** Recibo compartible: monto, destino con nombre, hora, quién y código verificable en devnet. */
+/** Shareable receipt: amount, named destination, time, who, and a devnet signature the explorer can open. */
 export function Receipt({ m }: { m: Movement }) {
   const t = useAppDict();
   const lang = useLang();

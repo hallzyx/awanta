@@ -1,7 +1,7 @@
 import { REPO_URL, type LandingDict } from "@/i18n/landing";
 import { SectionHead } from "./section-head";
 
-/** Acordeón nativo (<details>/<summary>): accesible con teclado y lector sin JavaScript. */
+/** Native accordion (<details>/<summary>): keyboard and screen reader work without JavaScript. */
 export function Faq({ t }: { t: LandingDict }) {
   const f = t.faq;
   return (

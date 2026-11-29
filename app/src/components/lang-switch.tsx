@@ -2,9 +2,9 @@ import { LOCALES, LOCALE_INFO, type Lang } from "@/i18n/config";
 import "@/styles/lang-switch.css";
 
 /**
- * Selector de idioma discreto (ES | EN). Enlaces normales: funcionan sin JavaScript. Cada
- * enlace lleva `?lang=` y la proxy guarda la elección en la cookie `awanta-lang` antes de
- * redirigir a la misma página en ese idioma. Sin «use client»: en la landing no suma JS.
+ * Quiet language switch (ES | EN). Plain links, so they work without JavaScript. Each link
+ * carries `?lang=` and the proxy stores `awanta-lang` before redirecting to the same page
+ * in that language. No "use client": the landing does not pay for this in JavaScript.
  */
 export function LangLinks({
   lang,
@@ -16,7 +16,7 @@ export function LangLinks({
 }: {
   lang: Lang;
   hrefs: Record<Lang, string>;
-  /** Nombre del grupo para lectores de pantalla («Idioma» / «Language»). */
+  /** Accessible name of the group ("Idioma" / "Language"). */
   label: string;
   tone?: "azul" | "tinta" | "claro";
   className?: string;

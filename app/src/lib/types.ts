@@ -1,31 +1,32 @@
-// Tipos de dominio de Awanta (lado web), en lenguaje de la UI.
-// Reflejan las cuentas del programa (programs/awanta/src/state.rs). Montos en USDC «humanos»;
-// on-chain son enteros con 6 decimales.
+// Web-side domain types, named the way the UI thinks about them.
+// They mirror the program accounts (programs/awanta/src/state.rs). Amounts here are human
+// USDC; on chain they are integers with 6 decimals. Field names stay in Spanish because
+// they are the stored shape (`nombre`, `direccion`, `estado`). Do not rename them in passing.
 
 export type PresetId = "tranquilo" | "equilibrado" | "estricto";
 
 export interface Preset {
   id: PresetId;
   nombre: string;
-  /** Lo que puede salir al toque por día (USDC). */
+  /** Instant daily limit, in USDC. This value is what create_vault writes on chain. */
   limiteDiario: number;
-  /** Espera de seguridad con plata real (horas). En Modo práctica dura 60 s. */
+  /** Preset safety wait, in hours (12, 24, or 72). This client does not write these hours on chain; it writes 60 seconds and scales the clock. See lib/countdown.ts. */
   esperaHoras: number;
-  /** Giro de la perilla en grados: −60 · 0 · 60. */
+  /** Dial rotation in degrees: −60, 0, 60. Visual only. */
   giro: -60 | 0 | 60;
   frase: string;
   recomendado?: boolean;
 }
 
-/** Un destino siempre tiene nombre humano. La dirección completa nunca va en primer nivel. */
+/** A destination always has a human name. The full address is never the primary label. */
 export interface NamedAccount {
   nombre: string;
   direccion: string;
-  /** ISO: cuándo se registró («la elegiste el 27 nov»). */
+  /** ISO timestamp of when this name was saved ("you chose it on 27 Nov"). */
   registradaEl?: string;
 }
 
-/** `anulado`: quedó sin efecto porque después se puso todo a salvo. */
+/** `anulado`: voided because secure-all ran afterwards and bumped the nonce. */
 export type RequestState = "esperando" | "frenado" | "enviado" | "anulado";
 
 export interface PendingWithdrawal {
@@ -33,15 +34,15 @@ export interface PendingWithdrawal {
   monto: number;
   destino: NamedAccount;
   pedidoEl: string;
-  /** executable_at de la cadena: la fuente de verdad para la cuenta regresiva. */
+  /** Chain `executable_at`. This, not the displayed hours, is when execute is allowed. */
   saleEl: string;
   /**
-   * Espera real de este retiro en la cadena (s): executable_at − requested_at. Opcional por
-   * compatibilidad (pedidos guardados antes); si falta, se calcula de `saleEl − pedidoEl`.
+   * This withdrawal's real chain wait in seconds: executable_at − requested_at.
+   * Optional for requests stored before the field existed; if missing, saleEl − pedidoEl is used.
    */
   esperaCadenaSeg?: number;
   estado: RequestState;
-  /** Modo práctica: lo pidió la simulación «alguien entró a tu cuenta». */
+  /** True when the in-app rehearsal requested this withdrawal with the owner's own key. */
   simulado?: boolean;
 }
 
@@ -70,23 +71,23 @@ export type MovementKind =
   | "regla_cancelada"
   | "regla_endurecida";
 
-/** Un movimiento del baúl. También es su recibo. */
+/** One vault movement. The same object is the receipt. */
 export interface Movement {
-  /** En devnet: la firma de la transacción. En el simulador: un código local. */
+  /** On devnet, the transaction signature. In the simulator, a local id. */
   id: string;
   tipo: MovementKind;
   monto?: number;
   creadoEl: string;
   destino?: NamedAccount;
-  /** Quién lo hizo, en palabras («Tú», «Rosa, tu persona de confianza»). */
+  /** Who did it, in words ("You", "Rosa, your trusted person"). Stored, then translated at display time when it is a known phrase. */
   quien?: string;
-  /** Para retiros: cuándo se pidió. */
+  /** For withdrawals: when it was requested. */
   pedidoEl?: string;
-  /** Detalle corto para cambios de reglas («Límite al toque: $10»). */
+  /** Short detail for rule changes. Written in Spanish by the client and translated for known phrases. */
   detalle?: string;
-  /** Cuenta del pedido relacionado (retiro o cambio), para enlazar al detalle. */
+  /** Id of the related request (withdrawal or config change), used to link to its screen. */
   pedidoId?: string;
-  /** Firma real (devnet). Vacía en el simulador. */
+  /** Real devnet signature. Empty in the simulator. */
   firma?: string;
   red: "simulador" | "devnet";
 }
@@ -99,14 +100,14 @@ export interface AlertChannels {
 export type Rol = "duena" | "confianza" | "visita";
 
 export interface VaultState {
-  /** Dirección del baúl (PDA). */
+  /** Vault address (the PDA). This is what the Telegram deep link carries, not the owner wallet. */
   direccion: string;
   duena: { nombre: string; direccion: string };
   presetId: PresetId | "personal";
   limiteDiario: number;
   esperaSegundos: number;
   saldo: number;
-  /** Lo que ya salió al toque en la ventana actual de 24 h. */
+  /** Amount already withdrawn instantly in the current 24 h window. */
   gastadoHoy: number;
   ventanaInicio: string;
   rescate: NamedAccount;
@@ -115,7 +116,7 @@ export interface VaultState {
   retiros: PendingWithdrawal[];
   cambios: ConfigChange[];
   creadoEl: string;
-  /** Quién mira: la dueña, su persona de confianza u otra persona. */
+  /** Who is looking: the owner, their trusted person, or someone else. */
   rol: Rol;
 }
 
@@ -126,9 +127,9 @@ export interface WalletInfo {
   nombre: string;
   tipo: WalletKind;
   icono?: string;
-  /** USDC de prueba en la billetera (para guardar). null = no se pudo leer. */
+  /** Test USDC sitting in the wallet, available to deposit. null means the balance could not be read. */
   saldoUsdc: number | null;
-  /** SOL de devnet para pagar el costo de las operaciones. null en el simulador. */
+  /** Devnet SOL used to pay fees. null in the simulator. */
   saldoSol: number | null;
 }
 
@@ -150,14 +151,14 @@ export interface CreateVaultInput {
 export interface RulesChange {
   presetId?: PresetId;
   rescate?: NamedAccount;
-  /** undefined: no se toca · null: se quita · cuenta: se cambia. */
+  /** undefined: leave it · null: remove the trusted person · account: replace them. */
   confianza?: NamedAccount | null;
 }
 
 export interface RulesChangeResult {
-  /** Lo que se aplicó al instante (endurecer). */
+  /** What was applied immediately (a tightening). */
   inmediato: boolean;
-  /** Lo que quedó esperando (aflojar). */
+  /** What is waiting (a loosening). */
   cambio?: ConfigChange;
   firma?: string;
 }

@@ -1,39 +1,39 @@
-// Cuenta regresiva ESCALADA de un retiro (un solo helper para Retiro, Inicio y Movimientos).
+// Scaled countdown for one withdrawal. Home, the withdrawal screen, and activity all use this.
 //
-// El contrato guarda por baúl `wait_seconds` (60 s a 30 días). En Modo práctica la app crea los
-// baúles con 60 s, pero la persona eligió un modo con su propia espera (Tranquilo 12 h,
-// Equilibrado 24 h, Estricto 72 h). El contador arranca en la espera del modo y baja a la
-// velocidad de la cadena, así que llega a 00:00:00 justo cuando el contrato deja enviar:
+// The program stores `wait_seconds` (60 seconds to 30 days). This web client creates vaults
+// with 60 seconds so a full cycle can be watched, while the person picked a preset wait
+// (Calm 12 h, Balanced 24 h, Strict 72 h). The digits start at the preset and reach 00:00:00
+// at the same moment the program allows execute:
 //
-//   tiempoMostrado = esperaPresetSegundos × (segundosQueFaltanEnCadena / esperaOnChainSegundos)
+//   shown = presetSeconds × (chainSecondsLeft / chainWaitSeconds)
 //
-// Si la espera on-chain ya es la del modo (baúl con espera real), el factor es 1.
+// If the on-chain wait already equals the preset, the factor is 1 and the clock is real time.
 
 import type { Lang } from "@/i18n/config";
 import { esperaPresetSegundos } from "./presets";
 import type { PresetId } from "./types";
 
 export interface ScaledWait {
-  /** requested_at (ms, en el reloj local ya ajustado al de la cadena). */
+  /** requested_at in ms, on the local clock already shifted to chain time. */
   inicio: number;
-  /** executable_at (ms): desde aquí el contrato deja enviar. */
+  /** executable_at in ms: from here the program allows execute. */
   fin: number;
-  /** Espera real del retiro en la cadena (s): executable_at − requested_at. */
+  /** This withdrawal's real chain wait, in seconds: executable_at − requested_at. */
   esperaCadenaSeg: number;
-  /** Espera que se muestra (s): la del modo de la dueña. */
+  /** Wait shown on screen, in seconds: the owner's preset. */
   esperaMostradaSeg: number;
-  /** esperaMostrada / esperaCadena (≥ 1). 1 = el reloj corre a velocidad normal. */
+  /** shown / chain (≥ 1). 1 means the clock runs at real speed. */
   factor: number;
 }
 
 export interface ScaledTick {
-  /** max(0, executable_at − ahora), en ms reales. */
+  /** max(0, executable_at − now), in real milliseconds. */
   faltaCadenaMs: number;
-  /** Lo que muestra el contador (ms del modo). */
+  /** What the digits show, in preset milliseconds. */
   mostradoMs: number;
-  /** Avance real de 0 a 1 (para la cuerda). */
+  /** Real progress from 0 to 1 (drives the cord). */
   avance: number;
-  /** La cadena ya deja enviar. */
+  /** The chain already allows execute. */
   listo: boolean;
 }
 
@@ -49,21 +49,21 @@ export function scaledWait(
 }
 
 export function scaledTick(w: ScaledWait, now: number): ScaledTick {
-  // Acotado a [0, espera]: un reloj local algo adelantado a la cadena no muestra más que el modo.
+  // Clamped to [0, wait]: a local clock running a bit fast never shows more than the preset.
   const faltaCadenaMs = Math.min(w.esperaCadenaSeg * 1000, Math.max(0, w.fin - now));
   const mostradoMs = w.esperaMostradaSeg * 1000 * (faltaCadenaMs / (w.esperaCadenaSeg * 1000));
   const avance = Math.min(1, Math.max(0, 1 - faltaCadenaMs / (w.esperaCadenaSeg * 1000)));
   return { faltaCadenaMs, mostradoMs, avance, listo: faltaCadenaMs === 0 };
 }
 
-/** «hh:mm:ss» del contador (horas sin tope de 24). Redondea hacia arriba: 00:00:00 solo al llegar. */
+/** `hh:mm:ss` with unbounded hours. Rounds up, so 00:00:00 appears only when the wait is over. */
 export function relojText(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
   const p2 = (n: number) => String(n).padStart(2, "0");
   return `${p2(Math.floor(total / 3600))}:${p2(Math.floor((total % 3600) / 60))}:${p2(total % 60)}`;
 }
 
-/** «1 minuto», «12 horas», «72 horas»: esperas en frases (en horas, como la perilla de reglas). */
+/** A wait in words ("12 hours", "72 hours"), matching the rules dial. */
 export function esperaEnPalabras(seconds: number, lang: Lang = "es"): string {
   const en = lang === "en";
   if (seconds < 60) return `${seconds} ${en ? (seconds === 1 ? "second" : "seconds") : seconds === 1 ? "segundo" : "segundos"}`;
@@ -75,14 +75,14 @@ export function esperaEnPalabras(seconds: number, lang: Lang = "es"): string {
   return `${h} ${en ? (h === 1 ? "hour" : "hours") : h === 1 ? "hora" : "horas"}`;
 }
 
-/** «24 h», «72 h», «1 min», «45 s»: esperas en títulos cortos. */
+/** Short wait label: "24 h", "72 h", "1 min", "45 s". */
 export function esperaCorta(seconds: number): string {
   if (seconds < 60) return `${seconds} s`;
   if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
   return `${Math.round(seconds / 3600)} h`;
 }
 
-/** Resumen estático para lectores de pantalla (no se lee cada segundo). */
+/** Static summary for screen readers. It is not announced every second. */
 export function resumenEspera(w: ScaledWait, lang: Lang = "es"): string {
   const mostrada = esperaEnPalabras(w.esperaMostradaSeg, lang);
   if (lang === "en") return `Goes out in about ${mostrada}.`;

@@ -1,10 +1,10 @@
-// Copy de la app (/app) en español peruano, sin jerga. Vocabulario del producto (PRD §2.4):
-// baúl, espera de seguridad, cuenta de rescate, persona de confianza, «Frenar», «Poner a salvo».
-// Nunca «seguro», «garantizado» ni «100 %».
+// App copy (/app) in Peruvian Spanish, without jargon. Product words (PRD §2.4):
+// baúl (vault), espera de seguridad (safety wait), cuenta de rescate (rescue account),
+// persona de confianza (trusted person), «Frenar» (Stop), «Poner a salvo» (Move to safety).
+// Never «seguro», «garantizado», or «100 %» as a promise.
 //
-// Fuente: src/copy/app.ts (microcopy compartido) y los textos que estaban escritos en las
-// pantallas. `AppDict` = la forma de este objeto; ./en.ts debe cumplirla clave por clave.
-// Las funciones reciben valores ya formateados (montos, fechas) con los helpers de ../format.
+// `AppDict` is the shape of this object. ./en.ts must match it key for key.
+// Functions receive values that are already formatted (amounts, dates).
 
 import type { VaultErrorCode } from "@/lib/vault";
 

@@ -1,5 +1,5 @@
-// La palma de La Mano (docs/design/propuestas/svg/03-mano-icono.svg): cuatro dedos-cápsula,
-// la palma y el pulgar inclinado. Geometría en un lienzo de 100 × 118.
+// The La Mano palm (docs/design/propuestas/svg/03-mano-icono.svg): four capsule fingers,
+// the palm, and a tilted thumb. Geometry on a 100 × 118 canvas.
 
 export const PALM_SHAPES = (
   <>
@@ -40,13 +40,13 @@ export function AppIcon({ className = "" }: { className?: string }) {
   );
 }
 
-// La perilla vive en knob.tsx (componente de cliente: se puede girar con el dedo o el mouse).
+// The dial lives in knob.tsx (a client component: it can be turned with a finger or the mouse).
 export { Knob } from "./knob";
 
 /**
- * Cuerda de quipu: una línea fina y un nudo abierto que marca el avance de una espera.
- * `at` es el avance (0–1). `tied`: el nudo se cierra en lima (se frenó). HTML y no SVG
- * para que el nudo no se deforme al estirar la cuerda.
+ * Quipu cord: a thin line and an open knot marking how far a wait has gone.
+ * `at` is the progress (0–1). `tied`: the knot closes in lime (it was stopped). HTML, not SVG,
+ * so the knot does not distort when the cord stretches.
  */
 export function Cord({
   at = 0.32,

@@ -1,3 +1,6 @@
+// Vault home (/app/home). Balance, today's instant room, the featured waiting withdrawal,
+// and the three actions. The countdown is scaled: see src/lib/countdown.ts.
+
 "use client";
 
 import Link from "next/link";
@@ -182,7 +185,7 @@ function HomeSkeleton() {
   );
 }
 
-/** Retiro esperando destacado: cuenta regresiva con cuerda y el gesto de frenar. */
+/** The waiting withdrawal, featured: scaled countdown, the cord, and the press-and-hold stop. */
 function FeaturedWait({ r }: { r: PendingWithdrawal }) {
   const t = useAppDict();
   const { client, vault } = useVault();
@@ -274,7 +277,7 @@ function PendingChangeCard({ c }: { c: ConfigChange }) {
   );
 }
 
-/** Modo práctica: ensayar el freno con un retiro pedido «por otra persona». */
+/** Rehearses a stop against a withdrawal requested with the owner's own key. Not rendered on the home screen. */
 function PracticeIntruder() {
   const t = useAppDict();
   const { client } = useVault();

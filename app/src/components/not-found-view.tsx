@@ -19,7 +19,7 @@ const COPY: Record<Lang, { t: string; p: string; app: string; home: string }> = 
   },
 };
 
-/** Página 404 compartida por la landing ([lang]) y la app (/app). */
+/** 404 shared by the landing ([lang]) and the app (/app). */
 export function NotFoundView({ lang }: { lang: Lang }) {
   const c = COPY[lang];
   return (

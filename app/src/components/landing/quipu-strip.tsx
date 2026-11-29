@@ -1,6 +1,6 @@
 import type { LandingDict } from "@/i18n/landing";
 
-/** Guiño: una franja con una cuerda y tres nudos. Una frase, nada más. */
+/** A small wink: a strip with a cord and three knots, and one sentence. */
 export function QuipuStrip({ t }: { t: LandingDict }) {
   const q = t.quipu;
   return (

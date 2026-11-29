@@ -1,3 +1,6 @@
+// Cash-out preview (/app/cash-out). Illustrative only: a round exchange rate, not a quote
+// and not a transfer. Nothing here is signed.
+
 "use client";
 
 import Link from "next/link";
@@ -9,7 +12,7 @@ import { LOCALE_INFO } from "@/i18n/config";
 import { money } from "@/lib/format";
 import { useVault } from "@/lib/store";
 
-/** Tipo de cambio ILUSTRATIVO (valor redondo), no es un dato de mercado. */
+/** Illustrative exchange rate (a round number). Not a market quote and not an offer. */
 const TC_EJEMPLO = 3.5;
 
 export default function SolesPage() {

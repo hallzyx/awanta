@@ -1,3 +1,6 @@
+// One receipt (/app/receipt/[id]). A movement that already happened. The id is the
+// transaction signature on devnet, which the public explorer can open.
+
 "use client";
 
 import Link from "next/link";
@@ -30,12 +33,12 @@ export default function ReciboPage() {
   }, [client, id]);
 
   useEffect(() => {
-    // Lectura del recibo (red o simulador).
+    // Load the receipt from the network or the simulator.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
 
-  // Al llegar, el foco va al título del recibo (lo anuncia el lector de pantalla).
+  // On arrival, focus the receipt title so a screen reader announces it.
   useEffect(() => {
     if (m) document.querySelector<HTMLElement>("[data-autofocus]")?.focus({ preventScroll: true });
   }, [m]);

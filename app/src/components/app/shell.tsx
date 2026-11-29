@@ -23,6 +23,9 @@ const ACTION_HREFS = [
 
 export type Chrome = "tabs" | "task" | "bare";
 
+// "tabs" is the four main sections. "task" is a focused flow with a close or back control
+// (add, withdraw, safety, receipt). "bare" is the door (/app), vault creation before a vault
+// exists, and a trusted person opening /app/withdrawal without a vault of their own.
 function chromeFor(path: string, hasVault: boolean): Chrome {
   if (path === "/app" || path === "/app/" || (!hasVault && (path.startsWith("/app/create") || path.startsWith("/app/withdrawal")))) return "bare";
   if (TAB_PATHS.has(path)) return "tabs";
@@ -172,8 +175,8 @@ function SideNav({
 }
 
 /**
- * Encabezado de pantalla. En el celular es una barra compacta pegada arriba (volver/cerrar,
- * título); desde 1024 px es el título grande de la página.
+ * Screen header. On a phone it is a compact sticky bar (back or close, plus the title).
+ * From 1024 px it is the page's large title.
  */
 export function TopBar({
   title,
@@ -184,13 +187,13 @@ export function TopBar({
   width = "wide",
 }: {
   title: string;
-  /** Debe coincidir con el ancho del contenido para que el título quede alineado en escritorio. */
+  /** Must match the content width so the desktop title lines up with the page. */
   width?: "wide" | "narrow" | "task";
-  /** Volver dentro de la misma pantalla (pasos locales). */
+  /** Go back inside this screen (local steps, no route change). */
   onBack?: () => void;
-  /** Ruta de «volver» (flecha). */
+  /** Route for the back arrow. Uses history when there is one, otherwise this href. */
   back?: string;
-  /** Ruta de «cerrar» (X): tareas que se abandonan. */
+  /** Route for the close icon. Tasks the person can abandon (add, withdraw, safety). */
   close?: string;
   end?: ReactNode;
 }) {
@@ -222,12 +225,12 @@ export function TopBar({
   );
 }
 
-/** Las pantallas que necesitan un baúl: esqueleto mientras carga; si no hay sesión, a la entrada. */
+/** Screens that need a vault. Skeleton while loading. No wallet → /app. Wallet but no vault → /app/create. */
 export function useNeedVault(opts: { allowVisitor?: boolean } = {}) {
   const { loading, wallet, vault, readError } = useVault();
   const router = useRouter();
   useEffect(() => {
-    // Con error de red no redirigimos: puede que el baúl exista y la red no respondió.
+    // A network error does not redirect. The vault may exist and the RPC may simply have failed.
     if (loading || opts.allowVisitor || (readError && wallet)) return;
     if (!wallet) router.replace("/app");
     else if (!vault) router.replace("/app/create");

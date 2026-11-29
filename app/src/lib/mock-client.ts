@@ -1,7 +1,6 @@
-// Simulador local del baúl (NEXT_PUBLIC_VAULT_MODE=mock). Sin red y sin dinero.
-// Sirve para desarrollar sin devnet y para capturas deterministas. Sigue las mismas reglas
-// que el programa: límite por ventana de 24 h, espera de 60 s, solo la dueña saca al toque,
-// poner a salvo deja sin efecto los pedidos anteriores.
+// Local vault simulator (NEXT_PUBLIC_VAULT_MODE=mock). No network and no tokens.
+// Same rules as the program: a 24 h instant window, a 60 s wait, instant withdrawals only
+// back to the owner, and secure-all voids requests created before it.
 
 import { DAY_SECONDS, PRACTICE_WAIT_SECONDS, PRESETS, presetFromLimit } from "./presets";
 import { disponibleHoy, enEspera, VaultError, type FundResult, type VaultClient } from "./vault";
@@ -44,7 +43,7 @@ function code(): string {
   return `SIM${s}`;
 }
 
-/** Baúl de ejemplo: Camila, Equilibrado, $2,140.50, un retiro grande esperando. */
+/** Sample vault: Camila, Balanced, $2,140.50, one large withdrawal waiting. Used by ?demo=1. */
 export function seedDemo(now = Date.now()): Store {
   const iso = (t: number) => new Date(t).toISOString();
   const ayer = now - DAY_SECONDS * 1000;
@@ -132,7 +131,7 @@ export class MockVaultClient implements VaultClient {
     }
   }
 
-  /** Solo simulador: carga el baúl de ejemplo (capturas, demo sin red). */
+  /** Simulator only: load the sample vault (screenshots, offline demo). */
   seed() {
     try {
       window.localStorage.setItem(WALLET_KEY, "1");
@@ -189,7 +188,7 @@ export class MockVaultClient implements VaultClient {
     if (now - new Date(v.ventanaInicio).getTime() >= DAY_SECONDS * 1000) {
       v = { ...v, gastadoHoy: 0, ventanaInicio: new Date(now).toISOString() };
     }
-    // Los cambios de reglas vencidos no se aplican solos (como on-chain: alguien debe aplicarlos).
+    // An expired rule change does not apply itself. Same as on-chain: someone must apply it.
     return v;
   }
 

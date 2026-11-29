@@ -6,9 +6,9 @@ import { Cord, Palm } from "./palm";
 import { useHold } from "./use-hold";
 
 /**
- * Demo real del gesto firma: mantener la palma 1 s para frenar un retiro de ejemplo.
- * Puntero y teclado (Espacio o Enter mantenidos), vibración si existe y anuncios para lector
- * de pantalla. Soltar antes cancela sin hacer nada.
+ * Live demo of the signature gesture: hold the palm for 1 s to stop a sample withdrawal.
+ * Pointer and keyboard (Space or Enter held), vibration when available, and screen-reader
+ * announcements. Releasing early cancels and changes nothing.
  */
 export function HoldDemo({ d }: { d: LandingDict["demo"] }) {
   const t = d.tarjeta;
@@ -17,7 +17,7 @@ export function HoldDemo({ d }: { d: LandingDict["demo"] }) {
   const holdRef = useRef<HTMLButtonElement>(null);
   const wasDone = useRef(false);
 
-  // Al frenar, el foco pasa a «Volver a probar»; al reiniciar, vuelve a la palma.
+  // After a stop, focus moves to "Try again". On reset, it returns to the palm.
   useEffect(() => {
     if (phase === "done") {
       wasDone.current = true;

@@ -2,7 +2,7 @@ import type { LandingDict } from "@/i18n/landing";
 import { Cord, Palm } from "./palm";
 import { SectionHead } from "./section-head";
 
-/** Mini-pantallas decorativas: el dato ya está en el texto de cada paso. */
+/** Decorative mini-screens. The fact is already in the text of each step. */
 type Ilus = LandingDict["como"]["ilus"];
 
 function IlusGuardas({ i }: { i: Ilus }) {

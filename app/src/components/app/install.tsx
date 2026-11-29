@@ -2,9 +2,9 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
-// Instalación como app (PWA): registra el service worker y guarda el evento
-// `beforeinstallprompt` (Android/Chrome) para ofrecer «Instalar» en el momento oportuno.
-// En iOS no existe ese evento: se muestra la guía Compartir → Agregar a inicio.
+// Install as an app (PWA): registers the service worker and stores the
+// `beforeinstallprompt` event (Android/Chrome) so "Install" can be offered at the right time.
+// iOS has no such event: the screen shows Share → Add to Home Screen instead.
 
 interface BIPEvent extends Event {
   prompt(): Promise<void>;
@@ -36,7 +36,7 @@ export function InstallSetup() {
     window.addEventListener("appinstalled", onInstalled);
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
       navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
-        /* sin service worker la app funciona igual, solo sin pantalla offline */
+        /* without a service worker the app still works; only the offline screen is missing */
       });
     }
     return () => {

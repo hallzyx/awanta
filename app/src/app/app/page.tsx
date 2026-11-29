@@ -1,3 +1,6 @@
+// Door of the app (/app). Connects an external wallet, then sends the person to /app/home
+// if this wallet already has a vault, or to /app/create if it does not.
+
 "use client";
 
 import Link from "next/link";
@@ -23,7 +26,7 @@ function Welcome() {
   const auto = useRef(false);
   const draft = useHasDraft();
 
-  // Con sesión: al baúl, o a terminar de crearlo.
+  // Already signed in: home if this wallet has a vault, otherwise finish creating one.
   useEffect(() => {
     if (loading) return;
     if (wallet && vault) router.replace("/app/home");

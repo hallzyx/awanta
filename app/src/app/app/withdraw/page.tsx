@@ -1,3 +1,7 @@
+// Withdraw (/app/withdraw). The owner signs. At or under today's remaining instant limit,
+// the tokens leave now and only to the owner's own token account. Above it, this screen
+// creates a request to the chosen destination; execute waits until executable_at.
+
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -56,8 +60,9 @@ export default function SacarPage() {
   const valido = Number.isFinite(monto) && monto > 0;
   const noAlcanza = valido && monto > libre + 1e-9;
   const alToque = valido && !noAlcanza && monto <= disp + 1e-9 && !forzarEspera;
-  // La espera que se muestra es la del modo; en Modo práctica la cadena espera menos (60 s) y el
-  // reloj va acelerado (ver src/lib/countdown.ts). Con espera real, las dos son iguales.
+  // The wait shown is the preset's. This client creates vaults with a 60 s chain wait and
+  // the clock runs fast to match it (src/lib/countdown.ts). If the chain wait already equals
+  // the preset, the two clocks are the same.
   const esperaCadena = vault.esperaSegundos;
   const esperaModo = esperaPresetSegundos(vault.presetId, esperaCadena);
   const espera = esperaCorta(esperaModo);

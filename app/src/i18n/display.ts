@@ -1,17 +1,17 @@
 import type { Lang } from "./config";
 import type { AppDict } from "./app";
 
-/** Nombre que el cliente guarda para «la billetera con la que entraste». No es copy de pantalla. */
+/** Stored name for "the wallet you signed in with". It is a storage key, not screen copy. */
 export const WALLET_DESTINO = "Tu billetera";
 
-/** Muestra ese destino en el idioma actual. Cualquier otro nombre (el que puso la persona) se deja igual. */
+/** Shows that stored wallet label in the current language. Any name the person typed is left as-is. */
 export function nombreVisible(nombre: string, tuBilletera: string): string {
   return nombre === WALLET_DESTINO ? tuBilletera : nombre;
 }
 
 /**
- * Los movimientos guardan el detalle en español (lo escribe el cliente de la cadena).
- * En inglés se traducen solo las frases conocidas; el resto se muestra tal cual.
+ * Movement details are written in Spanish by the chain client and stored that way.
+ * English replaces only the known phrases. Anything else, including a typed name, is shown unchanged.
  */
 export function detalleVisible(detalle: string, t: AppDict, lang: Lang): string {
   if (lang === "es") return detalle;

@@ -8,7 +8,7 @@ import type { Movement, MovementKind } from "@/lib/types";
 import { Chevron } from "./icons";
 import { Skeleton } from "./ui";
 
-/** + entra al baúl · − sale · sin signo: no movió plata. */
+/** "+" entered the vault, "−" left it, no sign means no tokens moved (a stop, a rule change). */
 export function signOf(t: MovementKind): "+" | "-" | "" {
   if (t === "guardado") return "+";
   if (t === "al_toque" || t === "enviado" || t === "a_salvo") return "-";
@@ -55,7 +55,7 @@ export function MovementRow({ m }: { m: Movement }) {
   );
 }
 
-/** Lista agrupada por día («Hoy», «Ayer», «27 nov»): la cuerda del baúl. */
+/** Activity grouped by day ("Today", "Yesterday", a date). Each finished row opens its receipt. */
 export function MovementList({ items, limit, grouped = true }: { items: Movement[]; limit?: number; grouped?: boolean }) {
   const fmt = useFmt();
   const list = limit ? items.slice(0, limit) : items;

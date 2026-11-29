@@ -19,7 +19,7 @@ export function addressError(
   return null;
 }
 
-/** Nombre humano + dirección (con «Pegar»). El nombre es obligatorio: así se reconoce después. */
+/** A human name plus an address (with Paste). The name is required so the address is recognizable later. */
 export function AccountFields({
   value,
   onChange,

@@ -1,6 +1,6 @@
-// Codificador Borsh mínimo, guiado por el IDL del programa (target/idl/awanta.json).
-// Evita traer @coral-xyz/anchor al navegador: solo usamos tipos simples (u8/u32/u64/i64/bool/
-// pubkey/option/struct/enum sin datos), y los discriminadores salen del propio IDL.
+// Small Borsh codec driven by the program IDL (copied from target/idl/awanta.json).
+// Keeps @coral-xyz/anchor out of the browser. Only simple types are used (u8/u32/u64/i64/bool/
+// pubkey/option/struct/data-less enum). Discriminators come from the IDL itself.
 
 import { PublicKey } from "@solana/web3.js";
 import idlJson from "./awanta-idl.json";
@@ -156,7 +156,7 @@ function decodeValue(r: Reader, type: IdlType): unknown {
 
 const sameDisc = (data: Uint8Array, disc: number[]) => disc.every((b, i) => data[i] === b);
 
-/** Datos de una instrucción: discriminador + argumentos en orden del IDL. */
+/** Instruction data: the discriminator, then arguments in IDL order. */
 export function encodeInstruction(name: string, args: Decoded = {}): Uint8Array {
   const ix = IDL.instructions.find((i) => i.name === name);
   if (!ix) throw new Error(`Instrucción desconocida: ${name}`);
@@ -166,7 +166,7 @@ export function encodeInstruction(name: string, args: Decoded = {}): Uint8Array 
   return w.out();
 }
 
-/** Decodifica una cuenta del programa si su discriminador coincide. */
+/** Decodes a program account when its discriminator matches. Returns null otherwise. */
 export function decodeAccount<T = Decoded>(name: string, data: Uint8Array): T | null {
   const acc = IDL.accounts.find((a) => a.name === name);
   if (!acc || data.length < 8 || !sameDisc(data, acc.discriminator)) return null;
@@ -187,11 +187,11 @@ export function decodeEvent(data: Uint8Array): { name: string; data: Decoded } |
   return null;
 }
 
-/** Eventos del programa a partir de los logs de una transacción. */
+/** Program events parsed from a transaction's logs. */
 export function eventsFromLogs(logs: string[] | null | undefined, programId: string): { name: string; data: Decoded }[] {
   if (!logs) return [];
   const out: { name: string; data: Decoded }[] = [];
-  // Solo cuentan los `Program data:` emitidos dentro de una invocación de nuestro programa.
+  // Only `Program data:` lines emitted inside an invocation of our program count.
   const stack: string[] = [];
   for (const line of logs) {
     const invoke = /^Program (\w+) invoke \[\d+\]$/.exec(line);
@@ -212,7 +212,7 @@ export function eventsFromLogs(logs: string[] | null | undefined, programId: str
   return out;
 }
 
-/** Mapa de códigos de error del programa (6000 + índice), tomado del IDL. */
+/** Program error codes (6000 + index), taken from the IDL. */
 export const PROGRAM_ERRORS: Record<number, string> = Object.fromEntries(
   ((idlJson as unknown as { errors?: { code: number; name: string }[] }).errors ?? []).map((e) => [e.code, e.name]),
 );

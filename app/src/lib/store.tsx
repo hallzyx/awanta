@@ -6,11 +6,11 @@ import type { Movement, VaultState, WalletInfo } from "./types";
 
 interface VaultContextValue {
   client: VaultClient | null;
-  /** true hasta la primera lectura: nunca mostrar «$0» mientras carga. */
+  /** True until the first read. Screens must not flash $0 while this is true. */
   loading: boolean;
   vault: VaultState | null;
   wallet: WalletInfo | null;
-  /** Error de lectura (sin red, RPC saturado). El último estado bueno se conserva. */
+  /** Read error (offline, or a busy RPC). The last good state is kept. */
   readError: unknown;
   activity: Movement[] | null;
   activityError: unknown;
@@ -36,14 +36,14 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     let alive = true;
     void getVaultClient().then(async (c) => {
       if (!alive) return;
-      // Simulador: `?demo=1` carga el baúl de ejemplo (capturas deterministas, demo sin red).
+      // Simulator only: `?demo=1` loads the sample vault for deterministic screenshots.
       if (c.mode === "mock" && new URLSearchParams(window.location.search).get("demo") === "1") {
         (c as unknown as { seed(): void }).seed();
       }
       try {
         await c.restore();
       } catch {
-        /* sin sesión previa */
+        /* no previous session */
       }
       if (alive) setClient(c);
     });
@@ -85,7 +85,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!client) return;
-    // Primera lectura del baúl (sistema externo: la red o el simulador).
+    // First read of the vault. The source is the network or the simulator, not React state.
     void refresh();
     const off = client.subscribe(() => {
       void refresh();
@@ -129,7 +129,7 @@ export function useVault() {
   return ctx;
 }
 
-/** Reloj que avanza cada `intervalMs`. null en el servidor para evitar desajustes de hidratación. */
+/** Clock that ticks every `intervalMs`. Null on the server so hydration does not mismatch. */
 export function useNow(intervalMs = 1000): number | null {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {

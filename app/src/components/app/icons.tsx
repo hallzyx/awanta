@@ -1,5 +1,5 @@
-// Íconos de la app: trazo 2 px redondeado, 24 × 24, heredan el color. La palma sale de
-// landing/palm.tsx (mismo dibujo que el ícono y el wordmark).
+// App icons: 2 px rounded stroke, 24 × 24, currentColor. The palm comes from
+// landing/palm.tsx (the same drawing as the icon and the wordmark).
 import type { SVGProps } from "react";
 import { PALM_SHAPES } from "@/components/landing/palm";
 
@@ -23,7 +23,7 @@ function Svg({ title, children, ...rest }: P & { children: React.ReactNode }) {
   );
 }
 
-/** Palma rellena (heredada del ícono de la marca). */
+/** Filled palm, the same drawing as the brand icon. */
 export function PalmIcon({ title, className, ...rest }: P) {
   return (
     <svg
@@ -189,7 +189,7 @@ export const Qr = (p: P) => (
   </Svg>
 );
 
-/** Baúl: caja con tapa redondeada y la palma de cerradura. */
+/** Vault: a box with a rounded lid and the palm as the lock. */
 export const Chest = (p: P) => (
   <Svg {...p}>
     <path d="M4 10a8 8 0 0 1 16 0v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9Z" />
@@ -207,7 +207,7 @@ export const Cord = (p: P) => (
   </Svg>
 );
 
-/** Reglas: la perilla. */
+/** Rules: the dial. */
 export const KnobIcon = (p: P) => (
   <Svg {...p}>
     <circle cx="12" cy="13" r="8" />

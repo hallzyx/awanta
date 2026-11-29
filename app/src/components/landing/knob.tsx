@@ -3,8 +3,8 @@
 import { useRef, useState } from "react";
 
 /**
- * La perilla de reglas: disco tinta con indicador-cápsula lima (misma forma que un dedo).
- * `turn` en grados: −60 Tranquilo · 0 Equilibrado · 60 Estricto.
+ * The rules dial: an ink disc with a lime capsule indicator (the same shape as a finger).
+ * `turn` in degrees: −60 Calm, 0 Balanced, 60 Strict.
  */
 export function Knob({
   className = "",
@@ -13,7 +13,7 @@ export function Knob({
 }: {
   className?: string;
   turn?: number;
-  /** Si se pasa, la perilla se puede girar con el dedo o el mouse; recibe −60, 0 o 60. */
+  /** When set, the dial can be turned with a finger or the mouse. It receives −60, 0, or 60. */
   onPick?: (turn: number) => void;
 }) {
   const ticks = [
@@ -25,7 +25,7 @@ export function Knob({
   const [drag, setDrag] = useState<number | null>(null);
   const last = useRef(turn);
 
-  // Ángulo del puntero respecto al centro de la perilla (0° = arriba), limitado a ±60°.
+  // Pointer angle from the dial center (0° is up), clamped to ±60°.
   const angleOf = (e: React.PointerEvent) => {
     const box = ref.current?.getBoundingClientRect();
     if (!box) return 0;

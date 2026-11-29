@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 
 /**
- * Entradas de una sola vez para los elementos con `data-reveal` que aún están bajo el pliegue.
- * Sin JS, con movimiento reducido o sin IntersectionObserver, todo se ve en su estado final.
- * Solo transform y opacity (ver .m-reveal-armed en mano.css).
+ * One-shot entrances for `data-reveal` elements that are still below the fold.
+ * Without JS, with reduced motion, or without IntersectionObserver, everything is shown
+ * in its final state. Transform and opacity only (see .m-reveal-armed in mano.css).
  */
 export function RevealObserver() {
   useEffect(() => {
@@ -26,7 +26,7 @@ export function RevealObserver() {
       el.classList.add("m-reveal-armed");
       io.observe(el);
     });
-    // Si se salta con un ancla (o scroll rápido) por encima de un elemento, no queda escondido.
+    // If an anchor or a fast scroll jumps past an element, it does not stay hidden.
     const onScroll = () => {
       els.forEach((el) => {
         if (!el.classList.contains("is-in") && el.getBoundingClientRect().top < window.innerHeight) show(el);

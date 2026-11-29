@@ -5,9 +5,9 @@ import { isLang, LOCALE_INFO, LOCALES } from "@/i18n/config";
 import { landingDict } from "@/i18n/landing";
 import "../globals.css";
 
-// Raíz de las páginas públicas (landing y 404) en los dos idiomas: /es (servida en «/» por la
-// proxy) y /en. Estáticas: se generan las dos en el build. La app (/app) tiene su propia raíz
-// (src/app/app/layout.tsx) porque usa las mismas URL en ambos idiomas.
+// Root of the public pages (landing and 404) in both languages: /es, which the proxy
+// serves at "/", and /en. Both are static, generated at build time. The product under
+// /app has its own layout because those URLs are the same in both languages.
 export const dynamicParams = false;
 
 export function generateStaticParams() {

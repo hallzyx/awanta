@@ -9,7 +9,7 @@ import { formatRemaining, money, shortAddress } from "@/lib/format";
 import { useNow, useVault } from "@/lib/store";
 import type { PendingWithdrawal, PresetId } from "@/lib/types";
 
-/** Cuerda de quipu: línea fina y un nudo que avanza con la espera; se cierra en lima al frenar. */
+/** Quipu cord: a thin line and a knot that advances with the wait. It closes in lime when the withdrawal is stopped. */
 export function Cord({
   at,
   tone = "on-azul",
@@ -23,7 +23,7 @@ export function Cord({
   tone?: "on-azul" | "on-nube";
   tied?: boolean;
   closed?: boolean;
-  /** La mueve la cuenta regresiva cuadro a cuadro (sin transición). */
+  /** The countdown moves this every frame. No CSS transition, so it does not lag the clock. */
   live?: boolean;
   className?: string;
   ref?: Ref<HTMLSpanElement>;
@@ -41,7 +41,7 @@ export function Cord({
   );
 }
 
-/** Cuenta regresiva simple (cambios de reglas). Los retiros usan `Countdown`, escalado. */
+/** Plain countdown, used for rule changes. Withdrawals use `Countdown`, which is scaled. */
 export function useCountdown(desde: string, hasta: string) {
   const lang = useLang();
   const now = useNow(1000);
@@ -54,8 +54,8 @@ export function useCountdown(desde: string, hasta: string) {
 }
 
 /**
- * `true` desde el instante en que la cadena deja enviar (executable_at). Se re-evalúa con un
- * temporizador a ese momento exacto y al volver a la pestaña: no re-renderiza nada mientras tanto.
+ * True from the instant the chain allows execute (`executable_at`). A timer fires at that
+ * moment and when the tab becomes visible again. Nothing re-renders in between.
  */
 export function useWaitDone(saleEl: string): boolean {
   const fin = new Date(saleEl).getTime();
@@ -92,7 +92,7 @@ export function useWaitDone(saleEl: string): boolean {
   );
 }
 
-/** El modo que se usa para escalar: el del baúl que se mira (propio o ajeno). */
+/** Preset used to scale the clock: the vault being viewed, which may be someone else's. */
 function useScaled(r: PendingWithdrawal, presetId?: PresetId | "personal"): ScaledWait {
   const { vault } = useVault();
   const modo = presetId ?? vault?.presetId ?? "personal";
@@ -103,9 +103,9 @@ function useScaled(r: PendingWithdrawal, presetId?: PresetId | "personal"): Scal
 const reduceQuery = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Contador escalado «hh:mm:ss» + relojito + cuerda. El texto, la cuerda y la fase de las agujas se
- * escriben directo en el DOM (requestAnimationFrame; cada 1 s con movimiento reducido), sin
- * re-renderizar React. Se detiene con la pestaña oculta. React solo re-renderiza al llegar a cero.
+ * Scaled hh:mm:ss, a small clock, and the cord. Digits, cord, and hands are written straight
+ * to the DOM (requestAnimationFrame, or once a second with reduced motion) so React does not
+ * re-render every tick. It pauses while the tab is hidden. React re-renders only at zero.
  */
 export function Countdown({
   r,
@@ -152,7 +152,7 @@ export function Countdown({
       }
       return t.listo;
     };
-    // Fase de las agujas: la minutera da una vuelta por cada hora MOSTRADA (3600 / factor s reales).
+    // Hand phase: the minute hand turns once per SHOWN hour (3600 / factor real seconds).
     const phase = () => {
       const elapsed = Math.max(0, (Date.now() - w.inicio) / 1000);
       const minT = 3600 / w.factor;
@@ -208,9 +208,9 @@ export function Countdown({
 }
 
 /**
- * Relojito propio. Cada aguja es su propio <svg> girado con `transform` (capa del compositor):
- * la minutera da una vuelta por hora mostrada, así que gira más rápido cuanto mayor es el factor.
- * Al llegar a cero las agujas se apagan y aparece un check.
+ * Small clock drawn here. Each hand is its own <svg> rotated with `transform` (a compositor
+ * layer). The minute hand turns once per shown hour, so a larger scale factor makes it spin
+ * faster. At zero the hands fade and a check appears.
  */
 function ClockGlyph({ factor, done, ref }: { factor: number; done: boolean; ref: Ref<HTMLSpanElement> }) {
   const style = {
@@ -236,8 +236,8 @@ function ClockGlyph({ factor, done, ref }: { factor: number; done: boolean; ref:
 }
 
 /**
- * Resumen de un retiro (inicio y movimientos). Enlaza al detalle, donde se frena o se envía.
- * El gesto de frenar vive en el detalle y en la tarjeta destacada del inicio.
+ * Compact withdrawal row (home and activity). Links to the detail, where it is stopped or sent.
+ * The press-and-hold lives on the detail screen and on the featured card at home.
  */
 export function WaitSummary({
   r,

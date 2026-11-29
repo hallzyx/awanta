@@ -1,7 +1,7 @@
-// Grifo OPCIONAL de prueba (solo devnet). Acuña USDC de prueba y, si hace falta, manda un poco de
-// SOL de devnet a billeteras de práctica. Solo se activa si existe FAUCET_PRIVATE_KEY (clave devnet
-// de la autoridad del mint). Sin esa variable responde 404 y la app explica cómo conseguir fondos.
-// Nunca registra ni devuelve la clave. Límites en memoria por IP y por cuenta.
+// Optional devnet faucet. Mints test USDC and, when needed, sends a little devnet SOL.
+// Active only when FAUCET_PRIVATE_KEY is set (a devnet key that can mint the test token).
+// Without it this route returns 404. The key is never logged or returned. In-memory limits
+// apply per IP and per account. This is not a path into a user's vault.
 
 import { Buffer } from "buffer";
 import {

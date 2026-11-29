@@ -1,11 +1,12 @@
-// Copy de la landing (/) · identidad «La Mano» (docs/design/propuestas/10-landing.md).
-// Español peruano cercano y sin jerga, con el vocabulario oficial del PRD (§2.4).
-// Reglas: nunca «seguro», «garantizado» ni «100 %». No afirmar lo que no es verdad hoy:
-// es un prototipo en devnet, sin auditoría externa y sin rampas a soles.
+// Landing copy (/), "La Mano" identity (docs/design/propuestas/10-landing.md).
+// Close Peruvian Spanish, no jargon, using the PRD vocabulary (§2.4).
+// Never «seguro», «garantizado», or «100 %». Do not claim what is not true today:
+// this is a devnet prototype, with no external audit and no cash-out rails.
 //
-// Solo datos (texto y plantillas con {marcas}): se usa en componentes de servidor y lo que
-// necesitan las islas de cliente (demo de la palma, perilla) viaja como props.
-// La versión en inglés (./en.ts) tiene el tipo `LandingDict`: si falta una clave, no compila.
+// Data only (text and {placeholder} templates). Server components import it. Client islands
+// (the palm demo, the dial) receive the slice they need as props.
+// The English file (./en.ts) is typed as `LandingDict`: a missing key does not compile.
+// Do not translate the string values in this file.
 
 export const REPO_URL = "https://github.com/hallzyx/awanta";
 
@@ -151,7 +152,7 @@ export const es = {
     bajada: "Eliges cuánto sale al toque y cuánto espera lo demás. Lo cambias cuando quieras.",
     grupo: "Elige cómo quieres tu baúl",
     alToque: "Sale al toque",
-    /** {n}: monto en dólares. */
+    /** {n}: an amount in dollars. */
     alToqueValor: "hasta ${n} al día",
     espera: "Lo demás espera",
     /** {h}: horas. */

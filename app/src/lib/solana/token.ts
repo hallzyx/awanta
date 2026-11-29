@@ -1,4 +1,4 @@
-// Lo mínimo de SPL Token que necesitamos, sin traer @solana/spl-token al navegador.
+// The slice of SPL Token this app needs, without pulling @solana/spl-token into the browser.
 import { Buffer } from "buffer";
 import { PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
 
@@ -10,7 +10,7 @@ export function ata(owner: PublicKey, mint: PublicKey): PublicKey {
   return PublicKey.findProgramAddressSync([owner.toBuffer(), TOKEN_PROGRAM_ID.toBuffer(), mint.toBuffer()], ATA_PROGRAM_ID)[0];
 }
 
-/** Crea la ATA si no existe (instrucción 1 del programa ATA: CreateIdempotent). */
+/** Creates the ATA if it is missing (ATA program instruction 1: CreateIdempotent). */
 export function createAtaIdempotentIx(payer: PublicKey, owner: PublicKey, mint: PublicKey): TransactionInstruction {
   return new TransactionInstruction({
     programId: ATA_PROGRAM_ID,
@@ -26,7 +26,7 @@ export function createAtaIdempotentIx(payer: PublicKey, owner: PublicKey, mint: 
   });
 }
 
-/** Lee mint, dueño y monto de una cuenta de token (layout SPL de 165 bytes). */
+/** Reads mint, owner, and amount from an SPL token account (165-byte layout). */
 export function parseTokenAccount(data: Uint8Array): { mint: string; owner: string; amount: bigint } | null {
   if (data.length < 72) return null;
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);

@@ -1,3 +1,7 @@
+// Create a vault (/app/create). The connected wallet becomes the owner. This client always
+// passes wait_seconds = 60 (PRACTICE_WAIT_SECONDS) and the preset's daily limit. The
+// 12/24/72 h the person picked are not written on chain; the clock scales them (countdown.ts).
+
 "use client";
 
 import Link from "next/link";
@@ -34,7 +38,7 @@ export default function CrearPage() {
   const [firma, setFirma] = useState<string | undefined>();
   const headRef = useRef<HTMLHeadingElement>(null);
 
-  // Recupera el borrador (volver sin perder datos / seguir después).
+  // Restore the draft (back without losing data, or continue later).
   useEffect(() => {
     const saved = readDraft();
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -42,7 +46,7 @@ export default function CrearPage() {
     setLoaded(true);
   }, []);
 
-  // Ya tiene baúl: no hay nada que crear.
+  // This wallet already has a vault. There is nothing to create.
   useEffect(() => {
     if (!loading && vault && phase === "form") router.replace("/app/home");
   }, [loading, vault, phase, router]);
@@ -122,7 +126,7 @@ export default function CrearPage() {
     update({ rescate: { nombre: d.rescate.nombre.trim() || c.rescatePractica, direccion } });
   };
 
-  // ------------------------------------------------------------------ pantallas especiales
+  // ------------------------------------------------------------------ terminal screens
 
   if (phase === "listo") {
     const tg = vault ? telegramLink(vault.direccion) : null;
@@ -167,7 +171,7 @@ export default function CrearPage() {
     );
   }
 
-  // ------------------------------------------------------------------ sin billetera: paso 0
+  // ------------------------------------------------------------------ no wallet yet: step 0
 
   if (!loading && !wallet) {
     return (
@@ -431,7 +435,7 @@ function ReviewRow({ label, value, onEdit }: { label: string; value: string; onE
   );
 }
 
-/** Marco de la creación: barra simple con volver, marca y «guardar y seguir después». */
+/** Creation frame: a simple bar with back, the mark, and "save and continue later". */
 function Frame({
   children,
   onBack,

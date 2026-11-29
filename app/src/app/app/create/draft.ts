@@ -1,5 +1,5 @@
-// Borrador del alta del baúl: se guarda en cada paso para volver sin perder datos y para
-// «guardar y seguir después». Solo nombres, preset y direcciones públicas; nunca llaves.
+// Draft of vault creation. Saved on each step so leaving the page does not lose the form,
+// including "save and continue later". Names, the preset, and public addresses only. Never keys.
 import { useSyncExternalStore } from "react";
 import type { NamedAccount, PresetId } from "@/lib/types";
 
@@ -57,7 +57,7 @@ function hasDraftNow(): boolean {
   }
 }
 
-/** ¿Hay un alta a medias? (seguro para hidratar: false en el servidor). */
+/** Is there a half-finished vault draft? Safe to hydrate: false on the server. */
 export function useHasDraft(): boolean {
   return useSyncExternalStore(
     (f) => {

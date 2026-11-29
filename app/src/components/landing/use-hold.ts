@@ -4,23 +4,23 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export type HoldPhase = "idle" | "holding" | "cancelled" | "done";
 
-/** Duración del gesto firma: mantener la palma 1 s (docs/design/propuestas/README.md). */
+/** Length of the signature gesture: hold the palm for 1 s (docs/design/propuestas/README.md). */
 export const HOLD_MS = 1000;
 
 function vibrate(pattern: number | number[]) {
   try {
     if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(pattern);
   } catch {
-    // Algunos navegadores bloquean la vibración sin gesto previo: no es crítico.
+    // Some browsers block vibration without a prior gesture. That is fine.
   }
 }
 
 /**
- * Lógica del gesto «mantener para frenar».
- * - El avance (0–1) se escribe como variable CSS `--p` en `fillRef` en cada frame: sin
- *   re-render por frame; el CSS lo pinta solo con transform.
- * - Vibración suave al empezar y en cada cuarto; fuerte al completar.
- * - Soltar antes de tiempo cancela sin hacer nada.
+ * Logic of "hold to stop".
+ * - Progress (0–1) is written as the CSS variable `--p` on `fillRef` every frame. React does
+ *   not re-render per frame; CSS paints it with a transform.
+ * - A soft vibration at the start and at each quarter; a strong one on completion.
+ * - Releasing early cancels and changes nothing.
  */
 export function useHold(onDone?: () => void, durationMs = HOLD_MS) {
   const [phase, setPhase] = useState<HoldPhase>("idle");
@@ -73,7 +73,7 @@ export function useHold(onDone?: () => void, durationMs = HOLD_MS) {
     if (!holding.current) return;
     holding.current = false;
     cancelAnimationFrame(raf.current);
-    // El relleno vuelve suave (transición CSS solo con data-back); mientras se llena no hay transición.
+    // The fill eases back (a CSS transition only with data-back). While filling there is no transition.
     if (fillRef.current) fillRef.current.dataset.back = "1";
     setPhase("cancelled");
     setP(0);
@@ -87,7 +87,7 @@ export function useHold(onDone?: () => void, durationMs = HOLD_MS) {
     setPhase("idle");
   }, []);
 
-  // Si la pestaña pierde el foco a mitad del gesto, se cancela (no queda «pegado»).
+  // If the tab loses focus mid-gesture, cancel it so the button does not stay stuck.
   useEffect(() => {
     const stop = () => end();
     window.addEventListener("blur", stop);
@@ -99,7 +99,7 @@ export function useHold(onDone?: () => void, durationMs = HOLD_MS) {
     };
   }, [end]);
 
-  /** Props para el botón: puntero (dedo o mouse) y teclado (Espacio o Enter mantenidos). */
+  /** Button props: pointer (finger or mouse) and keyboard (Space or Enter held). */
   const bind = {
     onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
       if (e.button !== 0) return;

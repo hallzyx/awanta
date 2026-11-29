@@ -25,9 +25,10 @@ function withLang(req: NextRequest, lang: Lang) {
 }
 
 /**
- * Español en «/» (por dentro, /es) e inglés en «/en». La app (/app) no cambia de URL:
- * el idioma viaja en la cabecera `x-awanta-lang`. `?lang=` guarda la cookie y redirige
- * a la URL limpia. Sin cookie ni Accept-Language, la URL manda y el idioma es español.
+ * Spanish at "/" (rewritten internally to /es) and English at "/en". App routes (/app/...)
+ * do not change with the language: the choice travels in the `x-awanta-lang` request header.
+ * `?lang=` stores the cookie and redirects to the clean URL. With no cookie and no
+ * Accept-Language, the URL decides and the language is Spanish.
  */
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

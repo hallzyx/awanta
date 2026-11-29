@@ -16,15 +16,15 @@ import { landingDict, REPO_URL } from "@/i18n/landing";
 import "@/styles/mano-tokens.css";
 import "@/styles/mano.css";
 
-// Landing con la identidad «La Mano» (docs/design/propuestas/10-landing.md), en español (/) e
-// inglés (/en): docs/design/propuestas/12-i18n.md. Tokens compartidos con /app en
-// src/styles/mano-tokens.css; estilos de la landing en mano.css.
+// Landing in the "La Mano" identity (docs/design/propuestas/10-landing.md), Spanish at /
+// and English at /en (docs/design/propuestas/12-i18n.md). Tokens shared with /app live in
+// src/styles/mano-tokens.css; landing styles live in mano.css.
 
 type Props = { params: Promise<{ lang: string }> };
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
-/** hreflang: español en «/», inglés en «/en»; «/» negocia el idioma (x-default). */
+/** hreflang: Spanish at "/", English at "/en". "/" negotiates the language (x-default). */
 const LANDING_ALTERNATES = { es: "/", en: "/en", "x-default": "/" } as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -60,7 +60,7 @@ export default async function Home({ params }: Props) {
   const t = landingDict(lang);
   const inLanguage = LOCALE_INFO[lang].html;
   const url = `${siteUrl}${landingPath(lang)}`;
-  // Desde la landing en inglés, la app abre en inglés aunque el navegador esté en español.
+  // From the English landing, the app opens in English even if the browser is set to Spanish.
   const appHref = lang === "en" ? "/app?lang=en" : "/app";
   const langHrefs = { es: switchHref("es", "/"), en: switchHref("en", "/") };
 
@@ -104,7 +104,7 @@ export default async function Home({ params }: Props) {
     <div id="inicio" className={`mano ${bricolage.variable} ${inter.variable}`}>
       <script
         type="application/ld+json"
-        // Contenido estático propio (sin datos de usuario).
+        // Static content we wrote. No user data.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <SiteNav t={t} lang={lang} appHref={appHref} langHrefs={langHrefs} />

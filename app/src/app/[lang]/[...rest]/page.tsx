@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-// Cualquier ruta pública que no existe (la proxy la trae a /es/… o /en/…): 404 en su idioma.
+// Any public route that does not exist (the proxy rewrites it to /es/… or /en/…): a 404 in that language.
 export default function CatchAll() {
   notFound();
 }

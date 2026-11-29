@@ -15,7 +15,7 @@ export function Spinner({ label }: { label?: string }) {
   );
 }
 
-/** Botón con estado de envío: deshabilitado y con giro mientras espera. */
+/** Button that disables itself and shows a spinner while a signature is in flight. */
 export function Button({
   children,
   busy,
@@ -94,7 +94,7 @@ export function Note({
   );
 }
 
-/** Error que dice qué pasó y qué sigue, con reintento opcional. */
+/** Error that says what happened and what to do next, with an optional retry. */
 export function ErrorNote({ error, onRetry, extra }: { error: unknown; onRetry?: () => void; extra?: ReactNode }) {
   const t = useAppDict();
   if (!error) return null;
@@ -166,7 +166,7 @@ export function initialsOf(name: string): string {
   return (parts.length > 1 ? parts[0][0] + parts[1][0] : parts[0].slice(0, 2)).toUpperCase();
 }
 
-/** Avatar: iniciales si hay nombre; si no, la palma. */
+/** Avatar: initials when a name is known, otherwise the palm mark. */
 export function Avatar({ name, size, soft, icon }: { name?: string; size?: "sm" | "lg"; soft?: boolean; icon?: string }) {
   const ini = name ? initialsOf(name) : "";
   return (

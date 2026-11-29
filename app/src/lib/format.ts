@@ -1,10 +1,10 @@
-// Helpers de formato (07-implementation-notes §0.6).
-// Montos con coma de miles ("2,480.00") como en el PRD. [Requiere confirmación: ¿estilo es-PE?]
+// Display formatting (07-implementation-notes §0.6).
+// Amounts use a thousands comma ("2,480.00"), matching the PRD. Dates follow the screen language.
 
 const usdc2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const usdc0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
-/** "2,480.00" (saldo) o "1,500" (montos y límites). */
+/** "2,480.00" for a balance, or "1,500" for amounts and limits. */
 export function formatUSDC(n: number, opts: { decimals?: boolean } = {}): string {
   return opts.decimals ? usdc2.format(n) : usdc0.format(n);
 }
@@ -55,7 +55,7 @@ export function formatFechaCorta(date: Date, locale = "es-PE"): string {
     .replace(/ /g, " ");
 }
 
-/** "sáb 28 nov, 6:00 p. m." (filas del recibo). */
+/** A receipt row, for example "Sat, Nov 28, 6:00 PM" in English. */
 export function formatFechaHora(date: Date, locale = "es-PE"): string {
   const dia = new Intl.DateTimeFormat(locale, { weekday: "short" }).format(date).replace(".", "");
   return `${dia} ${formatFechaCorta(date, locale)}, ${formatHora(date, locale)}`;
@@ -64,7 +64,7 @@ export function formatFechaHora(date: Date, locale = "es-PE"): string {
 export interface Remaining {
   /** Partes visibles: [["23","h"],["41","min"]] */
   parts: [string, string][];
-  /** Para lectores de pantalla: "23 horas y 41 minutos" */
+  /** For screen readers: "23 hours and 41 minutes". */
   spoken: string;
   /** Texto compacto: "23 h 41 min" */
   short: string;
@@ -104,7 +104,7 @@ export function formatRemaining(ms: number, lang: "es" | "en" = "es"): Remaining
   return { parts, spoken, short: parts.map(([v, u]) => `${v} ${u}`).join(" ") };
 }
 
-/** "sáb 29, 6:40 p. m." (hora de salida dentro de la semana). */
+/** When a withdrawal can leave, if it is within the week. */
 export function formatSalida(date: Date, locale = "es-PE"): string {
   const dia = new Intl.DateTimeFormat(locale, { weekday: "short" }).format(date).replace(".", "");
   return `${dia} ${date.getDate()}, ${formatHora(date, locale)}`;
@@ -114,7 +114,7 @@ export function formatEsperaRegla(horas: number): string {
   return `${horas} h`;
 }
 
-/** Saldo partido para pintar los centavos más suaves: { entero: "2,140", centavos: ".50" }. */
+/** Balance split so the cents can be painted lighter: { entero: "2,140", centavos: ".50" }. */
 export function moneyParts(n: number): { entero: string; centavos: string } {
   const [entero, cent = "00"] = usdc2.format(n).split(".");
   return { entero, centavos: `.${cent}` };
@@ -126,7 +126,7 @@ export function money(n: number): string {
   return `$${Number.isInteger(r) ? usdc0.format(r) : usdc2.format(r)}`;
 }
 
-/** Espera legible: "60 s", "12 h", "3 días" / "3 days". */
+/** A wait a person can read: "60 s", "12 h", "3 days". */
 export function formatEspera(seconds: number, lang: "es" | "en" = "es"): string {
   if (seconds < 120) return `${seconds} s`;
   if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
@@ -147,11 +147,11 @@ export function formatDia(date: Date, now = new Date(), locale = "es-PE"): strin
   return capitalize(formatFechaCorta(date, locale));
 }
 
-/** Parsea lo que la persona escribe ("1,500.5", "1500,50") a número. NaN si no es válido. */
+/** Parses what a person types ("1,500.5", "1500,50") into a number. NaN when it is not valid. */
 export function parseMonto(raw: string): number {
   const s = raw.trim().replace(/\s/g, "");
   if (!s) return NaN;
-  // Si hay punto, las comas son de miles. Si solo hay coma, es el decimal.
+  // A dot means commas are thousands separators. A comma alone is the decimal mark.
   const norm = s.includes(".") ? s.replace(/,/g, "") : s.replace(",", ".");
   if (!/^\d+(\.\d{0,6})?$/.test(norm)) return NaN;
   return Number(norm);

@@ -1,23 +1,23 @@
-// Idiomas de Awanta (docs/design/propuestas/12-i18n.md). Sin dependencias: lo usan la proxy
-// (src/proxy.ts), los layouts del servidor y los componentes de cliente.
+// Languages (docs/design/propuestas/12-i18n.md). No dependencies: the proxy (src/proxy.ts),
+// server layouts, and client components all import this.
 
 export const LOCALES = ["es", "en"] as const;
 export type Lang = (typeof LOCALES)[number];
 
-/** Idioma de las URL sin prefijo (`/`, `/app/...`) cuando no hay ninguna preferencia. */
+/** Language of unprefixed URLs (`/`, `/app/...`) when the visitor has expressed no preference. */
 export const DEFAULT_LANG: Lang = "es";
 
-/** Cookie con la elección manual (selector ES | EN). Tiene prioridad sobre Accept-Language. */
+/** Cookie set by the ES | EN control. It wins over Accept-Language. */
 export const LANG_COOKIE = "awanta-lang";
 export const LANG_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-/** Parámetro que fija el idioma desde un enlace (funciona sin JavaScript): `?lang=en`. */
+/** Query param that sets the language from a link, without JavaScript: `?lang=en`. */
 export const LANG_PARAM = "lang";
 
-/** Cabecera interna que la proxy pasa a la app con el idioma ya decidido. */
+/** Internal header the proxy sets once the language is decided. Server components read this. */
 export const LANG_HEADER = "x-awanta-lang";
 
-/** `<html lang>`, Intl y Open Graph por idioma. */
+/** `<html lang>`, Intl locale, and Open Graph locale per language. */
 export const LOCALE_INFO: Record<Lang, { html: string; intl: string; og: string; name: string; short: string }> = {
   es: { html: "es-PE", intl: "es-PE", og: "es_PE", name: "Español", short: "ES" },
   en: { html: "en-US", intl: "en-US", og: "en_US", name: "English", short: "EN" },
@@ -28,9 +28,9 @@ export function isLang(v: unknown): v is Lang {
 }
 
 /**
- * Accept-Language → idioma. Recorre las preferencias por calidad (q) y se queda con la primera
- * que soportamos: cualquier `es*` → español; `en*` → inglés. Si ninguna es español ni inglés
- * (p. ej. `fr-FR,fr`), inglés. Sin cabecera (bots, curl) devuelve `null`: la URL decide.
+ * Accept-Language → language. Walks preferences by quality (q) and keeps the first one we
+ * support: any `es*` is Spanish, any `en*` is English. If none is either (for example
+ * `fr-FR,fr`), English. No header (bots, curl) returns null and the URL decides.
  */
 export function negotiate(header: string | null | undefined): Lang | null {
   if (!header || !header.trim()) return null;
@@ -51,18 +51,18 @@ export function negotiate(header: string | null | undefined): Lang | null {
   return prefs.length ? "en" : null;
 }
 
-/** Ruta de la landing para un idioma: español sin prefijo, inglés en /en. */
+/** Landing path for a language: Spanish has no prefix, English is /en. */
 export function landingPath(lang: Lang, hash = ""): string {
   return (lang === "es" ? "/" : "/en") + hash;
 }
 
 /**
- * Enlace del selector: la misma página en el otro idioma, con `?lang=` para que la proxy guarde
- * la elección en la cookie y redirija a la URL limpia. Conserva el resto de la query.
+ * Language-switch link: the same page in the other language, with `?lang=` so the proxy
+ * stores the choice and redirects to the clean URL. The rest of the query is kept.
  */
 export function switchHref(target: Lang, pathname: string, search = ""): string {
   let path = pathname || "/";
-  // La landing cambia de URL (/ ↔ /en); la app usa las mismas rutas en los dos idiomas.
+  // The landing changes URL (/ ↔ /en). The app uses the same routes in both languages.
   if (path === "/" || path === "/en" || path === "/es") path = landingPath(target);
   else if (path.startsWith("/en/")) path = path.slice(3);
   const params = new URLSearchParams(search);

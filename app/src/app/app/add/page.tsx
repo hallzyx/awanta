@@ -1,3 +1,7 @@
+// Add (/app/add). Deposits test USDC from the connected wallet into the vault, or shows
+// the vault address so someone else can send to it. A deposit is not a withdrawal: it needs
+// no wait and no daily limit.
+
 "use client";
 
 import { useRouter } from "next/navigation";

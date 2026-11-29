@@ -1,6 +1,9 @@
-// Microcopy compartido de la app (español peruano, sin jerga). Vocabulario del producto:
-// baúl, espera de seguridad, cuenta de rescate, persona de confianza, «Frenar», «Poner a salvo».
-// Nunca «seguro», «garantizado» ni «100 %».
+// Shared app microcopy (Peruvian Spanish, no jargon). Product words:
+// baúl (vault), espera de seguridad (safety wait), cuenta de rescate (rescue account),
+// persona de confianza (trusted person), «Frenar» (Stop), «Poner a salvo» (Move to safety).
+// Never «seguro», «garantizado», or «100 %» as a promise.
+// The strings below are the Spanish source. The UI reads them through i18n, not from here directly
+// when a screen already uses the dictionary. Do not translate the string values in this file.
 
 export const app = {
   practica: {

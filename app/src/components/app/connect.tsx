@@ -11,8 +11,9 @@ import { ErrorNote, Note, Spinner } from "./ui";
 const noop = () => () => {};
 
 /**
- * Elegir con qué entrar: billetera de práctica (cuenta temporal del navegador, sin extensión)
- * o una billetera instalada (Phantom u otra compatible con Wallet Standard).
+ * Sign-in choices. The sheet lists external Wallet Standard wallets only (Phantom, Solflare, …).
+ * `only="practica"` still exists for callers, but nothing in the UI passes it: the practice key
+ * is not offered. On a phone with no extension, the buttons open Phantom or Solflare.
  */
 export function ConnectOptions({ onConnected, only }: { onConnected: (w: WalletInfo) => void; only?: "practica" | "externa" }) {
   const { client, refresh } = useVault();

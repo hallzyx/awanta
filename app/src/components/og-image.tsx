@@ -4,9 +4,9 @@ import { ImageResponse } from "next/og";
 import type { Lang } from "@/i18n/config";
 import { landingDict } from "@/i18n/landing";
 
-// Imagen para compartir · La Mano: azul eléctrico, la palma blanca protagonista y el titular en
-// el idioma de la página. Se genera en el build (estática). Fuentes OFL locales (Bricolage
-// Grotesque e Inter, .woff) en src/app/[lang]/_fonts.
+// Share image, "La Mano": electric blue, the white palm, and the headline in the page's
+// language. Generated at build time (static). Local OFL fonts (Bricolage Grotesque and Inter,
+// .woff) live in src/app/[lang]/_fonts.
 export const OG_SIZE = { width: 1200, height: 630 };
 
 const AZUL = "#1E3CFF";

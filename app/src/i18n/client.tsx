@@ -7,7 +7,7 @@ import { DEFAULT_LANG, LOCALE_INFO, type Lang } from "./config";
 
 const LangCtx = createContext<Lang>(DEFAULT_LANG);
 
-/** Idioma de esta pantalla. Lo fija el layout (servidor) para que no haya parpadeo. */
+/** Language of this screen. The server layout sets it, so there is no flash of the other language. */
 export function I18nProvider({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   return <LangCtx.Provider value={lang}>{children}</LangCtx.Provider>;
 }
@@ -20,7 +20,7 @@ export function useAppDict(): AppDict {
   return appDict(useLang());
 }
 
-/** Fechas y esperas en el idioma de la pantalla. */
+/** Dates and waits formatted in this screen's language. */
 export function useFmt() {
   const lang = useLang();
   const locale = LOCALE_INFO[lang].intl;

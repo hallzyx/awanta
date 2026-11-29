@@ -12,7 +12,7 @@ export function appDict(lang: Lang): AppDict {
   return DICTS[lang];
 }
 
-/** Nombre y frase del modo, en el idioma de la pantalla. Los montos siguen en `PRESETS`. */
+/** Preset name and sentence in the screen's language. The amounts stay in `PRESETS`. */
 export function presetNombre(t: AppDict, id: PresetId | "personal"): string {
   return id === "personal" ? t.presets.personal : t.presets[id].nombre;
 }

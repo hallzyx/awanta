@@ -1,3 +1,5 @@
+// Help (/app/help). Static answers about what leaves now, what waits, and who can stop it.
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TopBar } from "@/components/app/shell";

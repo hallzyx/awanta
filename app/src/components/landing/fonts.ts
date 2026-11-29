@@ -1,7 +1,7 @@
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 
-// Tipografías de La Mano para toda la web (landing y app). Se aplican en src/app/layout.tsx.
-// Variables, subset latin, display swap y fallback ajustado por next/font: sin CLS.
+// La Mano typefaces for the whole site (landing and app). Applied in src/app/layout.tsx.
+// Variable fonts, latin subset, display swap, and a next/font-adjusted fallback: no layout shift.
 export const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   axes: ["opsz"],

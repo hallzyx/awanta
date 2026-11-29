@@ -1,6 +1,6 @@
-// Libreta local: los nombres que la persona les pone a las cuentas («Mi Binance», «Rosa»)
-// y su perfil (cómo la llamamos, qué avisos activó). On-chain solo hay direcciones; los nombres
-// viven en este navegador y nunca salen de él.
+// Local address book. Names a person gives accounts ("My Binance", "Rosa") and their profile
+// (what we call them, which alerts they turned on). The chain stores pubkeys only. Names stay
+// in this browser and are never sent anywhere.
 
 import type { AlertChannels } from "./types";
 
@@ -20,7 +20,7 @@ function write(key: string, value: unknown) {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    /* navegación privada: los nombres viven solo en esta pestaña */
+    /* private mode: names live in this tab only */
   }
 }
 

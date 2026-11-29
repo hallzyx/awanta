@@ -1,3 +1,7 @@
+// One withdrawal (/app/withdrawal). Opened from home, from activity, or from a Telegram
+// link (?vault=). The owner or the trusted person can stop it. Anyone can send it once
+// executable_at has passed, and only to the destination fixed when it was requested.
+
 "use client";
 
 import Link from "next/link";
@@ -40,7 +44,7 @@ function RetiroInner() {
 
   useEffect(() => {
     if (loading || !external) return;
-    // Baúl de otra persona (enlace del bot o persona de confianza): lo leemos de la red.
+    // Someone else's vault (the bot link, or the trusted person). Read it from the network.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadOther();
     const t = window.setInterval(() => void loadOther(), 10_000);

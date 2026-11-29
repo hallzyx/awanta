@@ -1,5 +1,5 @@
-// Wordmark «awanta» de La Mano (docs/design/propuestas/svg/03-mano-wordmark.svg), texto en trazos.
-// Usa currentColor: hereda el color del contexto (nube sobre azul, tinta sobre nube).
+// "awanta" wordmark (docs/design/propuestas/svg/03-mano-wordmark.svg), text as strokes.
+// Uses currentColor, so it inherits the context (cloud on blue, ink on cloud).
 import { PALM_SHAPES } from "./palm";
 
 export function Wordmark({ className = "", title = "Awanta" }: { className?: string; title?: string }) {

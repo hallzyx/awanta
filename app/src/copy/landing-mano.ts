@@ -1,11 +1,11 @@
-// Copy de la landing (/) · identidad «La Mano» (docs/design/propuestas/README.md, 09-mano-final).
-// Español peruano cercano y sin jerga, con el vocabulario oficial del PRD (§2.4).
-// Reglas: nunca «seguro», «garantizado» ni «100 %». No afirmar lo que no es verdad hoy:
-// es un prototipo en devnet, sin auditoría externa y sin rampas a soles.
-// Los presets usan los valores reales de la app (src/lib/mock.ts · PRD §8.2).
+// Landing copy (/), "La Mano" identity (docs/design/propuestas/README.md, 09-mano-final).
+// Close Peruvian Spanish, no jargon, using the PRD vocabulary (§2.4).
+// Never «seguro», «garantizado», or «100 %». Do not claim what is not true today:
+// this is a devnet prototype, with no external audit and no cash-out rails.
+// Presets use the app's real amounts (src/lib/presets.ts).
 //
-// Nota: `src/copy/landing.ts` queda solo para las pantallas de la app (/app/mas/*), que aún
-// usan la identidad anterior; la landing ya no lo importa.
+// `src/copy/landing.ts` remains for older app screens that still import it.
+// The landing itself reads src/i18n/landing. Do not translate the string values here.
 
 export const REPO_URL = "https://github.com/hallzyx/awanta";
 

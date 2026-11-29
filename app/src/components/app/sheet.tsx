@@ -4,8 +4,8 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Close } from "./icons";
 
 /**
- * Hoja inferior en el celular y diálogo centrado desde 640 px. Usa <dialog> nativo: foco atrapado,
- * Escape para cerrar y fondo inerte. En el celular se cierra también arrastrando la manija.
+ * Bottom sheet on a phone, centered dialog from 640 px. Native <dialog>: focus is trapped,
+ * Escape closes it, and the backdrop is inert. On a phone it also closes by dragging the handle.
  */
 export function Sheet({
   open,
@@ -18,7 +18,7 @@ export function Sheet({
   onClose: () => void;
   title: ReactNode;
   children: ReactNode;
-  /** false mientras se envía algo: no se puede cerrar a medias. */
+  /** False while something is submitting: the sheet cannot be dismissed halfway. */
   dismissable?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -44,7 +44,7 @@ export function Sheet({
         if (dismissable) onClose();
       }}
       onClick={(e) => {
-        // Clic en el fondo (fuera de la hoja) cierra.
+        // A click on the backdrop (outside the sheet) closes it.
         if (e.target === ref.current && dismissable) onClose();
       }}
     >

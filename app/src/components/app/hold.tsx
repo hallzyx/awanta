@@ -6,9 +6,10 @@ import { useHold } from "@/components/landing/use-hold";
 import { Check, PalmIcon } from "./icons";
 
 /**
- * Gesto firma: mantener la palma para confirmar (frenar 1 s; poner a salvo 3 s).
- * Puntero y teclado (Espacio o Enter mantenidos), vibración si existe y anuncios para lector de
- * pantalla. Soltar antes no hace nada. Si la acción falla, el botón vuelve a su estado inicial.
+ * Signature gesture: hold the palm to confirm (1 s to stop, 3 s to move everything to safety).
+ * Pointer and keyboard (Space or Enter held), vibration when the device has it, and screen-reader
+ * announcements. Releasing early does nothing. If the action fails, the button returns to idle.
+ * The hold is a UI guard. The chain does not know about it.
  */
 export function HoldButton({
   label,
@@ -28,7 +29,7 @@ export function HoldButton({
   hint?: string;
   instructions?: string;
   ms?: number;
-  /** La acción real. Si lanza, el gesto se reinicia. */
+  /** The real action. If it throws, the gesture returns to idle. */
   onDone: () => Promise<unknown>;
   variant?: "white" | "tinta" | "outline";
   disabled?: boolean;
@@ -55,7 +56,7 @@ export function HoldButton({
     resetRef.current = reset;
   }, [reset]);
 
-  // Si se deshabilita desde fuera (p. ej. ya venció), vuelve a reposo.
+  // If the parent disables the button (for example the wait already ended), return to idle.
   useEffect(() => {
     if (disabled && phase !== "idle" && !running.current) reset();
   }, [disabled, phase, reset]);

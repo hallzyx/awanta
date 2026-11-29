@@ -1,12 +1,13 @@
-// Configuración de red. Awanta es un prototipo: SOLO devnet.
-// Cualquier RPC que no sea devnet se rechaza dos veces: por la URL y por el hash génesis.
+// Network pin. This build is devnet only.
+// A non-devnet RPC is rejected twice: once by the URL (mainnet/testnet in the host) and
+// once by comparing the genesis hash to DEVNET_GENESIS_HASH.
 
 export const DEVNET_GENESIS_HASH = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 export const DEFAULT_DEVNET_RPC = "https://api.devnet.solana.com";
 
 export const PROGRAM_ID_STR =
   process.env.NEXT_PUBLIC_PROGRAM_ID || "ARvxHjkkjL4SiAvxeFYMPJF28kUBNcD3ajABcXo8unb3";
-/** USDC de prueba (6 decimales) creado por el equipo en devnet. */
+/** Test USDC (6 decimals) created for this devnet deployment. Not mainnet USDC. */
 export const USDC_MINT_STR =
   process.env.NEXT_PUBLIC_USDC_MINT || "2ffGpAmpTHJENabd2NkCTwyNqh3npUtQiLM4VN1y2z6W";
 export const USDC_DECIMALS = 6;
@@ -29,7 +30,7 @@ export function devnetRpcUrl(raw = process.env.NEXT_PUBLIC_RPC_URL): string {
   return url;
 }
 
-/** Comprueba el hash génesis contra el de devnet. Devuelve el hash leído. */
+/** Checks the genesis hash against devnet's. Returns the hash that was read. */
 export async function assertDevnet(getGenesisHash: () => Promise<string>): Promise<void> {
   const hash = await getGenesisHash();
   if (hash !== DEVNET_GENESIS_HASH) throw new NotDevnetError("el RPC no responde como devnet");
@@ -43,7 +44,7 @@ export function explorerAddress(address: string): string {
   return `https://explorer.solana.com/address/${address}?cluster=devnet`;
 }
 
-/** Enlace para activar avisos con el bot de Telegram, solo si el bot está configurado. */
+/** Telegram deep link that subscribes this vault PDA. Null when NEXT_PUBLIC_BOT_USERNAME is empty. */
 export function telegramLink(vaultAddress: string): string | null {
   if (!BOT_USERNAME) return null;
   return `https://t.me/${BOT_USERNAME}?start=${vaultAddress}`;
@@ -51,5 +52,5 @@ export function telegramLink(vaultAddress: string): string | null {
 
 export type VaultMode = "mock" | "devnet";
 
-/** NEXT_PUBLIC_VAULT_MODE=mock usa el simulador local (sin red); cualquier otro valor, devnet. */
+/** NEXT_PUBLIC_VAULT_MODE=mock uses the local simulator. Any other value, including unset, uses devnet. */
 export const VAULT_MODE: VaultMode = process.env.NEXT_PUBLIC_VAULT_MODE === "mock" ? "mock" : "devnet";
