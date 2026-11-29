@@ -6,9 +6,9 @@
 
 Across Latin America, more people are getting paid in digital dollars. Not because they want to trade. Because the usual ways of holding and receiving money fail them, and a phone is a bad safe.
 
-A freelancer in Lima invoices a client in the US or Spain. A bank wire takes days, a correspondent bank skims it, and PayPal or a similar account holds the payout or takes a cut that is not "a small fee" when the invoice is the month's rent. USDC arrives in minutes, intact. She keeps two or three thousand of it as a cushion. It sits in the same wallet she uses to sign, because that is the only place she has, and because moving it to an exchange feels like the money stopped being hers.
+A freelancer in Lima invoices a client in the US or Spain. A bank wire takes days, a correspondent bank skims it, and PayPal or a similar account holds the payout or takes a cut that is not "a small fee" when the invoice is the month's rent. USDC arrives in minutes, intact. She keeps two or three thousand of it as a nest egg. It sits in the same wallet she uses to sign, because that is the only place she has, and because moving it to an exchange feels like the money stopped being hers.
 
-That wallet lives on a phone. In Lima, and in a lot of cities in the region, a phone is what gets taken on the bus, at a traffic light, or out of a bag. The person who has the unlocked phone, or who sends the link and says "confirm, it's urgent", can empty the cushion before she understands what she signed. The same scene happens without a thief: a relative, an employee, or someone standing over the counter telling the owner to transfer it now.
+That wallet lives on a phone. In Lima, and in a lot of cities in the region, a phone is what gets taken on the bus, at a traffic light, or out of a bag. The person who has the unlocked phone, or who sends the link and says "confirm, it's urgent", can empty the nest egg before she understands what she signed. The same scene happens without a thief: a relative, an employee, or someone standing over the counter telling the owner to transfer it now.
 
 Other people in the region hold stablecoins for a quieter reason. Their sol, peso, or bolívar does not reliably hold a month of expenses. They are not looking for yield or a new exchange. They are looking for dollars that stay dollars, in their name, without handing the keys to a platform that can freeze a withdrawal.
 
@@ -26,7 +26,7 @@ The people receiving that money include the export professions, not only traders
 
 The phone is the weak point, and the counts are public. In 2025, Peruvians reported **1,462,487** stolen phones to their operators, about **4,000 a day**. That is **6.8%** fewer than in 2024. The daily number is still the size of a city. Source: [OSIPTEL, 15 Jan 2026](https://www.gob.pe/institucion/osiptel/noticias/1333531-robos-de-celulares-disminuyeron-en-2025-cuanto-se-reporto-ante-las-empresas-operadoras). In Lima and Callao, in the six months ending April 2026, **16 in every 100** people aged 15 or older had money, a wallet, or a phone stolen or nearly stolen in the previous year. **86.5%** expected to be the victim of some crime in the next twelve months. Source: [INEI, ENAPRES, November 2025–April 2026](https://www.inei.gob.pe/media/MenuRecursivo/boletines/boletin_seguridad_nov25_abr26.pdf).
 
-Awanta will not save the phone. It keeps the cushion from leaving with it.
+Awanta will not save the phone. It keeps the nest egg from leaving with it.
 
 ## Why it is built the way it is
 
@@ -34,7 +34,7 @@ The product is a vault for USDC on Solana, for one person, not a team treasury a
 
 | What you see | Why it is shaped that way |
 |---|---|
-| Small amounts leave instantly, only back to the owner's own account | Rent, a supplier, and a top-up still have to happen today. A product that blocks the ordinary payment gets uninstalled, and then the cushion goes back to the hot wallet. |
+| Small amounts leave instantly, only back to the owner's own account | Rent, a supplier, and a top-up still have to happen today. A product that blocks the ordinary payment gets uninstalled, and then the nest egg goes back to the hot wallet. |
 | Anything above the day's limit waits | The theft, the phishing link, and the person saying "send it all" show up as one large transfer. The wait is the time to say "that was not me". |
 | The screen shows 12, 24, or 72 hours. This build's chain wait is 60 seconds, scaled onto that clock | A live demo has to finish. The program enforces `executable_at` either way, and it accepts a real wait up to 30 days. See [docs/rules.md](docs/rules.md). |
 | Loosening the rules waits. Tightening them is immediate | Once the phone is in the wrong hand, the next move is to raise the limit and drain the vault today. Making the vault stricter has no attacker, so it should not wait. |
