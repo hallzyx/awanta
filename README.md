@@ -1,19 +1,55 @@
 # Awanta
 
-A vault for digital dollars (USDC) on Solana. Small amounts leave instantly. Large amounts wait, and the owner — or a trusted person — can stop them. If something looks wrong, everything still in the vault can be sent to a rescue account that was chosen in advance.
+**Your payments app is for spending. Awanta is for the dollars you cannot afford to lose in one signature.**
 
-The spending wallet stays the spending wallet. Awanta is where the money waits.
+Across Latin America, more people are getting paid in digital dollars. Not because they want to trade. Because the usual ways of holding and receiving money fail them, and a phone is a bad safe.
 
-This repository is a hackathon build. The program is on **Solana devnet**, it is **upgradeable**, and it has **not been audited**. It does not hold anyone else's keys and it cannot move funds except by the rules below. Read [docs/overview.md](docs/overview.md) before treating any screen as a promise about mainnet.
+A freelancer in Lima invoices a client in the US or Spain. A bank wire takes days, a correspondent bank skims it, and PayPal or a similar account holds the payout or takes a cut that is not "a small fee" when the invoice is the month's rent. USDC arrives in minutes, intact. She keeps two or three thousand of it as a cushion. It sits in the same wallet she uses to sign, because that is the only place she has, and because moving it to an exchange feels like the money stopped being hers.
 
-## Read this first
+That wallet lives on a phone. In Lima, and in a lot of cities in the region, a phone is what gets taken on the bus, at a traffic light, or out of a bag. The person who has the unlocked phone, or who sends the link and says "confirm, it's urgent", can empty the cushion before she understands what she signed. The same scene happens without a thief: a relative, an employee, or someone standing over the counter telling the owner to transfer it now.
 
-The English docs describe the system as it is built. Start at [docs/README.md](docs/README.md).
+Other people in the region hold stablecoins for a quieter reason. Their sol, peso, or bolívar does not reliably hold a month of expenses. They are not looking for yield or a new exchange. They are looking for dollars that stay dollars, in their name, without handing the keys to a platform that can freeze a withdrawal.
+
+The rail is no longer the hard part. Stablecoins already move value across borders without the web2 tax. What nobody built for this person is the night after the money arrives: a place that is still theirs, that lets the small payment leave, and that refuses to let the rest leave just because someone has the phone.
+
+That place is Awanta. The name is "aguanta", said the way you say it on the street: wait, hold on, don't do that yet.
+
+## Why it is built the way it is
+
+The product is a vault for USDC on Solana, for one person, not a team treasury and not another wallet. Every rule is there because of the situations above.
+
+| What you see | Why it is shaped that way |
+|---|---|
+| Small amounts leave instantly, only back to the owner's own account | Rent, a supplier, and a top-up still have to happen today. A product that blocks the ordinary payment gets uninstalled, and then the cushion goes back to the hot wallet. |
+| Anything above the day's limit waits | The theft, the phishing link, and the person saying "send it all" show up as one large transfer. The wait is the time to say "that was not me". |
+| The screen shows 12, 24, or 72 hours. This build's chain wait is 60 seconds, scaled onto that clock | A live demo has to finish. The program enforces `executable_at` either way, and it accepts a real wait up to 30 days. See [docs/rules.md](docs/rules.md). |
+| Loosening the rules waits. Tightening them is immediate | Once the phone is in the wrong hand, the next move is to raise the limit and drain the vault today. Making the vault stricter has no attacker, so it should not wait. |
+| A rescue account, chosen beforehand | In the bad minute nobody should invent a destination. "Move everything to safety" can only land on the account picked on a calm day. |
+| A trusted person who can stop a withdrawal or trigger rescue, and cannot withdraw or change the rules | The person you call is a sister or an accountant. Giving them a key that can also take the money recreates the problem. |
+| A Telegram alert with a link to stop | The wait protects nothing if she does not see it. Telegram is the app already open. The bot cannot sign. The chain still has to. |
+| "Cash out to soles" is a preview, not an exchange | The last mile to a local account, Yape, Plin, or a bank is her exchange. Awanta's job is the stretch where the dollars would otherwise sit one signature away from a stranger. |
+
+No server, and nobody on the Awanta team, can skip a wait or retarget a withdrawal. The program checks the signer. Only the money **inside** the vault is covered. What already left inside the daily limit is gone if the key is stolen. That is the boundary, said on purpose: the worst case today is the daily limit, and the home screen shows it.
+
+## What this repository is
+
+A hackathon build of that idea, on **Solana devnet**. The program is **upgradeable** and **has not been audited**. The interface does not stamp "demo" on every screen. The paragraphs above are the product. The table below is what is actually deployed, so a reviewer does not have to discover the gap.
+
+| | |
+|---|---|
+| Program | [`ARvxHjkkjL4SiAvxeFYMPJF28kUBNcD3ajABcXo8unb3`](https://explorer.solana.com/address/ARvxHjkkjL4SiAvxeFYMPJF28kUBNcD3ajABcXo8unb3?cluster=devnet) |
+| Test USDC (6 decimals, no freeze authority) | [`2ffGpAmpTHJENabd2NkCTwyNqh3npUtQiLM4VN1y2z6W`](https://explorer.solana.com/address/2ffGpAmpTHJENabd2NkCTwyNqh3npUtQiLM4VN1y2z6W?cluster=devnet) |
+| Upgrade authority and mint authority | `7oasWmrojhJsL5B8fMs5oWWojQJaW5nmXUj4mpEUQw8A`, not in this repository |
+| Tests | 30, LiteSVM, `tests/awanta.ts`. They lock the source, not the deployed bytes. |
+
+## Read the rest
+
+The English docs describe the system as built. Start at [docs/README.md](docs/README.md).
 
 | Doc | What it answers |
 |---|---|
-| [docs/overview.md](docs/overview.md) | What the product is, who it is for, what it refuses to do |
-| [docs/rules.md](docs/rules.md) | The rules, including the 60-second chain wait versus the clock on screen |
+| [docs/overview.md](docs/overview.md) | Who it is for, what a person can do, what it refuses to do |
+| [docs/rules.md](docs/rules.md) | Daily limit, safety wait, rescue, trusted person, and the two clocks |
 | [docs/flows.md](docs/flows.md) | What a person does, screen by screen |
 | [docs/architecture.md](docs/architecture.md) | How the pieces connect, with diagrams |
 | [docs/app.md](docs/app.md) | Routes, language, and the web client |
@@ -23,37 +59,17 @@ The English docs describe the system as it is built. Start at [docs/README.md](d
 
 `docs/PRD.md` and `docs/design/` are the original Spanish product and design notes. Where they disagree with the code, the English docs and the source win.
 
-## Repository
-
-| Piece | Path | What it is |
-|---|---|---|
-| On-chain program (Rust / Anchor 0.32) | `programs/awanta` | The rules. 30 LiteSVM tests in `tests/awanta.ts`. |
-| Web (Next.js 16) | `app/` | Landing and the vault app. |
-| Alert bot (Telegram) | `bot/` | Listens to program logs and messages the chats that opted in. |
-| Deploy | `docker-compose.yml` | Web + bot for Dokploy. No host ports; Traefik routes by domain. |
-
-**Program (devnet):** [`ARvxHjkkjL4SiAvxeFYMPJF28kUBNcD3ajABcXo8unb3`](https://explorer.solana.com/address/ARvxHjkkjL4SiAvxeFYMPJF28kUBNcD3ajABcXo8unb3?cluster=devnet)
-
-**Test USDC (6 decimals, devnet, no freeze authority):** [`2ffGpAmpTHJENabd2NkCTwyNqh3npUtQiLM4VN1y2z6W`](https://explorer.solana.com/address/2ffGpAmpTHJENabd2NkCTwyNqh3npUtQiLM4VN1y2z6W?cluster=devnet)
-
-The upgrade authority of the program and the mint authority of that test token are the same key, `7oasWmrojhJsL5B8fMs5oWWojQJaW5nmXUj4mpEUQw8A`. It is not in this repository.
-
-## What the chain actually guarantees
-
-- No server, and nobody on the Awanta team, can skip a wait or retarget a withdrawal. The program checks the signer.
-- A trusted person can stop a withdrawal and can send the balance to the rescue account. They cannot withdraw to themselves or change the rules.
-- Making the vault stricter is immediate. Making it looser waits the same safety period.
-- Only the money **inside** the vault is covered. An instant withdrawal, inside the daily limit, is already gone if the owner's key is stolen.
-- The wait is useless if nobody sees the alert.
-
-## Run it
+| Piece | Path |
+|---|---|
+| On-chain program (Rust / Anchor 0.32) | `programs/awanta` |
+| Web (Next.js 16) | `app/` |
+| Alert bot | `bot/` |
+| Deploy | `docker-compose.yml` (Dokploy / Traefik, no host ports) |
 
 ```bash
 cd app && npm install && npm run dev      # web at http://localhost:3000
 cd bot && npm install && npm run dev      # bot; without a token it logs alerts and does not send them
-anchor build && npm test                  # program tests (Solana CLI, Anchor, and Node)
+anchor build && npm test                  # program tests
 ```
-
-Details, environment variables, and the Dokploy steps are in [docs/running.md](docs/running.md).
 
 Commits are in English, [Conventional Commits](https://www.conventionalcommits.org/). License: MIT.

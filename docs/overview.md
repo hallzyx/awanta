@@ -1,12 +1,18 @@
 # Overview
 
-Awanta is a personal vault for USDC on Solana. It sits next to the wallet a person already uses to pay. That wallet is for spending. The vault is for money that should not be able to leave in one signature.
+Awanta is the holding place for digital dollars after they have already crossed a border, and before a stolen phone or a pressured signature can take them. The spending wallet stays the spending wallet. The vault is where a cushion of USDC waits under rules a person can understand without being a protocol engineer.
 
 The rule is one sentence: **small amounts leave instantly, large amounts wait, and someone who was named in advance can stop the wait or empty the vault to a fixed rescue account.**
 
+The longer version of why those rules exist, written for the Latin American situations the product is for (devaluation, cross-border fees, phone theft, a payment made under pressure), is the top of the repository [README](../README.md). This page is the product as built.
+
 ## Who it is for
 
-Someone who already receives stablecoins and is not a protocol engineer. The working picture used while designing the product (see `docs/PRD.md`, in Spanish) is a freelancer who keeps a cushion of USDC in the same wallet they sign with, and a shop owner who worries that a family member or an employee can reach the phone. Both need the same thing: the money stays theirs, and a bad signature, a stolen phone, or a pressured moment cannot empty it at once.
+Someone who already receives stablecoins and is not a protocol engineer.
+
+One picture is a freelancer in Lima who invoices clients in the US or Spain. A bank wire or PayPal takes a cut and time she does not have, so she gets paid in USDC and keeps the cushion in the same wallet she signs with. The other is a shop owner who receives USDC from a foreign supplier and worries that a family member, an employee, or someone standing at the counter can make the phone send it all. A third is anyone in the region whose local currency does not hold a month of expenses, and who wants dollars that are still theirs rather than a balance on an exchange.
+
+All three need the same thing: the money stays theirs, and a bad signature, a stolen phone, or a pressured moment cannot empty it at once.
 
 Awanta is one person, not a team treasury. There is no second signer to coordinate. The trusted person, if there is one, can only stop and rescue. They cannot withdraw.
 
