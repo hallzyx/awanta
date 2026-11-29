@@ -33,7 +33,7 @@ sequenceDiagram
   Bot->>Bot: EventParser over the IDL
   Bot->>Store: chats for this vault PDA
   Store-->>Bot: chat ids
-  Bot->>TG: Spanish message plus a stop link
+  Bot->>TG: English message plus a stop link
 ```
 
 The subscription is `connection.onLogs(programId)`. Failed transactions are ignored. The parser is Anchor's `EventParser` over the IDL at `IDL_PATH` (default `/app/idl/awanta.json` inside the container).
@@ -48,7 +48,7 @@ Events the bot forwards:
 | `ConfigChangeRequested` | When the looser rules would apply, and a stop link |
 | `SecureAllTriggered` | Amount and the rescue destination |
 
-Amounts are base units divided by 10^6. Times are formatted in `America/Lima`. Copy is Spanish, the same vocabulary as the Spanish UI (baúl, frenar, cuenta de rescate). The bot does not send an English variant.
+Amounts are base units divided by 10^6, formatted `en-US`. Times are formatted in `America/Lima` with an English locale. Copy is English, the same vocabulary as the English UI (vault, stop, rescue account). The bot does not read `awanta-lang`, so a Spanish session in the app still gets English messages.
 
 The stop link is:
 

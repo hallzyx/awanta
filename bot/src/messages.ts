@@ -1,14 +1,14 @@
-// All user-facing copy follows the official vocabulary (docs/PRD.md §2.4):
-// "baúl", "espera de seguridad", "cuenta de rescate", "Frenar", "Poner todo a salvo".
-// Never say wallet/vault/timelock/panic/gas in these texts.
+// Telegram has one language. The bot does not read the web cookie (awanta-lang), so every
+// chat gets the same copy: English, matching app/src/i18n/app/en.ts (vault, stop, rescue account).
+// Times stay in America/Lima; only the wording and the locale of the numbers change.
 
 export const fmtUsdc = (raw: bigint | number | string): string => {
   const n = Number(raw) / 1_000_000;
-  return n.toLocaleString("es-PE", { maximumFractionDigits: 2 });
+  return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 };
 
 export const fmtTime = (unixSeconds: number): string =>
-  new Date(unixSeconds * 1000).toLocaleString("es-PE", {
+  new Date(unixSeconds * 1000).toLocaleString("en-US", {
     timeZone: "America/Lima",
     dateStyle: "short",
     timeStyle: "short",
@@ -16,16 +16,16 @@ export const fmtTime = (unixSeconds: number): string =>
 
 export const msg = {
   welcome:
-    "Hola, soy el aviso de Awanta. Te escribo cuando algo se mueva en tu baúl.\n\n" +
-    "Para vincularte, abre Awanta en tu navegador y toca «Activar avisos».",
-  linked: "Listo, quedaste vinculado. Te aviso aquí si algo se mueve en tu baúl.",
-  testAlert: "Aviso de prueba: si ves esto, tus avisos funcionan.",
+    "Hi, I'm Awanta's alert. I message you when something moves in your vault.\n\n" +
+    "To link this chat, open Awanta in your browser and tap \"Turn on Telegram alerts\".",
+  linked: "You're linked. I'll message you here if something moves in your vault.",
+  testAlert: "Test alert: if you can read this, your alerts work.",
   withdrawalRequested: (amount: string, dest: string, at: string, link: string) =>
-    `Alguien pidió sacar ${amount} USDC hacia ${dest}.\nSale ${at}.\n\n¿No fuiste tú? Frénalo aquí:\n${link}`,
-  withdrawalCancelled: (amount: string) => `Retiro de ${amount} USDC frenado. Tu plata sigue en tu baúl.`,
-  withdrawalExecuted: (amount: string, dest: string) => `Salieron ${amount} USDC hacia ${dest}.`,
+    `Someone requested a withdrawal of ${amount} USDC to ${dest}.\nIt can leave ${at}.\n\nWasn't you? Stop it here:\n${link}`,
+  withdrawalCancelled: (amount: string) => `Withdrawal of ${amount} USDC stopped. Your money is still in your vault.`,
+  withdrawalExecuted: (amount: string, dest: string) => `${amount} USDC left for ${dest}.`,
   configChangeRequested: (at: string, link: string) =>
-    `Pidieron aflojar las reglas de tu baúl. Se aplica ${at}.\n\n¿No fuiste tú? Frénalo aquí:\n${link}`,
+    `Someone asked to loosen your vault's rules. It applies ${at}.\n\nWasn't you? Stop it here:\n${link}`,
   secureAll: (amount: string, dest: string) =>
-    `Todo se puso a salvo: ${amount} USDC llegaron a ${dest}, tu cuenta de rescate.`,
+    `Everything was moved to safety: ${amount} USDC arrived at ${dest}, your rescue account.`,
 };
