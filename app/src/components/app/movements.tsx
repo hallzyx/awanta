@@ -31,7 +31,7 @@ export function MovementRow({ m }: { m: Movement }) {
   const sign = signOf(m.tipo);
   const hora = fmt.hora(new Date(m.creadoEl));
   return (
-    <Link href={`/app/recibo/${encodeURIComponent(m.id)}`} className="ma-item">
+    <Link href={`/app/receipt/${encodeURIComponent(m.id)}`} className="ma-item">
       <span className="ma-mov__knot" data-t={m.tipo} aria-hidden="true">
         <i />
       </span>

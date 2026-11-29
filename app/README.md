@@ -62,18 +62,18 @@ Se guardan en `docs-screenshots/` a 390 px (a 2x) y 1440 px (marco de teléfono)
 |---|---|
 | `/` | Landing v3, secuencia didáctica unida por la wincha: hero (la palabra + «Pruébalo», cielo) → 01 Cómo funciona: 3 pasos ilustrados con conector animado (`#como`) → 02 Míralo en acción: chat de Telegram con «No fui yo, frenar» funcional, panel con la espera latiendo y recibo con sello (`#sabado`) → 03 «Lo peor tiene tope»: 30 USDC + barra → 04 Por qué confiar: 24 h · Nunca · Abierto → 05 bloque oscuro «Lo que no hace» (3 + 3 plegadas, `#que-no-hace`) → 06 5 preguntas plegables + «Ver 4 más» (`#preguntas`) → cierre «Awanta.» + Modo práctica (`#modo-practica`) |
 | `/app` | P1 Bienvenida sobre cielo (sin barra): la palabra se estira una vez (24 «a», 1.2 s). `/app?probar=1` carga el baúl de ejemplo y entra a Inicio |
-| `/app/crear` | Onboarding O2–O8 (flujo lineal, sin barra): conectar (simulado) → reglas (cada preset con su línea de «a»: 12/24/72) → cuenta de rescate → persona de confianza → alertas → confirmar → listo → guardar |
-| `/app/inicio` | **Pestaña Inicio** (antes P3 Panel): saldo, «PUEDES SACAR HOY» como línea de comprobante (es también lo peor que puede pasar hoy), UNA tarjeta de estado («Todo tranquilo» con «¿Algo huele mal? Poner todo a salvo», o el retiro en espera con «No fui yo, frenar») y Recibir / Sacar |
-| `/app/movimientos` | **Pestaña Movimientos**: en espera (abre P4) y hechos (cada fila abre su recibo). Badge ámbar en la barra mientras algo espera |
+| `/app/create` | Onboarding O2–O8 (flujo lineal, sin barra): conectar (simulado) → reglas (cada preset con su línea de «a»: 12/24/72) → cuenta de rescate → persona de confianza → alertas → confirmar → listo → guardar |
+| `/app/home` | **Pestaña Inicio** (antes P3 Panel): saldo, «PUEDES SACAR HOY» como línea de comprobante (es también lo peor que puede pasar hoy), UNA tarjeta de estado («Todo tranquilo» con «¿Algo huele mal? Poner todo a salvo», o el retiro en espera con «No fui yo, frenar») y Recibir / Sacar |
+| `/app/activity` | **Pestaña Movimientos**: en espera (abre P4) y hechos (cada fila abre su recibo). Badge ámbar en la barra mientras algo espera |
 | `/app/seguridad` | **Pestaña Seguridad**: «Poner todo a salvo» primero; cuenta de rescate, persona de confianza, alertas y reglas (con la wincha y la asimetría) |
 | `/app/mas` | **Pestaña Más**: Llevar a soles (Vista previa), Preguntas (`/app/mas/ayuda`), Qué puede y qué NO puede hacer Awanta (`/app/mas/limites`), Modo práctica explicado con sus herramientas (simular un retiro que no hiciste, que te lleva a Inicio, y Reiniciar) |
 | `/app/recibir` | Recibir (pantalla completa, sin barra): monto + «Guardar en mi baúl»; la dirección del baúl va plegada |
-| `/app/sacar` | Sacar (sin barra): instantáneo dentro del límite o retiro con espera anunciado antes de confirmar |
-| `/app/retiro?id=…` | P4 Retiro en espera (foco, sin barra): monto y destino primero, cuenta regresiva real con las «a» que quedan, «No fui yo, frenar» con confirmación ligera, «Fui yo», «Ya puede salir / Enviar ahora». El bot abre `/app/retiro?vault=…` (sin `id`: muestra el que sale primero) |
-| `/app/salvar` | P5 Poner todo a salvo (foco, sin barra): «Respira», frenar primero, destino fijo, mantener presionado 3 s (teclado y alternativa en dos pasos) |
-| `/app/recibo/[id]` | P6 Recibo como comprobante (con la barra, Movimientos activa): Plex Mono, reglas discontinuas, borde dentado, sello «FRENADO · hora · POR quién» que cae una vez, Modo práctica impreso; `?ver=publico` sin acciones ni barra |
-| `/app/soles` | P7 Llevar a soles (sin barra): banda fija «VISTA PREVIA · No conectado a ningún exchange» arriba y abajo, tipo de cambio «(ejemplo)» |
-| `/app/panel` | Redirige (307) a `/app/inicio` (`next.config.ts`), para no romper enlaces viejos |
+| `/app/withdraw` | Sacar (sin barra): instantáneo dentro del límite o retiro con espera anunciado antes de confirmar |
+| `/app/withdrawal?id=…` | P4 Retiro en espera (foco, sin barra): monto y destino primero, cuenta regresiva real con las «a» que quedan, «No fui yo, frenar» con confirmación ligera, «Fui yo», «Ya puede salir / Enviar ahora». El bot abre `/app/withdrawal?vault=…` (sin `id`: muestra el que sale primero) |
+| `/app/safety` | P5 Poner todo a salvo (foco, sin barra): «Respira», frenar primero, destino fijo, mantener presionado 3 s (teclado y alternativa en dos pasos) |
+| `/app/receipt/[id]` | P6 Recibo como comprobante (con la barra, Movimientos activa): Plex Mono, reglas discontinuas, borde dentado, sello «FRENADO · hora · POR quién» que cae una vez, Modo práctica impreso; `?ver=publico` sin acciones ni barra |
+| `/app/cash-out` | P7 Llevar a soles (sin barra): banda fija «VISTA PREVIA · No conectado a ningún exchange» arriba y abajo, tipo de cambio «(ejemplo)» |
+| `/app/panel` | Redirige (307) a `/app/home` (`next.config.ts`), para no romper enlaces viejos |
 
 ## Estructura
 

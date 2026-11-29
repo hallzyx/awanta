@@ -24,7 +24,7 @@ export default function SalvarPage() {
   if (done) {
     return (
       <>
-        <TopBar width="task" title={s.titulo} close="/app/inicio" />
+        <TopBar width="task" title={s.titulo} close="/app/home" />
         <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
           <div className="ma-task">
             <Success title={s.listoT} tone="frenado">
@@ -33,10 +33,10 @@ export default function SalvarPage() {
               {s.listoB}
             </Success>
             <div className="ma-task__foot">
-              <Link href={`/app/recibo/${encodeURIComponent(done.id)}`} className="ma-btn ma-btn--primary ma-btn--lg ma-btn--block">
+              <Link href={`/app/receipt/${encodeURIComponent(done.id)}`} className="ma-btn ma-btn--primary ma-btn--lg ma-btn--block">
                 {s.verRecibo}
               </Link>
-              <Link href="/app/inicio" className="ma-btn ma-btn--ghost ma-btn--block">
+              <Link href="/app/home" className="ma-btn ma-btn--ghost ma-btn--block">
                 {volver}
               </Link>
             </div>
@@ -49,7 +49,7 @@ export default function SalvarPage() {
   if (!ready || !vault) {
     return (
       <>
-        <TopBar width="task" title={s.titulo} close="/app/inicio" />
+        <TopBar width="task" title={s.titulo} close="/app/home" />
         <main id="contenido" className="ma-content ma-content--task">
           <div className="ma-task" aria-busy="true">
             <Skeleton h={40} />
@@ -76,7 +76,7 @@ export default function SalvarPage() {
 
   return (
     <>
-      <TopBar width="task" title={s.titulo} close="/app/inicio" />
+      <TopBar width="task" title={s.titulo} close="/app/home" />
       <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
         <div className="ma-task">
           <div className="ma-stack ma-stack--sm">
@@ -88,7 +88,7 @@ export default function SalvarPage() {
             <Note
               title={s.soloFrenarT}
               actions={
-                <Link className="ma-link" href={`/app/retiro?id=${encodeURIComponent(esperando[0].id)}`}>
+                <Link className="ma-link" href={`/app/withdrawal?id=${encodeURIComponent(esperando[0].id)}`}>
                   {s.frenarX(money(esperando[0].monto))}
                 </Link>
               }

@@ -39,7 +39,7 @@ export default function SacarPage() {
   if (!ready || !vault || !wallet) {
     return (
       <>
-        <TopBar width="task" title={t.sacar.titulo} close="/app/inicio" />
+        <TopBar width="task" title={t.sacar.titulo} close="/app/home" />
         <main id="contenido" className="ma-content ma-content--task">
           <div className="ma-task" aria-busy="true">
             <Skeleton h={120} r={24} />
@@ -93,10 +93,10 @@ export default function SacarPage() {
     try {
       if (alToque) {
         const m = await client.withdrawSmall(monto);
-        router.push(`/app/recibo/${encodeURIComponent(m.id)}`);
+        router.push(`/app/receipt/${encodeURIComponent(m.id)}`);
       } else {
         const r = await client.requestWithdrawal(monto, destino);
-        router.push(`/app/retiro?id=${encodeURIComponent(r.id)}&nuevo=1`);
+        router.push(`/app/withdrawal?id=${encodeURIComponent(r.id)}&nuevo=1`);
       }
     } catch (e) {
       setError(e);
@@ -110,7 +110,7 @@ export default function SacarPage() {
     <>
       <TopBar width="task"
         title={step === "monto" ? t.sacar.titulo : t.sacar.aDonde}
-        close={step === "monto" ? "/app/inicio" : undefined}
+        close={step === "monto" ? "/app/home" : undefined}
         onBack={step === "destino" ? () => setStep("monto") : undefined}
       />
       <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>

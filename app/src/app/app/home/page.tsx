@@ -62,19 +62,19 @@ export default function InicioPage() {
               </div>
               <KnobRow presetId={vault.presetId} disponible={disp} />
               <nav className="ma-actions" aria-label={t.nav.acciones}>
-                <Link href="/app/guardar" className="ma-action">
+                <Link href="/app/add" className="ma-action">
                   <span className="ic">
                     <ArrowDown />
                   </span>
                   {t.acciones.guardar.t}
                 </Link>
-                <Link href="/app/sacar" className="ma-action">
+                <Link href="/app/withdraw" className="ma-action">
                   <span className="ic">
                     <ArrowUp />
                   </span>
                   {t.acciones.sacar.t}
                 </Link>
-                <Link href="/app/salvar" className="ma-action ma-action--salvo">
+                <Link href="/app/safety" className="ma-action ma-action--salvo">
                   <span className="ic">
                     <PalmIcon />
                   </span>
@@ -85,7 +85,7 @@ export default function InicioPage() {
 
             {featured && <FeaturedWait r={featured} />}
             {esperando.length > 1 && (
-              <Link href="/app/movimientos?ver=esperando" className="ma-btn ma-btn--outline ma-btn--block">
+              <Link href="/app/activity?ver=esperando" className="ma-btn ma-btn--outline ma-btn--block">
                 {esperando.length - 1 === 1 ? t.inicio.masUno : t.inicio.masN(esperando.length - 1)}
               </Link>
             )}
@@ -98,7 +98,7 @@ export default function InicioPage() {
                 <EmptyState
                   title={t.inicio.listo}
                   action={
-                    <Link href="/app/guardar" className="ma-btn ma-btn--primary">
+                    <Link href="/app/add" className="ma-btn ma-btn--primary">
                       {t.inicio.primera}
                     </Link>
                   }
@@ -120,7 +120,7 @@ export default function InicioPage() {
                 <h2 id="recientes-t" className="ma-h2">
                   {t.nav.movimientos}
                 </h2>
-                <Link href="/app/movimientos" className="ma-btn ma-btn--ghost ma-btn--sm">
+                <Link href="/app/activity" className="ma-btn ma-btn--ghost ma-btn--sm">
                   {t.inicio.verTodos}
                 </Link>
               </div>
@@ -149,7 +149,7 @@ function HomeTop({ name }: { name?: string }) {
   return (
     <header className="ma-top ma-top--home">
       <p className="ma-top__title">{name ? t.inicio.hola(name) : t.inicio.tuBaul}</p>
-      <Link href="/app/cuenta" aria-label={t.chrome.tuCuenta} className="ma-only-mobile" style={{ borderRadius: "50%" }}>
+      <Link href="/app/account" aria-label={t.chrome.tuCuenta} className="ma-only-mobile" style={{ borderRadius: "50%" }}>
         <Avatar name={name} />
       </Link>
     </header>
@@ -197,7 +197,7 @@ function FeaturedWait({ r }: { r: PendingWithdrawal }) {
     setError(null);
     try {
       const m = await client.cancelWithdrawal(r.id, vault?.direccion);
-      router.push(`/app/recibo/${encodeURIComponent(m.id)}`);
+      router.push(`/app/receipt/${encodeURIComponent(m.id)}`);
     } catch (e) {
       setError(e);
       throw e;
@@ -209,7 +209,7 @@ function FeaturedWait({ r }: { r: PendingWithdrawal }) {
     setError(null);
     try {
       const m = await client.executeWithdrawal(r.id, vault?.direccion);
-      router.push(`/app/recibo/${encodeURIComponent(m.id)}`);
+      router.push(`/app/receipt/${encodeURIComponent(m.id)}`);
     } catch (e) {
       setError(e);
       setSending(false);
@@ -230,7 +230,7 @@ function FeaturedWait({ r }: { r: PendingWithdrawal }) {
         puedeFrenar && <HoldButton onDone={frenar} hint={r.simulado ? t.inicio.noFuiYo : undefined} />
       )}
       <div className="ma-row ma-row--between">
-        <Link href={`/app/retiro?id=${encodeURIComponent(r.id)}`} className="ma-link ma-small" style={{ color: "#fff", minHeight: 44, display: "inline-flex", alignItems: "center" }}>
+        <Link href={`/app/withdrawal?id=${encodeURIComponent(r.id)}`} className="ma-link ma-small" style={{ color: "#fff", minHeight: 44, display: "inline-flex", alignItems: "center" }}>
           {t.reloj.verDetalle}
         </Link>
       </div>
@@ -258,7 +258,7 @@ function PendingChangeCard({ c }: { c: ConfigChange }) {
   const t = useAppDict();
   const cd = useCountdown(c.pedidoEl, c.aplicaEl);
   return (
-    <Link href="/app/reglas" className="ma-card ma-row" style={{ textDecoration: "none" }}>
+    <Link href="/app/rules" className="ma-card ma-row" style={{ textDecoration: "none" }}>
       <span className="ma-item__icon">
         <Clock />
       </span>

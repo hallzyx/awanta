@@ -52,7 +52,7 @@ function RetiroInner() {
 
   return (
     <>
-      <TopBar width="task" title={t.retiro.titulo} back="/app/inicio" />
+      <TopBar width="task" title={t.retiro.titulo} back="/app/home" />
       <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
         {loading || (external && !other && !otherError) ? (
           <div className="ma-task" aria-busy="true">
@@ -67,11 +67,11 @@ function RetiroInner() {
             <ConnectOptions onConnected={() => void loadOther()} />
           </div>
         ) : !target ? (
-          <Note>{t.retiro.noBaulA}<Link className="ma-link" href="/app/inicio">{t.comun.irBaul}</Link></Note>
+          <Note>{t.retiro.noBaulA}<Link className="ma-link" href="/app/home">{t.comun.irBaul}</Link></Note>
         ) : !r ? (
           <div className="ma-task">
             <Note title={t.retiro.noHay}>{t.retiro.tranquilo}</Note>
-            <Link href="/app/inicio" className="ma-btn ma-btn--primary ma-btn--block">
+            <Link href="/app/home" className="ma-btn ma-btn--primary ma-btn--block">
               {t.comun.irBaul}
             </Link>
           </div>
@@ -99,7 +99,7 @@ function Detalle({ r, vault, nuevo }: { r: PendingWithdrawal; vault: VaultState;
     setError(null);
     try {
       const m = await client.cancelWithdrawal(r.id, vault.direccion);
-      router.push(`/app/recibo/${encodeURIComponent(m.id)}`);
+      router.push(`/app/receipt/${encodeURIComponent(m.id)}`);
     } catch (e) {
       setError(e);
       throw e;
@@ -111,7 +111,7 @@ function Detalle({ r, vault, nuevo }: { r: PendingWithdrawal; vault: VaultState;
     setError(null);
     try {
       const m = await client.executeWithdrawal(r.id, vault.direccion);
-      router.push(`/app/recibo/${encodeURIComponent(m.id)}`);
+      router.push(`/app/receipt/${encodeURIComponent(m.id)}`);
     } catch (e) {
       setError(e);
       setSending(false);
@@ -165,12 +165,12 @@ function Detalle({ r, vault, nuevo }: { r: PendingWithdrawal; vault: VaultState;
         </p>
       )}
       {esperando && vault.rol === "duena" && !r.simulado && (
-        <Link href="/app/inicio" className="ma-btn ma-btn--outline ma-btn--block">
+        <Link href="/app/home" className="ma-btn ma-btn--outline ma-btn--block">
           {t.retiro.fuiYo}
         </Link>
       )}
       {!esperando && (
-        <Link href="/app/movimientos" className="ma-btn ma-btn--outline ma-btn--block">
+        <Link href="/app/activity" className="ma-btn ma-btn--outline ma-btn--block">
           {t.retiro.verMovimientos}
         </Link>
       )}

@@ -16,7 +16,7 @@ const PORT = Number(env("PORT", "3001"));
 const store = new LinkStore(env("DATA_DIR", "./data"));
 
 const short = (pk: string) => `…${pk.slice(-4)}`;
-const frenarLink = (vault: string) => `${APP_URL}/app/retiro?vault=${vault}`;
+const frenarLink = (vault: string) => `${APP_URL}/app/withdrawal?vault=${vault}`;
 
 // --- Telegram ---------------------------------------------------------
 const bot = TOKEN ? new Bot(TOKEN) : null;

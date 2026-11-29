@@ -43,7 +43,7 @@ export default function MovimientosPage() {
                 {t.movs.esperando}
               </h2>
               {esperando.map((r) => (
-                <WaitSummary key={r.id} r={r} href={`/app/retiro?id=${encodeURIComponent(r.id)}`} />
+                <WaitSummary key={r.id} r={r} href={`/app/withdrawal?id=${encodeURIComponent(r.id)}`} />
               ))}
             </section>
           )}
@@ -71,7 +71,7 @@ export default function MovimientosPage() {
                   title={f === "todo" ? t.movs.vacio : t.movs.nada}
                   action={
                     f === "todo" ? (
-                      <Link href="/app/guardar" className="ma-btn ma-btn--primary">
+                      <Link href="/app/add" className="ma-btn ma-btn--primary">
                         {t.movs.guardar}
                       </Link>
                     ) : (

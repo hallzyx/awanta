@@ -19,8 +19,8 @@
     { "src": "/mano-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Guardar", "short_name": "Guardar", "url": "/app/guardar", "icons": [{ "src": "/mano-icon-192.png", "sizes": "192x192" }] },
-    { "name": "Sacar", "short_name": "Sacar", "url": "/app/sacar", "icons": [{ "src": "/mano-icon-192.png", "sizes": "192x192" }] },
-    { "name": "Poner a salvo", "short_name": "A salvo", "url": "/app/salvar", "icons": [{ "src": "/mano-icon-192.png", "sizes": "192x192" }] }
+    { "name": "Guardar", "short_name": "Guardar", "url": "/app/add", "icons": [{ "src": "/mano-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Sacar", "short_name": "Sacar", "url": "/app/withdraw", "icons": [{ "src": "/mano-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Poner a salvo", "short_name": "A salvo", "url": "/app/safety", "icons": [{ "src": "/mano-icon-192.png", "sizes": "192x192" }] }
   ]
 }

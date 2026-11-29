@@ -13,18 +13,18 @@ import { ToastProvider } from "./toast";
 import { Avatar } from "./ui";
 import { InstallSetup } from "./install";
 
-const TAB_HREFS = ["/app/inicio", "/app/movimientos", "/app/reglas", "/app/cuenta"] as const;
+const TAB_HREFS = ["/app/home", "/app/activity", "/app/rules", "/app/account"] as const;
 const TAB_PATHS = new Set<string>(TAB_HREFS);
 const ACTION_HREFS = [
-  { href: "/app/guardar", Icon: ArrowDown, cls: "" },
-  { href: "/app/sacar", Icon: ArrowUp, cls: "" },
-  { href: "/app/salvar", Icon: PalmIcon, cls: "salvo" },
+  { href: "/app/add", Icon: ArrowDown, cls: "" },
+  { href: "/app/withdraw", Icon: ArrowUp, cls: "" },
+  { href: "/app/safety", Icon: PalmIcon, cls: "salvo" },
 ] as const;
 
 export type Chrome = "tabs" | "task" | "bare";
 
 function chromeFor(path: string, hasVault: boolean): Chrome {
-  if (path === "/app" || path === "/app/" || (!hasVault && (path.startsWith("/app/crear") || path.startsWith("/app/retiro")))) return "bare";
+  if (path === "/app" || path === "/app/" || (!hasVault && (path.startsWith("/app/create") || path.startsWith("/app/withdrawal")))) return "bare";
   if (TAB_PATHS.has(path)) return "tabs";
   return "task";
 }
@@ -122,7 +122,7 @@ function SideNav({
   const t = useAppDict();
   return (
     <aside className="ma-side on-dark" aria-label="Awanta">
-      <Link href="/app/inicio" className="ma-side__brand" aria-label={t.chrome.irBaul}>
+      <Link href="/app/home" className="ma-side__brand" aria-label={t.chrome.irBaul}>
         <Wordmark className="wm" title="" />
         <PalmIcon className="palm" />
       </Link>
@@ -156,7 +156,7 @@ function SideNav({
       </nav>
       <div className="ma-side__foot">
         {walletLabel && (
-          <Link href="/app/cuenta" className="ma-side__wallet">
+          <Link href="/app/account" className="ma-side__wallet">
             <Avatar name={name} size="sm" />
             <span>
               {name || t.chrome.tuCuenta}
@@ -230,7 +230,7 @@ export function useNeedVault(opts: { allowVisitor?: boolean } = {}) {
     // Con error de red no redirigimos: puede que el baúl exista y la red no respondió.
     if (loading || opts.allowVisitor || (readError && wallet)) return;
     if (!wallet) router.replace("/app");
-    else if (!vault) router.replace("/app/crear");
+    else if (!vault) router.replace("/app/create");
   }, [loading, wallet, vault, router, opts.allowVisitor, readError]);
   return { ready: !loading && Boolean(vault), loading, readError: vault ? null : readError };
 }

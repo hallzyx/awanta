@@ -29,7 +29,7 @@ export default function GuardarPage() {
   if (!ready || !vault || !wallet) {
     return (
       <>
-        <TopBar width="task" title={g.titulo} close="/app/inicio" />
+        <TopBar width="task" title={g.titulo} close="/app/home" />
         <main id="contenido" className="ma-content ma-content--task">
           <div className="ma-task" aria-busy="true">
             <Skeleton h={48} r={24} />
@@ -51,7 +51,7 @@ export default function GuardarPage() {
     setError(null);
     try {
       const m = await client.deposit(monto);
-      router.push(`/app/recibo/${encodeURIComponent(m.id)}`);
+      router.push(`/app/receipt/${encodeURIComponent(m.id)}`);
     } catch (e) {
       setError(e);
       setBusy(false);
@@ -79,7 +79,7 @@ export default function GuardarPage() {
 
   return (
     <>
-        <TopBar width="task" title={g.titulo} close="/app/inicio" />
+        <TopBar width="task" title={g.titulo} close="/app/home" />
       <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
         <div className="ma-task">
           <div className="ma-seg" role="tablist" aria-label={g.como} style={{ justifySelf: "center" }}>

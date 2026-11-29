@@ -42,7 +42,7 @@ export default function ReciboPage() {
 
   return (
     <>
-      <TopBar width="task" title={r.titulo} close="/app/inicio" />
+      <TopBar width="task" title={r.titulo} close="/app/home" />
       <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
         <div className="ma-task">
           {error ? (
@@ -57,7 +57,7 @@ export default function ReciboPage() {
               <EmptyState
                 title={r.noEncontradoT}
                 action={
-                  <Link href="/app/movimientos" className="ma-btn ma-btn--primary">
+                  <Link href="/app/activity" className="ma-btn ma-btn--primary">
                     {r.verMovimientos}
                   </Link>
                 }
@@ -68,7 +68,7 @@ export default function ReciboPage() {
           ) : (
             <>
               <Receipt m={m} />
-              <Link href="/app/inicio" className="ma-btn ma-btn--ghost ma-btn--block">
+              <Link href="/app/home" className="ma-btn ma-btn--ghost ma-btn--block">
                 {volver}
               </Link>
             </>

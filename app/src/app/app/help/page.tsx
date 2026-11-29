@@ -15,7 +15,7 @@ export default async function AyudaPage() {
   const t = appDict(lang).ayuda;
   return (
     <>
-      <TopBar width="narrow" title={t.titulo} back="/app/cuenta" />
+      <TopBar width="narrow" title={t.titulo} back="/app/account" />
       <main id="contenido" className="ma-content ma-content--narrow" tabIndex={-1}>
         <div className="ma-stack ma-stack--lg">
           <section className="ma-card ma-card--azul ma-stack on-dark" aria-labelledby="como-t">

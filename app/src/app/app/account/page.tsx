@@ -28,7 +28,7 @@ function CuentaInner() {
   const t = useAppDict();
   const c = t.cuenta;
   const lang = useLang();
-  const path = usePathname() || "/app/cuenta";
+  const path = usePathname() || "/app/account";
   const search = useSearchParams();
   const langHrefs = { es: switchHref("es", path, search.toString()), en: switchHref("en", path, search.toString()) } as const;
   const { ready } = useNeedVault();
@@ -201,7 +201,7 @@ function CuentaInner() {
                 </li>
               )}
               <li>
-                <Link className="ma-item" href="/app/soles">
+                <Link className="ma-item" href="/app/cash-out">
                   <span className="ma-item__icon">
                     <Soles />
                   </span>
@@ -217,7 +217,7 @@ function CuentaInner() {
                 </Link>
               </li>
               <li>
-                <Link className="ma-item" href="/app/ayuda">
+                <Link className="ma-item" href="/app/help">
                   <span className="ma-item__icon">
                     <Help />
                   </span>

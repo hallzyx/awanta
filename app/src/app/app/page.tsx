@@ -10,7 +10,7 @@ import { Sheet } from "@/components/app/sheet";
 import { Button, ErrorNote } from "@/components/app/ui";
 import { useAppDict } from "@/i18n/client";
 import { useVault } from "@/lib/store";
-import { useHasDraft } from "./crear/draft";
+import { useHasDraft } from "./create/draft";
 
 function Welcome() {
   const t = useAppDict();
@@ -26,8 +26,8 @@ function Welcome() {
   // Con sesión: al baúl, o a terminar de crearlo.
   useEffect(() => {
     if (loading) return;
-    if (wallet && vault) router.replace("/app/inicio");
-    else if (wallet && !vault) router.replace("/app/crear");
+    if (wallet && vault) router.replace("/app/home");
+    else if (wallet && !vault) router.replace("/app/create");
   }, [loading, wallet, vault, router]);
 
   const probar = async () => {
@@ -36,7 +36,7 @@ function Welcome() {
     try {
       await client.connect("practica");
       await refresh();
-      router.push("/app/crear");
+      router.push("/app/create");
     } catch (e) {
       setError(e);
     }
@@ -94,7 +94,7 @@ function Welcome() {
         </Button>
         <ErrorNote error={error} onRetry={probar} />
         <p className="ma-small ma-muted">
-          <Link className="ma-link" href="/app/ayuda">
+          <Link className="ma-link" href="/app/help">
             {b.comoFunciona}
           </Link>
         </p>

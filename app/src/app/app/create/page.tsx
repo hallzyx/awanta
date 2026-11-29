@@ -44,7 +44,7 @@ export default function CrearPage() {
 
   // Ya tiene baúl: no hay nada que crear.
   useEffect(() => {
-    if (!loading && vault && phase === "form") router.replace("/app/inicio");
+    if (!loading && vault && phase === "form") router.replace("/app/home");
   }, [loading, vault, phase, router]);
 
   const update = (patch: Partial<Draft>) => {
@@ -143,10 +143,10 @@ export default function CrearPage() {
             </a>
           )}
           <div className="ma-task__foot">
-            <Link href="/app/guardar" className="ma-btn ma-btn--primary ma-btn--lg ma-btn--block">
+            <Link href="/app/add" className="ma-btn ma-btn--primary ma-btn--lg ma-btn--block">
               {dict.inicio.primera}
             </Link>
-            <Link href="/app/inicio" className="ma-btn ma-btn--ghost ma-btn--block">
+            <Link href="/app/home" className="ma-btn ma-btn--ghost ma-btn--block">
               {dict.comun.irBaul}
             </Link>
           </div>

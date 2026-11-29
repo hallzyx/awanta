@@ -23,7 +23,7 @@ export default function SolesPage() {
   const soles = new Intl.NumberFormat(LOCALE_INFO[lang].intl, { maximumFractionDigits: 2 }).format(n * TC_EJEMPLO);
   return (
     <>
-      <TopBar width="task" title={s.titulo} back="/app/cuenta" />
+      <TopBar width="task" title={s.titulo} back="/app/account" />
       <main id="contenido" className="ma-content ma-content--task" tabIndex={-1}>
         <div className="ma-task">
           <p className="ma-band" role="note">
@@ -52,7 +52,7 @@ export default function SolesPage() {
             <p className="ma-small ma-muted">{s.tc(String(TC_EJEMPLO))}</p>
           </div>
           <Note>{s.rampa}</Note>
-          <Link href="/app/sacar" className="ma-btn ma-btn--primary ma-btn--lg ma-btn--block">
+          <Link href="/app/withdraw" className="ma-btn ma-btn--primary ma-btn--lg ma-btn--block">
             {s.sacar}
           </Link>
         </div>

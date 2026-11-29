@@ -15,7 +15,7 @@ const giroOf = (id: PresetId | "personal") => (id === "personal" ? 0 : PRESETS[i
 export function KnobRow({
   presetId,
   disponible,
-  href = "/app/reglas",
+  href = "/app/rules",
 }: {
   presetId: PresetId | "personal";
   disponible: number;
